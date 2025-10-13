@@ -18,6 +18,7 @@
 #include "linuxcnc.h"
 #include <limits.h>
 #include <stdio.h>
+#include <stdint.h>
 #include <set>
 #include <map>
 #include <bitset>
@@ -32,6 +33,8 @@
 #include "interp_base.hh"
 #include "tooldata.hh"
 
+// 新增:32轴
+#define MAX_AXIS 32
 
 #define _(s) gettext(s)
 
@@ -484,6 +487,11 @@ struct block_struct
   bool y_flag{};
   bool z_flag{};
 
+  // 新增：32轴替换掉9轴
+  double axis_number[MAX_AXIS]{};
+  bool   axis_flag[MAX_AXIS]{};
+  uint32_t axis_mask{};
+
   bool dollar_flag{};
 
   double radius{};
@@ -722,6 +730,43 @@ struct setup
   double origin_offset_x;       // g5x offset x
   double origin_offset_y;       // g5x offset y
   double origin_offset_z;       // g5x offset z
+
+  // 新增：32轴的统一表示
+  double current_position[MAX_AXIS];   // 各轴当前位置（替代 X_current 等）
+  double offset[MAX_AXIS];             // 各轴偏置（替代 X_offset 等）
+  double origin_offset[MAX_AXIS];      // 各轴原点偏置（替代 X_origin_offset 等）
+  double tool_offset[MAX_AXIS];        // 各轴刀具补偿
+  double axis_home[MAX_AXIS];          // 各轴回零位置
+  double axis_scale[MAX_AXIS];         // 各轴比例（用于缩放、反向等）
+
+  #define current_x  current_position[0]
+  #define current_y  current_position[1]
+  #define current_z  current_position[2]
+  #define AA_current  current_position[3]
+  #define BB_current  current_position[4]
+  #define CC_current  current_position[5]
+  #define u_current  current_position[6]
+  #define v_current  current_position[7]
+  #define w_current  current_position[8]
+  #define axis_offset_x  offset[0]
+  #define axis_offset_y  offset[1]
+  #define axis_offset_z  offset[2]
+  #define AA_axis_offset  offset[3]
+  #define BB_axis_offset  offset[4]
+  #define CC_axis_offset  offset[5]
+  #define u_axis_offset  offset[6]
+  #define v_axis_offset  offset[7]
+  #define w_axis_offset  offset[8]
+  #define origin_offset_x  origin_offset[0]
+  #define origin_offset_y  origin_offset[1]
+  #define origin_offset_z  origin_offset[2]
+  #define AA_origin_offset  origin_offset[3]
+  #define BB_origin_offset  origin_offset[4]
+  #define CC_origin_offset  origin_offset[5]
+  #define u_origin_offset  origin_offset[6]
+  #define v_origin_offset  origin_offset[7]
+  #define w_origin_offset  origin_offset[8]
+
   double rotation_xy;         // rotation of coordinate system around Z, in degrees
   double parameters[interp_param_global::RS274NGC_MAX_PARAMETERS];   // system parameters
   int parameter_occurrence;     // parameter buffer index

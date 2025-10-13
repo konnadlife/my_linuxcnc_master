@@ -532,6 +532,55 @@ int read_dollar(char *line, int *counter, block_pointer block,
  int write_canon_state_tag(block_pointer block, setup_pointer settings);
  int unwrap_rotary(double *, double, double, double, char);
 
+ //新增：另外23轴的读取
+ int read_aa(char *line, int *counter, block_pointer block,
+                  double *parameters);
+ int read_bb(char *line, int *counter, block_pointer block,
+                  double *parameters);
+ int read_cc(char *line, int *counter, block_pointer block,
+                  double *parameters);
+ int read_dd(char *line, int *counter, block_pointer block,
+                  double *parameters);
+ int read_ee(char *line, int *counter, block_pointer block,
+                  double *parameters);
+ int read_ff(char *line, int *counter, block_pointer block,
+                  double *parameters);
+ int read_gg(char *line, int *counter, block_pointer block,
+                  double *parameters);
+ int read_hh(char *line, int *counter, block_pointer block,
+                  double *parameters);
+ int read_ll(char *line, int *counter, block_pointer block,
+                  double *parameters);
+ int read_mm(char *line, int *counter, block_pointer block,
+                  double *parameters);
+ int read_nn(char *line, int *counter, block_pointer block,
+                  double *parameters);
+ int read_oo(char *line, int *counter, block_pointer block,
+                  double *parameters);
+ int read_pp(char *line, int *counter, block_pointer block,
+                  double *parameters);
+ int read_qq(char *line, int *counter, block_pointer block,
+                  double *parameters);
+ int read_rr(char *line, int *counter, block_pointer block,
+                  double *parameters);
+ int read_ss(char *line, int *counter, block_pointer block,
+                  double *parameters);
+ int read_tt(char *line, int *counter, block_pointer block,
+                  double *parameters);
+ int read_uu(char *line, int *counter, block_pointer block,
+                  double *parameters);
+ int read_vv(char *line, int *counter, block_pointer block,
+                  double *parameters);
+ int read_ww(char *line, int *counter, block_pointer block,
+                  double *parameters);
+ int read_xx(char *line, int *counter, block_pointer block,
+                  double *parameters);
+ int read_yy(char *line, int *counter, block_pointer block,
+                  double *parameters);
+ int read_zz(char *line, int *counter, block_pointer block,
+                  double *parameters);
+
+
   // O_word stuff
 
  int findFile( // ARGUMENTS

@@ -687,45 +687,45 @@ int Interp::lookup_named_param(const char *nameBuf,
 	break;
 
     case NP_X:  // current position
-	*value = _setup.current_postion[0];
+	*value = _setup.current_position[0];
 	break;
 
     case NP_Y:  // current position
-	*value = _setup.current_postion[1];
+	*value = _setup.current_position[1];
 	break;
 
     case NP_Z:  // current position
-	*value = _setup.current_postion[2];
+	*value = _setup.current_position[2];
 	break;
 
     case NP_A:  // current position
-	*value = _setup.current_postion[3];
+	*value = _setup.current_position[3];
 	break;
 
     case NP_B:  // current position
-	*value = _setup.current_postion[4];
+	*value = _setup.current_position[4];
 	break;
 
     case NP_C:  // current position
-	*value = _setup.current_postion[5];
+	*value = _setup.current_position[5];
 	break;
 
     case NP_U:  // current position
-	*value = _setup.current_postion[6];
+	*value = _setup.current_position[6];
 	break;
 
     case NP_V:  // current position
-	*value = _setup.current_postion[7];
+	*value = _setup.current_position[7];
 	break;
 
     case NP_W:  // current position
-	*value = _setup.current_postion[8];
+	*value = _setup.current_position[8];
 	break;
 
     case NP_ABS_X:  // abs position
         {
-            double x = _setup.current_postion[0] + _setup.offset[0];
-            double y = _setup.current_postion[1] + _setup.offset[1];
+            double x = _setup.current_position[0] + _setup.offset[0];
+            double y = _setup.current_position[1] + _setup.offset[1];
             rotate(&x, &y, _setup.rotation_xy);
 	    *value = x + _setup.origin_offset[0] + _setup.tool_offset.tran.x;
         }
@@ -733,8 +733,8 @@ int Interp::lookup_named_param(const char *nameBuf,
 
     case NP_ABS_Y:  // abs position
         {
-            double x = _setup.current_postion[0] + _setup.offset[0];
-            double y = _setup.current_postion[1] + _setup.offset[1];
+            double x = _setup.current_position[0] + _setup.offset[0];
+            double y = _setup.current_position[1] + _setup.offset[1];
             rotate(&x, &y, _setup.rotation_xy);
 	    *value = y + _setup.origin_offset[1] + _setup.tool_offset.tran.y;
         }
@@ -742,22 +742,22 @@ int Interp::lookup_named_param(const char *nameBuf,
 
 
     case NP_ABS_Z:  // abs position
-	*value = _setup.current_postion[2] + _setup.offset[2] +
+	*value = _setup.current_position[2] + _setup.offset[2] +
                  _setup.origin_offset[2] + _setup.tool_offset.tran.z;
 	break;
 
     case NP_ABS_A:  // abs position
-	*value = _setup.current_postion[3] + _setup.offset[3] +
+	*value = _setup.current_position[3] + _setup.offset[3] +
                  _setup.origin_offset[3] + _setup.tool_offset.a;
 	break;
 
     case NP_ABS_B:  // abs position
-	*value = _setup.current_postion[4] + _setup.offset[4] +
+	*value = _setup.current_position[4] + _setup.offset[4] +
                  _setup.origin_offset[4] + _setup.tool_offset.b;
 	break;
 
     case NP_ABS_C:  // abs position
-	*value = _setup.current_postion[5] + _setup.offset[5] + 
+	*value = _setup.current_position[5] + _setup.offset[5] + 
                  _setup.origin_offset[5] + _setup.tool_offset.c;
 	break;
 

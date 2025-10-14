@@ -410,15 +410,15 @@ int Interp::precedence(int an_operator)
 
 int Interp::refresh_actual_position(setup_pointer settings)
 {
-  settings->current_x = GET_EXTERNAL_POSITION_X();
-  settings->current_y = GET_EXTERNAL_POSITION_Y();
-  settings->current_z = GET_EXTERNAL_POSITION_Z();
-  settings->AA_current = GET_EXTERNAL_POSITION_A();
-  settings->BB_current = GET_EXTERNAL_POSITION_B();
-  settings->CC_current = GET_EXTERNAL_POSITION_C();
-  settings->u_current = GET_EXTERNAL_POSITION_U();
-  settings->v_current = GET_EXTERNAL_POSITION_V();
-  settings->w_current = GET_EXTERNAL_POSITION_W();
+  settings->current_position[0] = GET_EXTERNAL_POSITION_X();
+  settings->current_position[1] = GET_EXTERNAL_POSITION_Y();
+  settings->current_position[2] = GET_EXTERNAL_POSITION_Z();
+  settings->current_position[3] = GET_EXTERNAL_POSITION_A();
+  settings->current_position[4] = GET_EXTERNAL_POSITION_B();
+  settings->current_position[5] = GET_EXTERNAL_POSITION_C();
+  settings->current_position[6] = GET_EXTERNAL_POSITION_U();
+  settings->current_position[7] = GET_EXTERNAL_POSITION_V();
+  settings->current_position[8] = GET_EXTERNAL_POSITION_W();
 
   return INTERP_OK;
 }

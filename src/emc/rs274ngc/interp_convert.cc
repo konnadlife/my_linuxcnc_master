@@ -55,14 +55,14 @@ using namespace interp_param_global;
 int Interp::comp_get_current(setup_pointer settings, double *x, double *y, double *z) {
     switch(settings->plane) {
     case CANON_PLANE::XY:
-        *x = settings->current_x;
-        *y = settings->current_y;
-        *z = settings->current_z;
+        *x = settings->current_position[0];
+        *y = settings->current_position[1];
+        *z = settings->current_position[2];
         break;
     case CANON_PLANE::XZ:
-        *x = settings->current_z;
-        *y = settings->current_x;
-        *z = settings->current_y;
+        *x = settings->current_position[2];
+        *y = settings->current_position[0];
+        *z = settings->current_position[1];
         break;
     default:
         ERS("BUG: Invalid plane in comp_get_current");
@@ -73,14 +73,14 @@ int Interp::comp_get_current(setup_pointer settings, double *x, double *y, doubl
 int Interp::comp_set_current(setup_pointer settings, double x, double y, double z) {
     switch(settings->plane) {
     case CANON_PLANE::XY:
-        settings->current_x = x;
-        settings->current_y = y;
-        settings->current_z = z;
+        settings->current_position[0] = x;
+        settings->current_position[1] = y;
+        settings->current_position[2] = z;
         break;
     case CANON_PLANE::XZ:
-        settings->current_x = y;
-        settings->current_y = z;
-        settings->current_z = x;
+        settings->current_position[0] = y;
+        settings->current_position[1] = z;
+        settings->current_position[2] = x;
         break;
     default:
         ERS("BUG: Invalid plane in comp_set_current");
@@ -229,8 +229,8 @@ int Interp::convert_nurbs(int mode,
 
 		if (nurbs_g5_control_points.empty()) {
 			if (settings->plane == CANON_PLANE::XY) {
-				CP_G5.NURBS_X = settings->current_x;
-				CP_G5.NURBS_Y = settings->current_y;
+				CP_G5.NURBS_X = settings->current_position[0];
+				CP_G5.NURBS_Y = settings->current_position[1];
 				if (!(block->x_flag) && !(block->y_flag)
 				    && (block->p_number > 0)) {
 					CP_G5.NURBS_W = block->p_number;
@@ -239,8 +239,8 @@ int Interp::convert_nurbs(int mode,
 				}
 			}
 			if (settings->plane == CANON_PLANE::YZ) {
-				CP_G5.NURBS_X = settings->current_y;
-				CP_G5.NURBS_Y = settings->current_z;
+				CP_G5.NURBS_X = settings->current_position[1];
+				CP_G5.NURBS_Y = settings->current_position[2];
 				if (!(block->y_flag) && !(block->z_flag)
 				    && (block->p_number > 0)) {
 					CP_G5.NURBS_W = block->p_number;
@@ -249,8 +249,8 @@ int Interp::convert_nurbs(int mode,
 				}
 			}
 			if (settings->plane == CANON_PLANE::XZ) {
-				CP_G5.NURBS_X = settings->current_z;
-				CP_G5.NURBS_Y = settings->current_x;
+				CP_G5.NURBS_X = settings->current_position[2];
+				CP_G5.NURBS_Y = settings->current_position[0];
 				if (!(block->x_flag) && !(block->z_flag)
 				    && (block->p_number > 0)) {
 					CP_G5.NURBS_W = block->p_number;
@@ -321,26 +321,26 @@ int Interp::convert_nurbs(int mode,
 		     nurbs_order);
 
 		if (settings->plane == CANON_PLANE::XY) {
-			settings->current_x =
+			settings->current_position[0] =
 			    nurbs_g5_control_points
 			    [nurbs_g5_control_points.size() - 1].NURBS_X;
-			settings->current_y =
+			settings->current_position[1] =
 			    nurbs_g5_control_points
 			    [nurbs_g5_control_points.size() - 1].NURBS_Y;
 		}
 		if (settings->plane == CANON_PLANE::YZ) {
-			settings->current_y =
+			settings->current_position[1] =
 			    nurbs_g5_control_points
 			    [nurbs_g5_control_points.size() - 1].NURBS_X;
-			settings->current_z =
+			settings->current_position[2] =
 			    nurbs_g5_control_points
 			    [nurbs_g5_control_points.size() - 1].NURBS_Y;
 		}
 		if (settings->plane == CANON_PLANE::XZ) {
-			settings->current_z =
+			settings->current_position[2] =
 			    nurbs_g5_control_points
 			    [nurbs_g5_control_points.size() - 1].NURBS_X;
-			settings->current_x =
+			settings->current_position[0] =
 			    nurbs_g5_control_points
 			    [nurbs_g5_control_points.size() - 1].NURBS_Y;
 		}
@@ -502,11 +502,11 @@ int Interp::convert_nurbs(int mode,
 				     _
 				     ("You must specify a number of control points at least equal to the order P = %d"),
 				     nurbs_order);
-				settings->current_x =
+				settings->current_position[0] =
 				    nurbs_g6_control_points
 				    [nurbs_g6_control_points.size() -
 				     1].NURBS_X;
-				settings->current_y =
+				settings->current_position[1] =
 				    nurbs_g6_control_points
 				    [nurbs_g6_control_points.size() -
 				     1].NURBS_Y;
@@ -586,8 +586,8 @@ int Interp::convert_spline(int mode, block_pointer block,	//!< pointer to a bloc
 		     _("Must specify both I and J with G5.1 or G6.1"));
 
 		if (settings->plane == CANON_PLANE::XY) {
-			x1 = settings->current_x + block->i_number;
-			y1 = settings->current_y + block->j_number;
+			x1 = settings->current_position[0] + block->i_number;
+			y1 = settings->current_position[1] + block->j_number;
 			CHP(find_ends
 			    (block, settings, &x2, &y2, &end_z, &AA_end,
 			     &BB_end, &CC_end, &u_end, &v_end, &w_end));
@@ -595,8 +595,8 @@ int Interp::convert_spline(int mode, block_pointer block,	//!< pointer to a bloc
 			       x2, y2, __FILE__, __LINE__);
 		}
 		if (settings->plane == CANON_PLANE::YZ) {
-			y1 = settings->current_y + block->i_number;
-			z1 = settings->current_z + block->j_number;
+			y1 = settings->current_position[1] + block->i_number;
+			z1 = settings->current_position[2] + block->j_number;
 			CHP(find_ends
 			    (block, settings, &end_x, &y2, &z2, &AA_end,
 			     &BB_end, &CC_end, &u_end, &v_end, &w_end));
@@ -604,8 +604,8 @@ int Interp::convert_spline(int mode, block_pointer block,	//!< pointer to a bloc
 			       y2, z2, __FILE__, __LINE__);
 		}
 		if (settings->plane == CANON_PLANE::XZ) {
-			x1 = settings->current_x + block->i_number;
-			z1 = settings->current_z + block->j_number;
+			x1 = settings->current_position[0] + block->i_number;
+			z1 = settings->current_position[2] + block->j_number;
 			CHP(find_ends
 			    (block, settings, &x2, &end_y, &z2, &AA_end,
 			     &BB_end, &CC_end, &u_end, &v_end, &w_end));
@@ -616,16 +616,16 @@ int Interp::convert_spline(int mode, block_pointer block,	//!< pointer to a bloc
 		cp.NURBS_W = 1;
 
 		if (settings->plane == CANON_PLANE::XY) {
-			cp.NURBS_X = settings->current_x;
-			cp.NURBS_Y = settings->current_y;
+			cp.NURBS_X = settings->current_position[0];
+			cp.NURBS_Y = settings->current_position[1];
 		}
 		if (settings->plane == CANON_PLANE::YZ) {
-			cp.NURBS_X = settings->current_y;
-			cp.NURBS_Y = settings->current_z;
+			cp.NURBS_X = settings->current_position[1];
+			cp.NURBS_Y = settings->current_position[2];
 		}
 		if (settings->plane == CANON_PLANE::XZ) {
-			cp.NURBS_X = settings->current_z;
-			cp.NURBS_Y = settings->current_x;
+			cp.NURBS_X = settings->current_position[2];
+			cp.NURBS_Y = settings->current_position[0];
 		}
 		nurbs_g5_control_points.push_back(cp);
 
@@ -673,16 +673,16 @@ int Interp::convert_spline(int mode, block_pointer block,	//!< pointer to a bloc
 		nurbs_g5_control_points.clear();
 
 		if (settings->plane == CANON_PLANE::XY) {
-			settings->current_x = x2;
-			settings->current_y = y2;
+			settings->current_position[0] = x2;
+			settings->current_position[1] = y2;
 		}
 		if (settings->plane == CANON_PLANE::YZ) {
-			settings->current_y = y2;
-			settings->current_z = z2;
+			settings->current_position[1] = y2;
+			settings->current_position[2] = z2;
 		}
 		if (settings->plane == CANON_PLANE::XZ) {
-			settings->current_x = x2;
-			settings->current_z = z2;
+			settings->current_position[0] = x2;
+			settings->current_position[2] = z2;
 		}
 	} else {		// !(mode == G_5_1)
 		if (!block->i_flag || !block->j_flag) {
@@ -690,27 +690,27 @@ int Interp::convert_spline(int mode, block_pointer block,	//!< pointer to a bloc
 			     || block->j_flag,
 			     _("Must specify both I and J, or neither"));
 			if (settings->plane == CANON_PLANE::XY) {
-				x1 = settings->current_x +
+				x1 = settings->current_position[0] +
 				    settings->cycle_i;
-				y1 = settings->current_y +
+				y1 = settings->current_position[1] +
 				    settings->cycle_j;
 			}
 			if (settings->plane == CANON_PLANE::YZ) {
-				y1 = settings->current_y +
+				y1 = settings->current_position[1] +
 				    settings->cycle_i;
-				z1 = settings->current_z +
+				z1 = settings->current_position[2] +
 				    settings->cycle_j;
 			}
 			if (settings->plane == CANON_PLANE::XZ) {
-				x1 = settings->current_x +
+				x1 = settings->current_position[0] +
 				    settings->cycle_i;
-				z1 = settings->current_z +
+				z1 = settings->current_position[2] +
 				    settings->cycle_j;
 			}
 		} else {
 			if (settings->plane == CANON_PLANE::XY) {
-				x1 = settings->current_x + block->i_number;
-				y1 = settings->current_y + block->j_number;
+				x1 = settings->current_position[0] + block->i_number;
+				y1 = settings->current_position[1] + block->j_number;
 				CHP(find_ends
 				    (block, settings, &x3, &y3, &end_z,
 				     &AA_end, &BB_end, &CC_end, &u_end,
@@ -719,8 +719,8 @@ int Interp::convert_spline(int mode, block_pointer block,	//!< pointer to a bloc
 				       y3, __FILE__, __LINE__);
 			}
 			if (settings->plane == CANON_PLANE::YZ) {
-				y1 = settings->current_y + block->i_number;
-				z1 = settings->current_z + block->j_number;
+				y1 = settings->current_position[1] + block->i_number;
+				z1 = settings->current_position[2] + block->j_number;
 				CHP(find_ends
 				    (block, settings, &end_x, &y3, &z3,
 				     &AA_end, &BB_end, &CC_end, &u_end,
@@ -729,8 +729,8 @@ int Interp::convert_spline(int mode, block_pointer block,	//!< pointer to a bloc
 				       z3, __FILE__, __LINE__);
 			}
 			if (settings->plane == CANON_PLANE::XZ) {
-				x1 = settings->current_x + block->i_number;
-				z1 = settings->current_z + block->j_number;
+				x1 = settings->current_position[0] + block->i_number;
+				z1 = settings->current_position[2] + block->j_number;
 				CHP(find_ends
 				    (block, settings, &x3, &end_y, &z3,
 				     &AA_end, &BB_end, &CC_end, &u_end,
@@ -764,16 +764,16 @@ int Interp::convert_spline(int mode, block_pointer block,	//!< pointer to a bloc
 
 		cp.NURBS_W = 1;
 		if (settings->plane == CANON_PLANE::XY) {
-			cp.NURBS_X = settings->current_x;
-			cp.NURBS_Y = settings->current_y;
+			cp.NURBS_X = settings->current_position[0];
+			cp.NURBS_Y = settings->current_position[1];
 		}
 		if (settings->plane == CANON_PLANE::YZ) {
-			cp.NURBS_X = settings->current_y;
-			cp.NURBS_Y = settings->current_z;
+			cp.NURBS_X = settings->current_position[1];
+			cp.NURBS_Y = settings->current_position[2];
 		}
 		if (settings->plane == CANON_PLANE::XZ) {
-			cp.NURBS_X = settings->current_z;
-			cp.NURBS_Y = settings->current_x;
+			cp.NURBS_X = settings->current_position[2];
+			cp.NURBS_Y = settings->current_position[0];
 		}
 		nurbs_g5_control_points.push_back(cp);
 		if (settings->plane == CANON_PLANE::XY) {
@@ -833,16 +833,16 @@ int Interp::convert_spline(int mode, block_pointer block,	//!< pointer to a bloc
 		settings->cycle_i = -block->p_number;
 		settings->cycle_j = -block->q_number;
 		if (settings->plane == CANON_PLANE::XY) {
-			settings->current_x = x3;
-			settings->current_y = y3;
+			settings->current_position[0] = x3;
+			settings->current_position[1] = y3;
 		}
 		if (settings->plane == CANON_PLANE::YZ) {
-			settings->current_y = y3;
-			settings->current_z = z3;
+			settings->current_position[1] = y3;
+			settings->current_position[2] = z3;
 		}
 		if (settings->plane == CANON_PLANE::XZ) {
-			settings->current_x = x3;
-			settings->current_z = z3;
+			settings->current_position[0] = x3;
+			settings->current_position[2] = z3;
 		}
 	}
 	return INTERP_OK;
@@ -1029,8 +1029,8 @@ int Interp::convert_arc(int move,        //!< either G_2 (cw arc) or G_3 (ccw ar
         (settings->cutter_comp_radius == 0.0)) {
       status =
         convert_arc2(move, block, settings,
-                     &(settings->current_x), &(settings->current_y),
-                     &(settings->current_z), end_x, end_y, end_z,
+                     &(settings->current_position[0]), &(settings->current_position[1]),
+                     &(settings->current_position[2]), end_x, end_y, end_z,
                      AA_end, BB_end, CC_end,
                      u_end, v_end, w_end,
                      block->i_number, block->j_number);
@@ -1053,8 +1053,8 @@ int Interp::convert_arc(int move,        //!< either G_2 (cw arc) or G_3 (ccw ar
         (settings->cutter_comp_radius == 0.0)) {
       status =
         convert_arc2(move, block, settings,
-                     &(settings->current_z), &(settings->current_x),
-                     &(settings->current_y), end_z, end_x, end_y,
+                     &(settings->current_position[2]), &(settings->current_position[0]),
+                     &(settings->current_position[1]), end_z, end_x, end_y,
                      AA_end, BB_end, CC_end,
                      u_end, v_end, w_end,
                      block->k_number, block->i_number);
@@ -1076,8 +1076,8 @@ int Interp::convert_arc(int move,        //!< either G_2 (cw arc) or G_3 (ccw ar
   } else if (settings->plane == CANON_PLANE::YZ) {
     status =
       convert_arc2(move, block, settings,
-                   &(settings->current_y), &(settings->current_z),
-                   &(settings->current_x), end_y, end_z, end_x,
+                   &(settings->current_position[1]), &(settings->current_position[2]),
+                   &(settings->current_position[0]), end_y, end_z, end_x,
                    AA_end, BB_end, CC_end,
                    u_end, v_end, w_end,
                    block->j_number, block->k_number);
@@ -1153,12 +1153,12 @@ int Interp::convert_arc2(int move,       //!< either G_2 (cw arc) or G_3 (ccw ar
   *current1 = end1;
   *current2 = end2;
   *current3 = end3;
-  settings->AA_current = AA_end;
-  settings->BB_current = BB_end;
-  settings->CC_current = CC_end;
-  settings->u_current = u;
-  settings->v_current = v;
-  settings->w_current = w;
+  settings->current_position[3] = AA_end;
+  settings->current_position[4] = BB_end;
+  settings->current_position[5] = CC_end;
+  settings->current_position[6] = u;
+  settings->current_position[7] = v;
+  settings->current_position[8] = w;
 
   return INTERP_OK;
 }
@@ -1293,12 +1293,12 @@ int Interp::convert_arc_comp1(int move,  //!< either G_2 (cw arc) or G_3 (ccw ar
                      AA_end, BB_end, CC_end, u_end, v_end, w_end);
 
     comp_set_current(settings, end_x, end_y, end_z);
-    settings->AA_current = AA_end;
-    settings->BB_current = BB_end;
-    settings->CC_current = CC_end;
-    settings->u_current = u_end;
-    settings->v_current = v_end;
-    settings->w_current = w_end;
+    settings->current_position[3] = AA_end;
+    settings->current_position[4] = BB_end;
+    settings->current_position[5] = CC_end;
+    settings->current_position[6] = u_end;
+    settings->current_position[7] = v_end;
+    settings->current_position[8] = w_end;
 
     return INTERP_OK;
 }
@@ -1529,12 +1529,12 @@ int Interp::convert_arc_comp2(int move,  //!< either G_2 (cw arc) or G_3 (ccw ar
 
     comp_set_programmed(settings, end_x, end_y, end_z);
     comp_set_current(settings, new_end_x, new_end_y, end_z);
-    settings->AA_current = AA_end;
-    settings->BB_current = BB_end;
-    settings->CC_current = CC_end;
-    settings->u_current = u;
-    settings->v_current = v;
-    settings->w_current = w;
+    settings->current_position[3] = AA_end;
+    settings->current_position[4] = BB_end;
+    settings->current_position[5] = CC_end;
+    settings->current_position[6] = u;
+    settings->current_position[7] = v;
+    settings->current_position[8] = w;
 
     return INTERP_OK;
 }
@@ -1628,137 +1628,137 @@ int Interp::convert_axis_offsets(int g_code,     //!< g_code being executed (mus
 
       if (g_code == G_52) {
 	  if (block->x_flag) {
-	      settings->current_x += settings->axis_offset_x - block->x_number;
-	      settings->axis_offset_x = block->x_number;
+	      settings->current_position[0] += settings->offset[0] - block->x_number;
+	      settings->offset[0] = block->x_number;
 	  }
 
 	  if (block->y_flag) {
-	      settings->current_y += settings->axis_offset_y - block->y_number;
-	      settings->axis_offset_y = block->y_number;
+	      settings->current_position[1] += settings->offset[1] - block->y_number;
+	      settings->offset[1] = block->y_number;
 	  }
 
 	  if (block->z_flag) {
-	      settings->current_z += settings->axis_offset_z - block->z_number;
-	      settings->axis_offset_z = block->z_number;
+	      settings->current_position[2] += settings->offset[2] - block->z_number;
+	      settings->offset[2] = block->z_number;
 	  }
 	  if (block->a_flag) {
-	      settings->AA_current += settings->AA_axis_offset - block->a_number;
-	      settings->AA_axis_offset = block->a_number;
+	      settings->current_position[3] += settings->offset[3] - block->a_number;
+	      settings->offset[3] = block->a_number;
 	  }
 	  if (block->b_flag) {
-	      settings->BB_current += settings->BB_axis_offset - block->b_number;
-	      settings->BB_axis_offset = block->b_number;
+	      settings->current_position[4] += settings->offset[4] - block->b_number;
+	      settings->offset[4] = block->b_number;
 	  }
 	  if (block->c_flag) {
-	      settings->CC_current += settings->CC_axis_offset - block->c_number;
-	      settings->CC_axis_offset = block->c_number;
+	      settings->current_position[5] += settings->offset[5] - block->c_number;
+	      settings->offset[5] = block->c_number;
 	  }
 	  if (block->u_flag) {
-	      settings->u_current += settings->u_axis_offset - block->u_number;
-	      settings->u_axis_offset = block->u_number;
+	      settings->current_position[6] += settings->offset[6] - block->u_number;
+	      settings->offset[6] = block->u_number;
 	  }
 	  if (block->v_flag) {
-	      settings->v_current += settings->v_axis_offset - block->v_number;
-	      settings->v_axis_offset = block->v_number;
+	      settings->current_position[7] += settings->offset[7] - block->v_number;
+	      settings->offset[7] = block->v_number;
 	  }
 	  if (block->w_flag) {
-	      settings->w_current += settings->w_axis_offset - block->w_number;
-	      settings->w_axis_offset = block->w_number;
+	      settings->current_position[8] += settings->offset[8] - block->w_number;
+	      settings->offset[8] = block->w_number;
 	  }
 
       } else {
 	  if (block->x_flag) {
-	      settings->axis_offset_x =
-		  (settings->current_x + settings->axis_offset_x - block->x_number);
-	      settings->current_x = block->x_number;
+	      settings->offset[0] =
+		  (settings->current_position[0] + settings->offset[0] - block->x_number);
+	      settings->current_position[0] = block->x_number;
 	  }
 
 	  if (block->y_flag) {
-	      settings->axis_offset_y =
-		  (settings->current_y + settings->axis_offset_y - block->y_number);
-	      settings->current_y = block->y_number;
+	      settings->offset[1] =
+		  (settings->current_position[1] + settings->offset[1] - block->y_number);
+	      settings->current_position[1] = block->y_number;
 	  }
 
 	  if (block->z_flag) {
-	      settings->axis_offset_z =
-		  (settings->current_z + settings->axis_offset_z - block->z_number);
-	      settings->current_z = block->z_number;
+	      settings->offset[2] =
+		  (settings->current_position[2] + settings->offset[2] - block->z_number);
+	      settings->current_position[2] = block->z_number;
 	  }
 	  if (block->a_flag) {
-	      settings->AA_axis_offset = (settings->AA_current +
-					  settings->AA_axis_offset - block->a_number);
-	      settings->AA_current = block->a_number;
+	      settings->offset[3] = (settings->current_position[3] +
+					  settings->offset[3] - block->a_number);
+	      settings->current_position[3] = block->a_number;
 	  }
 	  if (block->b_flag) {
-	      settings->BB_axis_offset = (settings->BB_current +
-					  settings->BB_axis_offset - block->b_number);
-	      settings->BB_current = block->b_number;
+	      settings->offset[4] = (settings->current_position[4] +
+					  settings->offset[4] - block->b_number);
+	      settings->current_position[4] = block->b_number;
 	  }
 	  if (block->c_flag) {
-	      settings->CC_axis_offset = (settings->CC_current +
-					  settings->CC_axis_offset - block->c_number);
-	      settings->CC_current = block->c_number;
+	      settings->offset[5] = (settings->current_position[5] +
+					  settings->offset[5] - block->c_number);
+	      settings->current_position[5] = block->c_number;
 	  }
 	  if (block->u_flag) {
-	      settings->u_axis_offset = (settings->u_current +
-					 settings->u_axis_offset - block->u_number);
-	      settings->u_current = block->u_number;
+	      settings->offset[6] = (settings->current_position[6] +
+					 settings->offset[6] - block->u_number);
+	      settings->current_position[6] = block->u_number;
 	  }
 	  if (block->v_flag) {
-	      settings->v_axis_offset = (settings->v_current +
-					 settings->v_axis_offset - block->v_number);
-	      settings->v_current = block->v_number;
+	      settings->offset[7] = (settings->current_position[7] +
+					 settings->offset[7] - block->v_number);
+	      settings->current_position[7] = block->v_number;
 	  }
 	  if (block->w_flag) {
-	      settings->w_axis_offset = (settings->w_current +
-					 settings->w_axis_offset - block->w_number);
-	      settings->w_current = block->w_number;
+	      settings->offset[8] = (settings->current_position[8] +
+					 settings->offset[8] - block->w_number);
+	      settings->current_position[8] = block->w_number;
 	  }
       }
 
-    SET_G92_OFFSET(settings->axis_offset_x,
-                   settings->axis_offset_y,
-                   settings->axis_offset_z,
-                   settings->AA_axis_offset,
-                   settings->BB_axis_offset,
-                   settings->CC_axis_offset,
-                   settings->u_axis_offset,
-                   settings->v_axis_offset,
-                   settings->w_axis_offset);
+    SET_G92_OFFSET(settings->offset[0],
+                   settings->offset[1],
+                   settings->offset[2],
+                   settings->offset[3],
+                   settings->offset[4],
+                   settings->offset[5],
+                   settings->offset[6],
+                   settings->offset[7],
+                   settings->offset[8]);
 
-    pars[5211] = PROGRAM_TO_USER_LEN(settings->axis_offset_x);
-    pars[5212] = PROGRAM_TO_USER_LEN(settings->axis_offset_y);
-    pars[5213] = PROGRAM_TO_USER_LEN(settings->axis_offset_z);
-    pars[5214] = PROGRAM_TO_USER_ANG(settings->AA_axis_offset);
-    pars[5215] = PROGRAM_TO_USER_ANG(settings->BB_axis_offset);
-    pars[5216] = PROGRAM_TO_USER_ANG(settings->CC_axis_offset);
-    pars[5217] = PROGRAM_TO_USER_LEN(settings->u_axis_offset);
-    pars[5218] = PROGRAM_TO_USER_LEN(settings->v_axis_offset);
-    pars[5219] = PROGRAM_TO_USER_LEN(settings->w_axis_offset);
+    pars[5211] = PROGRAM_TO_USER_LEN(settings->offset[0]);
+    pars[5212] = PROGRAM_TO_USER_LEN(settings->offset[1]);
+    pars[5213] = PROGRAM_TO_USER_LEN(settings->offset[2]);
+    pars[5214] = PROGRAM_TO_USER_ANG(settings->offset[3]);
+    pars[5215] = PROGRAM_TO_USER_ANG(settings->offset[4]);
+    pars[5216] = PROGRAM_TO_USER_ANG(settings->offset[5]);
+    pars[5217] = PROGRAM_TO_USER_LEN(settings->offset[6]);
+    pars[5218] = PROGRAM_TO_USER_LEN(settings->offset[7]);
+    pars[5219] = PROGRAM_TO_USER_LEN(settings->offset[8]);
 
   } else if ((g_code == G_92_1) || (g_code == G_92_2)) {
     pars[5210] = 0.0;
-    settings->current_x = settings->current_x + settings->axis_offset_x;
-    settings->current_y = settings->current_y + settings->axis_offset_y;
-    settings->current_z = settings->current_z + settings->axis_offset_z;
-    settings->AA_current = (settings->AA_current + settings->AA_axis_offset);
-    settings->BB_current = (settings->BB_current + settings->BB_axis_offset);
-    settings->CC_current = (settings->CC_current + settings->CC_axis_offset);
-    settings->u_current = (settings->u_current + settings->u_axis_offset);
-    settings->v_current = (settings->v_current + settings->v_axis_offset);
-    settings->w_current = (settings->w_current + settings->w_axis_offset);
+    settings->current_position[0] = settings->current_position[0] + settings->offset[0];
+    settings->current_position[1] = settings->current_position[1] + settings->offset[1];
+    settings->current_position[2] = settings->current_position[2] + settings->offset[2];
+    settings->current_position[3] = (settings->current_position[3] + settings->offset[3]);
+    settings->current_position[4] = (settings->current_position[4] + settings->offset[4]);
+    settings->current_position[5] = (settings->current_position[5] + settings->offset[5]);
+    settings->current_position[6] = (settings->current_position[6] + settings->offset[6]);
+    settings->current_position[7] = (settings->current_position[7] + settings->offset[7]);
+    settings->current_position[8] = (settings->current_position[8] + settings->offset[8]);
 
     SET_G92_OFFSET(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
 
-    settings->axis_offset_x = 0.0;
-    settings->axis_offset_y = 0.0;
-    settings->axis_offset_z = 0.0;
-    settings->AA_axis_offset = 0.0;
-    settings->BB_axis_offset = 0.0;
-    settings->CC_axis_offset = 0.0;
-    settings->u_axis_offset = 0.0;
-    settings->v_axis_offset = 0.0;
-    settings->w_axis_offset = 0.0;
+    settings->offset[0] = 0.0;
+    settings->offset[1] = 0.0;
+    settings->offset[2] = 0.0;
+    settings->offset[3] = 0.0;
+    settings->offset[4] = 0.0;
+    settings->offset[5] = 0.0;
+    settings->offset[6] = 0.0;
+    settings->offset[7] = 0.0;
+    settings->offset[8] = 0.0;
     if (g_code == G_92_1) {
       pars[G92_X] = 0.0;
       pars[G92_Y] = 0.0;
@@ -1772,44 +1772,44 @@ int Interp::convert_axis_offsets(int g_code,     //!< g_code being executed (mus
     }
   } else if (g_code == G_92_3) {
     pars[5210] = 1.0;
-    settings->current_x =
-      settings->current_x + settings->axis_offset_x - USER_TO_PROGRAM_LEN(pars[5211]);
-    settings->current_y =
-      settings->current_y + settings->axis_offset_y - USER_TO_PROGRAM_LEN(pars[5212]);
-    settings->current_z =
-      settings->current_z + settings->axis_offset_z - USER_TO_PROGRAM_LEN(pars[5213]);
-    settings->AA_current =
-      settings->AA_current + settings->AA_axis_offset - USER_TO_PROGRAM_ANG(pars[5214]);
-    settings->BB_current =
-      settings->BB_current + settings->BB_axis_offset - USER_TO_PROGRAM_ANG(pars[5215]);
-    settings->CC_current =
-      settings->CC_current + settings->CC_axis_offset - USER_TO_PROGRAM_ANG(pars[5216]);
-    settings->u_current =
-      settings->u_current + settings->u_axis_offset - USER_TO_PROGRAM_LEN(pars[5217]);
-    settings->v_current =
-      settings->v_current + settings->v_axis_offset - USER_TO_PROGRAM_LEN(pars[5218]);
-    settings->w_current =
-      settings->w_current + settings->w_axis_offset - USER_TO_PROGRAM_LEN(pars[5219]);
+    settings->current_position[0] =
+      settings->current_position[0] + settings->offset[0] - USER_TO_PROGRAM_LEN(pars[5211]);
+    settings->current_position[1] =
+      settings->current_position[1] + settings->offset[1] - USER_TO_PROGRAM_LEN(pars[5212]);
+    settings->current_position[2] =
+      settings->current_position[2] + settings->offset[2] - USER_TO_PROGRAM_LEN(pars[5213]);
+    settings->current_position[3] =
+      settings->current_position[3] + settings->offset[3] - USER_TO_PROGRAM_ANG(pars[5214]);
+    settings->current_position[4] =
+      settings->current_position[4] + settings->offset[4] - USER_TO_PROGRAM_ANG(pars[5215]);
+    settings->current_position[5] =
+      settings->current_position[5] + settings->offset[5] - USER_TO_PROGRAM_ANG(pars[5216]);
+    settings->current_position[6] =
+      settings->current_position[6] + settings->offset[6] - USER_TO_PROGRAM_LEN(pars[5217]);
+    settings->current_position[7] =
+      settings->current_position[7] + settings->offset[7] - USER_TO_PROGRAM_LEN(pars[5218]);
+    settings->current_position[8] =
+      settings->current_position[8] + settings->offset[8] - USER_TO_PROGRAM_LEN(pars[5219]);
 
-    settings->axis_offset_x = USER_TO_PROGRAM_LEN(pars[5211]);
-    settings->axis_offset_y = USER_TO_PROGRAM_LEN(pars[5212]);
-    settings->axis_offset_z = USER_TO_PROGRAM_LEN(pars[5213]);
-    settings->AA_axis_offset = USER_TO_PROGRAM_ANG(pars[5214]);
-    settings->BB_axis_offset = USER_TO_PROGRAM_ANG(pars[5215]);
-    settings->CC_axis_offset = USER_TO_PROGRAM_ANG(pars[5216]);
-    settings->u_axis_offset = USER_TO_PROGRAM_LEN(pars[5217]);
-    settings->v_axis_offset = USER_TO_PROGRAM_LEN(pars[5218]);
-    settings->w_axis_offset = USER_TO_PROGRAM_LEN(pars[5219]);
+    settings->offset[0] = USER_TO_PROGRAM_LEN(pars[5211]);
+    settings->offset[1] = USER_TO_PROGRAM_LEN(pars[5212]);
+    settings->offset[2] = USER_TO_PROGRAM_LEN(pars[5213]);
+    settings->offset[3] = USER_TO_PROGRAM_ANG(pars[5214]);
+    settings->offset[4] = USER_TO_PROGRAM_ANG(pars[5215]);
+    settings->offset[5] = USER_TO_PROGRAM_ANG(pars[5216]);
+    settings->offset[6] = USER_TO_PROGRAM_LEN(pars[5217]);
+    settings->offset[7] = USER_TO_PROGRAM_LEN(pars[5218]);
+    settings->offset[8] = USER_TO_PROGRAM_LEN(pars[5219]);
 
-    SET_G92_OFFSET(settings->axis_offset_x,
-                   settings->axis_offset_y,
-                   settings->axis_offset_z,
-                   settings->AA_axis_offset,
-                   settings->BB_axis_offset,
-                   settings->CC_axis_offset,
-                   settings->u_axis_offset,
-                   settings->v_axis_offset,
-                   settings->w_axis_offset);
+    SET_G92_OFFSET(settings->offset[0],
+                   settings->offset[1],
+                   settings->offset[2],
+                   settings->offset[3],
+                   settings->offset[4],
+                   settings->offset[5],
+                   settings->offset[6],
+                   settings->offset[7],
+                   settings->offset[8]);
   } else
     ERS(NCE_BUG_CODE_NOT_IN_G52_G92_SERIES);
 
@@ -2353,46 +2353,46 @@ int Interp::convert_coordinate_system(int g_code,        //!< g_code called (mus
 
   // move the current point into the new system
   find_current_in_system(settings, origin,
-                         &settings->current_x, &settings->current_y, &settings->current_z,
-                         &settings->AA_current, &settings->BB_current, &settings->CC_current,
-                         &settings->u_current, &settings->v_current, &settings->w_current);
+                         &settings->current_position[0], &settings->current_position[1], &settings->current_position[2],
+                         &settings->current_position[3], &settings->current_position[4], &settings->current_position[5],
+                         &settings->current_position[6], &settings->current_position[7], &settings->current_position[8]);
 
   // remember that this is new system
   settings->origin_index = origin;
   parameters[5220] = (double) origin;
 
   // load the origin of the newly-selected system
-  settings->origin_offset_x = USER_TO_PROGRAM_LEN(parameters[5201 + (origin * 20)]);
-  settings->origin_offset_y = USER_TO_PROGRAM_LEN(parameters[5202 + (origin * 20)]);
-  settings->origin_offset_z = USER_TO_PROGRAM_LEN(parameters[5203 + (origin * 20)]);
-  settings->AA_origin_offset = USER_TO_PROGRAM_ANG(parameters[5204 + (origin * 20)]);
-  settings->BB_origin_offset = USER_TO_PROGRAM_ANG(parameters[5205 + (origin * 20)]);
-  settings->CC_origin_offset = USER_TO_PROGRAM_ANG(parameters[5206 + (origin * 20)]);
-  settings->u_origin_offset = USER_TO_PROGRAM_LEN(parameters[5207 + (origin * 20)]);
-  settings->v_origin_offset = USER_TO_PROGRAM_LEN(parameters[5208 + (origin * 20)]);
-  settings->w_origin_offset = USER_TO_PROGRAM_LEN(parameters[5209 + (origin * 20)]);
+  settings->origin_offset[0] = USER_TO_PROGRAM_LEN(parameters[5201 + (origin * 20)]);
+  settings->origin_offset[1] = USER_TO_PROGRAM_LEN(parameters[5202 + (origin * 20)]);
+  settings->origin_offset[2] = USER_TO_PROGRAM_LEN(parameters[5203 + (origin * 20)]);
+  settings->origin_offset[3] = USER_TO_PROGRAM_ANG(parameters[5204 + (origin * 20)]);
+  settings->origin_offset[4] = USER_TO_PROGRAM_ANG(parameters[5205 + (origin * 20)]);
+  settings->origin_offset[5] = USER_TO_PROGRAM_ANG(parameters[5206 + (origin * 20)]);
+  settings->origin_offset[6] = USER_TO_PROGRAM_LEN(parameters[5207 + (origin * 20)]);
+  settings->origin_offset[7] = USER_TO_PROGRAM_LEN(parameters[5208 + (origin * 20)]);
+  settings->origin_offset[8] = USER_TO_PROGRAM_LEN(parameters[5209 + (origin * 20)]);
   settings->rotation_xy = parameters[5210 + (origin * 20)];
 
   SET_G5X_OFFSET(origin,
-                 settings->origin_offset_x,
-                 settings->origin_offset_y,
-                 settings->origin_offset_z,
-                 settings->AA_origin_offset,
-                 settings->BB_origin_offset,
-                 settings->CC_origin_offset,
-                 settings->u_origin_offset,
-                 settings->v_origin_offset,
-                 settings->w_origin_offset);
+                 settings->origin_offset[0],
+                 settings->origin_offset[1],
+                 settings->origin_offset[2],
+                 settings->origin_offset[3],
+                 settings->origin_offset[4],
+                 settings->origin_offset[5],
+                 settings->origin_offset[6],
+                 settings->origin_offset[7],
+                 settings->origin_offset[8]);
 
-  SET_G92_OFFSET(settings->axis_offset_x,
-                 settings->axis_offset_y,
-                 settings->axis_offset_z,
-                 settings->AA_axis_offset,
-                 settings->BB_axis_offset,
-                 settings->CC_axis_offset,
-                 settings->u_axis_offset,
-                 settings->v_axis_offset,
-                 settings->w_axis_offset);
+  SET_G92_OFFSET(settings->offset[0],
+                 settings->offset[1],
+                 settings->offset[2],
+                 settings->offset[3],
+                 settings->offset[4],
+                 settings->offset[5],
+                 settings->offset[6],
+                 settings->offset[7],
+                 settings->offset[8]);
 
   SET_XY_ROTATION(settings->rotation_xy);
   return INTERP_OK;
@@ -2472,9 +2472,9 @@ int Interp::convert_cutter_compensation_off(setup_pointer settings)      //!< po
       comp_get_current(settings, &cx, &cy, &cz);
       CHP(move_endpoint_and_flush(settings, cx, cy));
       dequeue_canons(settings);
-      settings->current_x = settings->program_x;
-      settings->current_y = settings->program_y;
-      settings->current_z = settings->program_z;
+      settings->current_position[0] = settings->program_x;
+      settings->current_position[1] = settings->program_y;
+      settings->current_position[2] = settings->program_z;
       settings->arc_not_allowed = true;
   }
   settings->cutter_comp_side = CUTTER_COMP::OFF;
@@ -2989,18 +2989,18 @@ int Interp::convert_savehome(int code, block_pointer /*block*/, setup_pointer s)
         ERS(_("Cannot set reference point with cutter compensation in effect"));
     }
 
-    double x = s->current_x + s->axis_offset_x;
-    double y = s->current_y + s->axis_offset_y;
+    double x = s->current_position[0] + s->offset[0];
+    double y = s->current_position[1] + s->offset[1];
     rotate(&x, &y, s->rotation_xy);
-    x = PROGRAM_TO_USER_LEN(x + s->tool_offset.tran.x + s->origin_offset_x);
-    y = PROGRAM_TO_USER_LEN(y + s->tool_offset.tran.y + s->origin_offset_y);
-    double z = PROGRAM_TO_USER_LEN(s->current_z + s->tool_offset.tran.z + s->origin_offset_z + s->axis_offset_z);
-    double a = PROGRAM_TO_USER_ANG(s->AA_current + s->tool_offset.a + s->AA_origin_offset + s->AA_axis_offset);
-    double b = PROGRAM_TO_USER_ANG(s->BB_current + s->tool_offset.b + s->BB_origin_offset + s->BB_axis_offset);
-    double c = PROGRAM_TO_USER_ANG(s->CC_current + s->tool_offset.c + s->CC_origin_offset + s->CC_axis_offset);
-    double u = PROGRAM_TO_USER_LEN(s->u_current + s->tool_offset.u + s->u_origin_offset + s->u_axis_offset);
-    double v = PROGRAM_TO_USER_LEN(s->v_current + s->tool_offset.v + s->v_origin_offset + s->v_axis_offset);
-    double w = PROGRAM_TO_USER_LEN(s->w_current + s->tool_offset.w + s->w_origin_offset + s->w_axis_offset);
+    x = PROGRAM_TO_USER_LEN(x + s->tool_offset.tran.x + s->origin_offset[0]);
+    y = PROGRAM_TO_USER_LEN(y + s->tool_offset.tran.y + s->origin_offset[1]);
+    double z = PROGRAM_TO_USER_LEN(s->current_position[2] + s->tool_offset.tran.z + s->origin_offset[2] + s->offset[2]);
+    double a = PROGRAM_TO_USER_ANG(s->current_position[3] + s->tool_offset.a + s->origin_offset[3] + s->offset[3]);
+    double b = PROGRAM_TO_USER_ANG(s->current_position[4] + s->tool_offset.b + s->origin_offset[4] + s->offset[4]);
+    double c = PROGRAM_TO_USER_ANG(s->current_position[5] + s->tool_offset.c + s->origin_offset[5] + s->offset[5]);
+    double u = PROGRAM_TO_USER_LEN(s->current_position[6] + s->tool_offset.u + s->origin_offset[6] + s->offset[6]);
+    double v = PROGRAM_TO_USER_LEN(s->current_position[7] + s->tool_offset.v + s->origin_offset[7] + s->offset[7]);
+    double w = PROGRAM_TO_USER_LEN(s->current_position[8] + s->tool_offset.w + s->origin_offset[8] + s->offset[8]);
 
     if(s->a_axis_wrapped) {
         a = fmod(a, 360.0);
@@ -3115,11 +3115,11 @@ int Interp::convert_home(int move,       //!< G-code, must be G_28 or G_30
 
   // move indexers first, one at a time
   // JOINTS_AXES settings->*_indexer_jnum == -1 means notused
-  if (AA_end != settings->AA_current && (-1 != settings->a_indexer_jnum) )
+  if (AA_end != settings->current_position[3] && (-1 != settings->a_indexer_jnum) )
       issue_straight_index(3,settings->a_indexer_jnum, AA_end, block->line_number, settings);
-  if (BB_end != settings->BB_current && (-1 != settings->b_indexer_jnum) )
+  if (BB_end != settings->current_position[4] && (-1 != settings->b_indexer_jnum) )
       issue_straight_index(4,settings->b_indexer_jnum, BB_end, block->line_number, settings);
-  if (CC_end != settings->CC_current && (-1 != settings->c_indexer_jnum) )
+  if (CC_end != settings->current_position[5] && (-1 != settings->c_indexer_jnum) )
       issue_straight_index(5,settings->c_indexer_jnum, CC_end, block->line_number, settings);
 
   // Create a state tag and dump it to canon
@@ -3129,15 +3129,15 @@ int Interp::convert_home(int move,       //!< G-code, must be G_28 or G_30
                     AA_end, BB_end, CC_end,
                     u_end, v_end, w_end);
 
-  settings->current_x = end_x;
-  settings->current_y = end_y;
-  settings->current_z = end_z;
-  settings->AA_current = AA_end;
-  settings->BB_current = BB_end;
-  settings->CC_current = CC_end;
-  settings->u_current = u_end;
-  settings->v_current = v_end;
-  settings->w_current = w_end;
+  settings->current_position[0] = end_x;
+  settings->current_position[1] = end_y;
+  settings->current_position[2] = end_z;
+  settings->current_position[3] = AA_end;
+  settings->current_position[4] = BB_end;
+  settings->current_position[5] = CC_end;
+  settings->current_position[6] = u_end;
+  settings->current_position[7] = v_end;
+  settings->current_position[8] = w_end;
 
   if (move == G_28) {
       find_relative(USER_TO_PROGRAM_LEN(parameters[5161]),
@@ -3200,25 +3200,25 @@ int Interp::convert_home(int move,       //!< G-code, must be G_28 or G_30
 
   // move indexers first, one at a time
   // JOINTS_AXES settings->*_indexer_jnum == -1 means notused
-  if (AA_end != settings->AA_current && (-1 != settings->a_indexer_jnum) )
+  if (AA_end != settings->current_position[3] && (-1 != settings->a_indexer_jnum) )
       issue_straight_index(3,settings->a_indexer_jnum, AA_end, block->line_number, settings);
-  if (BB_end != settings->BB_current && (-1 != settings->b_indexer_jnum) )
+  if (BB_end != settings->current_position[4] && (-1 != settings->b_indexer_jnum) )
       issue_straight_index(4,settings->b_indexer_jnum, BB_end, block->line_number, settings);
-  if (CC_end != settings->CC_current && (-1 != settings->c_indexer_jnum) )
+  if (CC_end != settings->current_position[5] && (-1 != settings->c_indexer_jnum) )
       issue_straight_index(5,settings->c_indexer_jnum, CC_end, block->line_number, settings);
 
   STRAIGHT_TRAVERSE(block->line_number, end_x, end_y, end_z,
                     AA_end, BB_end, CC_end,
                     u_end, v_end, w_end);
-  settings->current_x = end_x;
-  settings->current_y = end_y;
-  settings->current_z = end_z;
-  settings->AA_current = AA_end;
-  settings->BB_current = BB_end;
-  settings->CC_current = CC_end;
-  settings->u_current = u_end;
-  settings->v_current = v_end;
-  settings->w_current = w_end;
+  settings->current_position[0] = end_x;
+  settings->current_position[1] = end_y;
+  settings->current_position[2] = end_z;
+  settings->current_position[3] = AA_end;
+  settings->current_position[4] = BB_end;
+  settings->current_position[5] = CC_end;
+  settings->current_position[6] = u_end;
+  settings->current_position[7] = v_end;
+  settings->current_position[8] = w_end;
 
   return INTERP_OK;
 }
@@ -3266,30 +3266,30 @@ int Interp::convert_length_units(int g_code,     //!< g_code being executed (mus
     USE_LENGTH_UNITS(CANON_UNITS_INCHES);
     if (settings->length_units != CANON_UNITS_INCHES) {
       settings->length_units = CANON_UNITS_INCHES;
-      settings->current_x = (settings->current_x * INCH_PER_MM);
-      settings->current_y = (settings->current_y * INCH_PER_MM);
-      settings->current_z = (settings->current_z * INCH_PER_MM);
+      settings->current_position[0] = (settings->current_position[0] * INCH_PER_MM);
+      settings->current_position[1] = (settings->current_position[1] * INCH_PER_MM);
+      settings->current_position[2] = (settings->current_position[2] * INCH_PER_MM);
       settings->program_x = (settings->program_x * INCH_PER_MM);
       settings->program_y = (settings->program_y * INCH_PER_MM);
       settings->program_z = (settings->program_z * INCH_PER_MM);
       qc_scale(INCH_PER_MM);
       settings->cutter_comp_radius *= INCH_PER_MM;
-      settings->axis_offset_x = (settings->axis_offset_x * INCH_PER_MM);
-      settings->axis_offset_y = (settings->axis_offset_y * INCH_PER_MM);
-      settings->axis_offset_z = (settings->axis_offset_z * INCH_PER_MM);
-      settings->origin_offset_x = (settings->origin_offset_x * INCH_PER_MM);
-      settings->origin_offset_y = (settings->origin_offset_y * INCH_PER_MM);
-      settings->origin_offset_z = (settings->origin_offset_z * INCH_PER_MM);
+      settings->offset[0] = (settings->offset[0] * INCH_PER_MM);
+      settings->offset[1] = (settings->offset[1] * INCH_PER_MM);
+      settings->offset[2] = (settings->offset[2] * INCH_PER_MM);
+      settings->origin_offset[0] = (settings->origin_offset[0] * INCH_PER_MM);
+      settings->origin_offset[1] = (settings->origin_offset[1] * INCH_PER_MM);
+      settings->origin_offset[2] = (settings->origin_offset[2] * INCH_PER_MM);
 
-      settings->u_current = (settings->u_current * INCH_PER_MM);
-      settings->v_current = (settings->v_current * INCH_PER_MM);
-      settings->w_current = (settings->w_current * INCH_PER_MM);
-      settings->u_axis_offset = (settings->u_axis_offset * INCH_PER_MM);
-      settings->v_axis_offset = (settings->v_axis_offset * INCH_PER_MM);
-      settings->w_axis_offset = (settings->w_axis_offset * INCH_PER_MM);
-      settings->u_origin_offset = (settings->u_origin_offset * INCH_PER_MM);
-      settings->v_origin_offset = (settings->v_origin_offset * INCH_PER_MM);
-      settings->w_origin_offset = (settings->w_origin_offset * INCH_PER_MM);
+      settings->current_position[6] = (settings->current_position[6] * INCH_PER_MM);
+      settings->current_position[7] = (settings->current_position[7] * INCH_PER_MM);
+      settings->current_position[8] = (settings->current_position[8] * INCH_PER_MM);
+      settings->offset[6] = (settings->offset[6] * INCH_PER_MM);
+      settings->offset[7] = (settings->offset[7] * INCH_PER_MM);
+      settings->offset[8] = (settings->offset[8] * INCH_PER_MM);
+      settings->origin_offset[6] = (settings->origin_offset[6] * INCH_PER_MM);
+      settings->origin_offset[7] = (settings->origin_offset[7] * INCH_PER_MM);
+      settings->origin_offset[8] = (settings->origin_offset[8] * INCH_PER_MM);
 
       settings->tool_offset.tran.x = GET_EXTERNAL_TOOL_LENGTH_XOFFSET();
       settings->tool_offset.tran.y = GET_EXTERNAL_TOOL_LENGTH_YOFFSET();
@@ -3309,30 +3309,30 @@ int Interp::convert_length_units(int g_code,     //!< g_code being executed (mus
     USE_LENGTH_UNITS(CANON_UNITS_MM);
     if (settings->length_units != CANON_UNITS_MM) {
       settings->length_units = CANON_UNITS_MM;
-      settings->current_x = (settings->current_x * MM_PER_INCH);
-      settings->current_y = (settings->current_y * MM_PER_INCH);
-      settings->current_z = (settings->current_z * MM_PER_INCH);
+      settings->current_position[0] = (settings->current_position[0] * MM_PER_INCH);
+      settings->current_position[1] = (settings->current_position[1] * MM_PER_INCH);
+      settings->current_position[2] = (settings->current_position[2] * MM_PER_INCH);
       settings->program_x = (settings->program_x * MM_PER_INCH);
       settings->program_y = (settings->program_y * MM_PER_INCH);
       settings->program_z = (settings->program_z * MM_PER_INCH);
       qc_scale(MM_PER_INCH);
       settings->cutter_comp_radius *= MM_PER_INCH;
-      settings->axis_offset_x = (settings->axis_offset_x * MM_PER_INCH);
-      settings->axis_offset_y = (settings->axis_offset_y * MM_PER_INCH);
-      settings->axis_offset_z = (settings->axis_offset_z * MM_PER_INCH);
-      settings->origin_offset_x = (settings->origin_offset_x * MM_PER_INCH);
-      settings->origin_offset_y = (settings->origin_offset_y * MM_PER_INCH);
-      settings->origin_offset_z = (settings->origin_offset_z * MM_PER_INCH);
+      settings->offset[0] = (settings->offset[0] * MM_PER_INCH);
+      settings->offset[1] = (settings->offset[1] * MM_PER_INCH);
+      settings->offset[2] = (settings->offset[2] * MM_PER_INCH);
+      settings->origin_offset[0] = (settings->origin_offset[0] * MM_PER_INCH);
+      settings->origin_offset[1] = (settings->origin_offset[1] * MM_PER_INCH);
+      settings->origin_offset[2] = (settings->origin_offset[2] * MM_PER_INCH);
 
-      settings->u_current = (settings->u_current * MM_PER_INCH);
-      settings->v_current = (settings->v_current * MM_PER_INCH);
-      settings->w_current = (settings->w_current * MM_PER_INCH);
-      settings->u_axis_offset = (settings->u_axis_offset * MM_PER_INCH);
-      settings->v_axis_offset = (settings->v_axis_offset * MM_PER_INCH);
-      settings->w_axis_offset = (settings->w_axis_offset * MM_PER_INCH);
-      settings->u_origin_offset = (settings->u_origin_offset * MM_PER_INCH);
-      settings->v_origin_offset = (settings->v_origin_offset * MM_PER_INCH);
-      settings->w_origin_offset = (settings->w_origin_offset * MM_PER_INCH);
+      settings->current_position[6] = (settings->current_position[6] * MM_PER_INCH);
+      settings->current_position[7] = (settings->current_position[7] * MM_PER_INCH);
+      settings->current_position[8] = (settings->current_position[8] * MM_PER_INCH);
+      settings->offset[6] = (settings->offset[6] * MM_PER_INCH);
+      settings->offset[7] = (settings->offset[7] * MM_PER_INCH);
+      settings->offset[8] = (settings->offset[8] * MM_PER_INCH);
+      settings->origin_offset[6] = (settings->origin_offset[6] * MM_PER_INCH);
+      settings->origin_offset[7] = (settings->origin_offset[7] * MM_PER_INCH);
+      settings->origin_offset[8] = (settings->origin_offset[8] * MM_PER_INCH);
 
       settings->tool_offset.tran.x = GET_EXTERNAL_TOOL_LENGTH_XOFFSET();
       settings->tool_offset.tran.y = GET_EXTERNAL_TOOL_LENGTH_YOFFSET();
@@ -4433,11 +4433,11 @@ int Interp::convert_probe(block_pointer block,   //!< pointer to a block of RS27
                 &AA_end, &BB_end, &CC_end,
                 &u_end, &v_end, &w_end));
   CHKS(((!(probe_type & 1)) &&
-        settings->current_x == end_x && settings->current_y == end_y &&
-        settings->current_z == end_z && settings->AA_current == AA_end &&
-        settings->BB_current == BB_end && settings->CC_current == CC_end &&
-        settings->u_current == u_end && settings->v_current == v_end &&
-        settings->w_current == w_end),
+        settings->current_position[0] == end_x && settings->current_position[1] == end_y &&
+        settings->current_position[2] == end_z && settings->current_position[3] == AA_end &&
+        settings->current_position[4] == BB_end && settings->current_position[5] == CC_end &&
+        settings->current_position[6] == u_end && settings->current_position[7] == v_end &&
+        settings->current_position[8] == w_end),
        NCE_START_POINT_TOO_CLOSE_TO_PROBE_POINT);
 
   TURN_PROBE_ON();
@@ -4806,7 +4806,7 @@ int Interp::convert_setup(block_pointer block,   //!< pointer to a block of RS27
 
       if (p_int == settings->origin_index) {
           // let the code below fix up the current coordinates correctly
-          rotate(&settings->current_x, &settings->current_y, settings->rotation_xy);
+          rotate(&settings->current_position[0], &settings->current_position[1], settings->rotation_xy);
           settings->rotation_xy = 0;
       }
   } else {
@@ -4875,41 +4875,41 @@ int Interp::convert_setup(block_pointer block,   //!< pointer to a block of RS27
 
   if (p_int == settings->origin_index) {        /* system is currently used */
 
-    rotate(&settings->current_x, &settings->current_y, settings->rotation_xy);
+    rotate(&settings->current_position[0], &settings->current_position[1], settings->rotation_xy);
 
-    settings->current_x += settings->origin_offset_x;
-    settings->current_y += settings->origin_offset_y;
-    settings->current_z += settings->origin_offset_z;
-    settings->AA_current += settings->AA_origin_offset;
-    settings->BB_current += settings->BB_origin_offset;
-    settings->CC_current += settings->CC_origin_offset;
-    settings->u_current += settings->u_origin_offset;
-    settings->v_current += settings->v_origin_offset;
-    settings->w_current += settings->w_origin_offset;
+    settings->current_position[0] += settings->origin_offset[0];
+    settings->current_position[1] += settings->origin_offset[1];
+    settings->current_position[2] += settings->origin_offset[2];
+    settings->current_position[3] += settings->origin_offset[3];
+    settings->current_position[4] += settings->origin_offset[4];
+    settings->current_position[5] += settings->origin_offset[5];
+    settings->current_position[6] += settings->origin_offset[6];
+    settings->current_position[7] += settings->origin_offset[7];
+    settings->current_position[8] += settings->origin_offset[8];
 
-    settings->origin_offset_x = x;
-    settings->origin_offset_y = y;
-    settings->origin_offset_z = z;
-    settings->AA_origin_offset = a;
-    settings->BB_origin_offset = b;
-    settings->CC_origin_offset = c;
-    settings->u_origin_offset = u;
-    settings->v_origin_offset = v;
-    settings->w_origin_offset = w;
+    settings->origin_offset[0] = x;
+    settings->origin_offset[1] = y;
+    settings->origin_offset[2] = z;
+    settings->origin_offset[3] = a;
+    settings->origin_offset[4] = b;
+    settings->origin_offset[5] = c;
+    settings->origin_offset[6] = u;
+    settings->origin_offset[7] = v;
+    settings->origin_offset[8] = w;
 
-    settings->current_x -= x;
-    settings->current_y -= y;
-    settings->current_z -= z;
-    settings->AA_current -= a;
-    settings->BB_current -= b;
-    settings->CC_current -= c;
-    settings->u_current -= u;
-    settings->v_current -= v;
-    settings->w_current -= w;
+    settings->current_position[0] -= x;
+    settings->current_position[1] -= y;
+    settings->current_position[2] -= z;
+    settings->current_position[3] -= a;
+    settings->current_position[4] -= b;
+    settings->current_position[5] -= c;
+    settings->current_position[6] -= u;
+    settings->current_position[7] -= v;
+    settings->current_position[8] -= w;
 
     SET_G5X_OFFSET(p_int, x, y, z, a, b, c, u, v, w);
 
-    rotate(&settings->current_x, &settings->current_y, - r);
+    rotate(&settings->current_position[0], &settings->current_position[1], - r);
     settings->rotation_xy = r;
     SET_XY_ROTATION(settings->rotation_xy);
 
@@ -5137,51 +5137,51 @@ int Interp::convert_stop(block_pointer block,    //!< pointer to a block of RS27
             ) {   /* reset stuff here */
 
 /*1*/
-    rotate(&settings->current_x, &settings->current_y, settings->rotation_xy);
-    settings->current_x += settings->origin_offset_x;
-    settings->current_y += settings->origin_offset_y;
-    settings->current_z += settings->origin_offset_z;
-    settings->AA_current += settings->AA_origin_offset;
-    settings->BB_current += settings->BB_origin_offset;
-    settings->CC_current += settings->CC_origin_offset;
-    settings->u_current += settings->u_origin_offset;
-    settings->v_current += settings->v_origin_offset;
-    settings->w_current += settings->w_origin_offset;
+    rotate(&settings->current_position[0], &settings->current_position[1], settings->rotation_xy);
+    settings->current_position[0] += settings->origin_offset[0];
+    settings->current_position[1] += settings->origin_offset[1];
+    settings->current_position[2] += settings->origin_offset[2];
+    settings->current_position[3] += settings->origin_offset[3];
+    settings->current_position[4] += settings->origin_offset[4];
+    settings->current_position[5] += settings->origin_offset[5];
+    settings->current_position[6] += settings->origin_offset[6];
+    settings->current_position[7] += settings->origin_offset[7];
+    settings->current_position[8] += settings->origin_offset[8];
 
     settings->origin_index = 1;
     settings->parameters[5220] = 1.0;
-    settings->origin_offset_x = USER_TO_PROGRAM_LEN(settings->parameters[5221]);
-    settings->origin_offset_y = USER_TO_PROGRAM_LEN(settings->parameters[5222]);
-    settings->origin_offset_z = USER_TO_PROGRAM_LEN(settings->parameters[5223]);
-    settings->AA_origin_offset = USER_TO_PROGRAM_ANG(settings->parameters[5224]);
-    settings->BB_origin_offset = USER_TO_PROGRAM_ANG(settings->parameters[5225]);
-    settings->CC_origin_offset = USER_TO_PROGRAM_ANG(settings->parameters[5226]);
-    settings->u_origin_offset = USER_TO_PROGRAM_LEN(settings->parameters[5227]);
-    settings->v_origin_offset = USER_TO_PROGRAM_LEN(settings->parameters[5228]);
-    settings->w_origin_offset = USER_TO_PROGRAM_LEN(settings->parameters[5229]);
+    settings->origin_offset[0] = USER_TO_PROGRAM_LEN(settings->parameters[5221]);
+    settings->origin_offset[1] = USER_TO_PROGRAM_LEN(settings->parameters[5222]);
+    settings->origin_offset[2] = USER_TO_PROGRAM_LEN(settings->parameters[5223]);
+    settings->origin_offset[3] = USER_TO_PROGRAM_ANG(settings->parameters[5224]);
+    settings->origin_offset[4] = USER_TO_PROGRAM_ANG(settings->parameters[5225]);
+    settings->origin_offset[5] = USER_TO_PROGRAM_ANG(settings->parameters[5226]);
+    settings->origin_offset[6] = USER_TO_PROGRAM_LEN(settings->parameters[5227]);
+    settings->origin_offset[7] = USER_TO_PROGRAM_LEN(settings->parameters[5228]);
+    settings->origin_offset[8] = USER_TO_PROGRAM_LEN(settings->parameters[5229]);
     settings->rotation_xy = settings->parameters[5230];
 
-    settings->current_x -= settings->origin_offset_x;
-    settings->current_y -= settings->origin_offset_y;
-    settings->current_z -= settings->origin_offset_z;
-    settings->AA_current -= settings->AA_origin_offset;
-    settings->BB_current -= settings->BB_origin_offset;
-    settings->CC_current -= settings->CC_origin_offset;
-    settings->u_current -= settings->u_origin_offset;
-    settings->v_current -= settings->v_origin_offset;
-    settings->w_current -= settings->w_origin_offset;
-    rotate(&settings->current_x, &settings->current_y, -settings->rotation_xy);
+    settings->current_position[0] -= settings->origin_offset[0];
+    settings->current_position[1] -= settings->origin_offset[1];
+    settings->current_position[2] -= settings->origin_offset[2];
+    settings->current_position[3] -= settings->origin_offset[3];
+    settings->current_position[4] -= settings->origin_offset[4];
+    settings->current_position[5] -= settings->origin_offset[5];
+    settings->current_position[6] -= settings->origin_offset[6];
+    settings->current_position[7] -= settings->origin_offset[7];
+    settings->current_position[8] -= settings->origin_offset[8];
+    rotate(&settings->current_position[0], &settings->current_position[1], -settings->rotation_xy);
 
     SET_G5X_OFFSET(settings->origin_index,
-                   settings->origin_offset_x,
-                   settings->origin_offset_y,
-                   settings->origin_offset_z,
-                   settings->AA_origin_offset,
-                   settings->BB_origin_offset,
-                   settings->CC_origin_offset,
-                   settings->u_origin_offset,
-                   settings->v_origin_offset,
-                   settings->w_origin_offset);
+                   settings->origin_offset[0],
+                   settings->origin_offset[1],
+                   settings->origin_offset[2],
+                   settings->origin_offset[3],
+                   settings->origin_offset[4],
+                   settings->origin_offset[5],
+                   settings->origin_offset[6],
+                   settings->origin_offset[7],
+                   settings->origin_offset[8]);
     SET_XY_ROTATION(settings->rotation_xy);
 
 /*2*/ if (settings->plane != CANON_PLANE::XY) {
@@ -5382,16 +5382,16 @@ int Interp::convert_straight(int move,   //!< either G_0 or G_1
     STRAIGHT_TRAVERSE(block->line_number, end_x, end_y, end_z,
                       AA_end, BB_end, CC_end,
                       u_end, v_end, w_end);
-    settings->current_x = end_x;
-    settings->current_y = end_y;
-    settings->current_z = end_z;
+    settings->current_position[0] = end_x;
+    settings->current_position[1] = end_y;
+    settings->current_position[2] = end_z;
   } else if (move == G_1) {
     STRAIGHT_FEED(block->line_number, end_x, end_y, end_z,
                   AA_end, BB_end, CC_end,
                   u_end, v_end, w_end);
-    settings->current_x = end_x;
-    settings->current_y = end_y;
-    settings->current_z = end_z;
+    settings->current_position[0] = end_x;
+    settings->current_position[1] = end_y;
+    settings->current_position[2] = end_z;
   } else if (move == G_33) {
 	if (block->dollar_flag){
 		CHKS((block->dollar_number < 0 || block->dollar_number >= settings->num_spindles),
@@ -5404,9 +5404,9 @@ int Interp::convert_straight(int move,   //!< either G_0 or G_1
     START_SPEED_FEED_SYNCH(settings->active_spindle, block->k_number, 0);
     STRAIGHT_FEED(block->line_number, end_x, end_y, end_z, AA_end, BB_end, CC_end, u_end, v_end, w_end);
     STOP_SPEED_FEED_SYNCH();
-    settings->current_x = end_x;
-    settings->current_y = end_y;
-    settings->current_z = end_z;
+    settings->current_position[0] = end_x;
+    settings->current_position[1] = end_y;
+    settings->current_position[2] = end_z;
   } else if (move == G_33_1) {
 	if (block->dollar_flag){
 		CHKS((block->dollar_number < 0 || block->dollar_number >= settings->num_spindles),
@@ -5436,23 +5436,23 @@ int Interp::convert_straight(int move,   //!< either G_0 or G_1
     CHKS(((settings->spindle_turning[settings->active_spindle] != CANON_CLOCKWISE) &&
            (settings->spindle_turning[settings->active_spindle] != CANON_COUNTERCLOCKWISE)),
           _("Chosen spindle (%i) not turning in G76"), settings->active_spindle);
-    CHKS((settings->AA_current != AA_end ||
-         settings->BB_current != BB_end ||
-         settings->CC_current != CC_end ||
-         settings->u_current != u_end ||
-         settings->v_current != v_end ||
-         settings->w_current != w_end), NCE_CANNOT_MOVE_ROTARY_AXES_WITH_G76);
+    CHKS((settings->current_position[3] != AA_end ||
+         settings->current_position[4] != BB_end ||
+         settings->current_position[5] != CC_end ||
+         settings->current_position[6] != u_end ||
+         settings->current_position[7] != v_end ||
+         settings->current_position[8] != w_end), NCE_CANNOT_MOVE_ROTARY_AXES_WITH_G76);
     int result = convert_threading_cycle(block, settings, end_x, end_y, end_z);
     if(result != INTERP_OK) return result;
   } else
     ERS(NCE_BUG_CODE_NOT_G0_OR_G1);
 
-  settings->AA_current = AA_end;
-  settings->BB_current = BB_end;
-  settings->CC_current = CC_end;
-  settings->u_current = u_end;
-  settings->v_current = v_end;
-  settings->w_current = w_end;
+  settings->current_position[3] = AA_end;
+  settings->current_position[4] = BB_end;
+  settings->current_position[5] = CC_end;
+  settings->current_position[6] = u_end;
+  settings->current_position[7] = v_end;
+  settings->current_position[8] = w_end;
   return INTERP_OK;
 }
 
@@ -5464,15 +5464,15 @@ int Interp::convert_straight_indexer(int axis, int jnum, block_pointer block, se
     find_ends(block, settings, &end_x, &end_y, &end_z,
               &AA_end, &BB_end, &CC_end, &u_end, &v_end, &w_end);
 
-    CHKS((end_x != settings->current_x ||
-          end_y != settings->current_y ||
-          end_z != settings->current_z ||
-          u_end != settings->u_current ||
-          v_end != settings->v_current ||
-          w_end != settings->w_current ||
-          (axis != 3 && AA_end != settings->AA_current) ||
-          (axis != 4 && BB_end != settings->BB_current) ||
-          (axis != 5 && CC_end != settings->CC_current)),
+    CHKS((end_x != settings->current_position[0] ||
+          end_y != settings->current_position[1] ||
+          end_z != settings->current_position[2] ||
+          u_end != settings->current_position[6] ||
+          v_end != settings->current_position[7] ||
+          w_end != settings->current_position[8] ||
+          (axis != 3 && AA_end != settings->current_position[3]) ||
+          (axis != 4 && BB_end != settings->current_position[4]) ||
+          (axis != 5 && CC_end != settings->current_position[5])),
          _("BUG: An axis incorrectly moved along with an indexer"));
 
     switch(axis) {
@@ -5501,15 +5501,15 @@ int Interp::issue_straight_index(int axis, int jnum, double target, int lineno, 
     if (save_mode != CANON_EXACT_PATH)
         SET_MOTION_CONTROL_MODE(CANON_EXACT_PATH, 0);
 
-    double AA_end = axis == 3? target: settings->AA_current;
-    double BB_end = axis == 4? target: settings->BB_current;
-    double CC_end = axis == 5? target: settings->CC_current;
+    double AA_end = axis == 3? target: settings->current_position[3];
+    double BB_end = axis == 4? target: settings->current_position[4];
+    double CC_end = axis == 5? target: settings->current_position[5];
 
     // tell canon that this is a special indexing move
     UNLOCK_ROTARY(lineno, jnum);
-    STRAIGHT_TRAVERSE(lineno, settings->current_x, settings->current_y, settings->current_z,
+    STRAIGHT_TRAVERSE(lineno, settings->current_position[0], settings->current_position[1], settings->current_position[2],
                       AA_end, BB_end, CC_end,
-                      settings->u_current, settings->v_current, settings->w_current);
+                      settings->current_position[6], settings->current_position[7], settings->current_position[8]);
     LOCK_ROTARY(lineno, jnum);
 
     // restore path mode
@@ -5518,14 +5518,14 @@ int Interp::issue_straight_index(int axis, int jnum, double target, int lineno, 
 	SET_NAIVECAM_TOLERANCE(save_cam_tolerance);
     }
 
-    settings->AA_current = AA_end;
-    settings->BB_current = BB_end;
-    settings->CC_current = CC_end;
+    settings->current_position[3] = AA_end;
+    settings->current_position[4] = BB_end;
+    settings->current_position[5] = CC_end;
     return INTERP_OK;
 }
 
 
-#define AABBCC settings->AA_current, settings->BB_current, settings->CC_current, settings->u_current, settings->v_current, settings->w_current
+#define AABBCC settings->current_position[3], settings->current_position[4], settings->current_position[5], settings->current_position[6], settings->current_position[7], settings->current_position[8]
 
 // make one threading pass.  only called from convert_threading_cycle.
 static void
@@ -5590,9 +5590,9 @@ int Interp::convert_threading_cycle(block_pointer block,
     CHKS((block->k_number <= block->j_number),
         (_("In G76, K must be greater than J")));
 
-    double start_x = settings->current_x;
-    double start_y = settings->current_y;
-    double start_z = settings->current_z;
+    double start_x = settings->current_position[0];
+    double start_y = settings->current_position[1];
+    double start_z = settings->current_position[2];
 
     double i_number = block->i_number;
     double j_number = block->j_number;
@@ -5665,9 +5665,9 @@ int Interp::convert_threading_cycle(block_pointer block,
 		       taper_pitch, pitch, full_threadheight, target_z);
     }
     STRAIGHT_TRAVERSE(block->line_number, end_x, end_y, end_z, AABBCC);
-    settings->current_x = end_x;
-    settings->current_y = end_y;
-    settings->current_z = end_z;
+    settings->current_position[0] = end_x;
+    settings->current_position[1] = end_y;
+    settings->current_position[2] = end_z;
 #undef AABBC
     return INTERP_OK;
 }
@@ -5761,12 +5761,12 @@ int Interp::convert_straight_comp1(int move,     //!< either G_0 or G_1
     settings->cutter_comp_firstmove = false;
 
     comp_set_current(settings, end_x, end_y, pz);
-    settings->AA_current = AA_end;
-    settings->BB_current = BB_end;
-    settings->CC_current = CC_end;
-    settings->u_current = u_end;
-    settings->v_current = v_end;
-    settings->w_current = w_end;
+    settings->current_position[3] = AA_end;
+    settings->current_position[4] = BB_end;
+    settings->current_position[5] = CC_end;
+    settings->current_position[6] = u_end;
+    settings->current_position[7] = v_end;
+    settings->current_position[8] = w_end;
     comp_set_programmed(settings, px, py, pz);
     return INTERP_OK;
 }
@@ -6018,12 +6018,12 @@ int Interp::convert_straight_comp2(int move,     //!< either G_0 or G_1
     }
 
     comp_set_current(settings, end_x, end_y, pz);
-    settings->AA_current = AA_end;
-    settings->BB_current = BB_end;
-    settings->CC_current = CC_end;
-    settings->u_current = u_end;
-    settings->v_current = v_end;
-    settings->w_current = w_end;
+    settings->current_position[3] = AA_end;
+    settings->current_position[4] = BB_end;
+    settings->current_position[5] = CC_end;
+    settings->current_position[6] = u_end;
+    settings->current_position[7] = v_end;
+    settings->current_position[8] = w_end;
     comp_set_programmed(settings, px, py, pz);
     return INTERP_OK;
 }
@@ -6062,7 +6062,7 @@ This implements the "Next tool in T word" approach to tool selection.
 The tool is selected when the T word is read (and the carousel may
 move at that time) but is changed when M6 is read.
 
-Note that if a different tool is put into the spindle, the current_z
+Note that if a different tool is put into the spindle, the current_position[2]
 location setting will be incorrect. It is assumed the program will
 contain an appropriate USE_TOOL_LENGTH_OFFSET (G43) command before any
 subsequent motion.  It is also assumed that the program will restart the
@@ -6096,11 +6096,11 @@ int Interp::convert_tool_change(setup_pointer settings)  //!< pointer to machine
                     &discard, &discard, &discard,
                     settings);
       COMMENT("AXIS,hide");
-      STRAIGHT_TRAVERSE(-1, settings->current_x, settings->current_y, up_z,
-                        settings->AA_current, settings->BB_current, settings->CC_current,
-                        settings->u_current, settings->v_current, settings->w_current);
+      STRAIGHT_TRAVERSE(-1, settings->current_position[0], settings->current_position[1], up_z,
+                        settings->current_position[3], settings->current_position[4], settings->current_position[5],
+                        settings->current_position[6], settings->current_position[7], settings->current_position[8]);
       COMMENT("AXIS,show");
-      settings->current_z = up_z;
+      settings->current_position[2] = up_z;
   }
 
   if (settings->tool_change_at_g30) {
@@ -6130,26 +6130,26 @@ int Interp::convert_tool_change(setup_pointer settings)  //!< pointer to machine
 
       // move indexers first, one at a time
       // JOINTS_AXES settings->*_indexer_jnum == -1 means notused
-      if (AA_end != settings->AA_current && (-1 != settings->a_indexer_jnum) )
+      if (AA_end != settings->current_position[3] && (-1 != settings->a_indexer_jnum) )
           issue_straight_index(3,settings->a_indexer_jnum, AA_end, -1, settings);
-      if (BB_end != settings->BB_current && (-1 != settings->b_indexer_jnum) )
+      if (BB_end != settings->current_position[4] && (-1 != settings->b_indexer_jnum) )
           issue_straight_index(4,settings->b_indexer_jnum, BB_end, -1, settings);
-      if (CC_end != settings->CC_current && (-1 != settings->c_indexer_jnum) )
+      if (CC_end != settings->current_position[5] && (-1 != settings->c_indexer_jnum) )
           issue_straight_index(5,settings->c_indexer_jnum, CC_end, -1, settings);
 
       STRAIGHT_TRAVERSE(-1, end_x, end_y, end_z,
                         AA_end, BB_end, CC_end,
                         u_end, v_end, w_end);
       COMMENT("AXIS,show");
-      settings->current_x = end_x;
-      settings->current_y = end_y;
-      settings->current_z = end_z;
-      settings->AA_current = AA_end;
-      settings->BB_current = BB_end;
-      settings->CC_current = CC_end;
-      settings->u_current = u_end;
-      settings->v_current = v_end;
-      settings->w_current = w_end;
+      settings->current_position[0] = end_x;
+      settings->current_position[1] = end_y;
+      settings->current_position[2] = end_z;
+      settings->current_position[3] = AA_end;
+      settings->current_position[4] = BB_end;
+      settings->current_position[5] = CC_end;
+      settings->current_position[6] = u_end;
+      settings->current_position[7] = v_end;
+      settings->current_position[8] = w_end;
   }
 
   CHANGE_TOOL();
@@ -6173,7 +6173,7 @@ Returned Value: int
       NCE_BUG_CODE_NOT_G43_OR_G49
 
 Side effects:
-   A USE_TOOL_LENGTH_OFFSET function call is made. Current_z,
+   A USE_TOOL_LENGTH_OFFSET function call is made. current_position[2],
    tool_length_offset, and length_offset_index are reset.
 
 Called by: convert_g
@@ -6291,15 +6291,15 @@ int Interp::convert_tool_length_offset(int g_code,       //!< g_code being execu
 
   rotate(&dx, &dy, -settings->rotation_xy);
 
-  settings->current_x += dx;
-  settings->current_y += dy;
-  settings->current_z += settings->tool_offset.tran.z - tool_offset.tran.z;
-  settings->AA_current += settings->tool_offset.a - tool_offset.a;
-  settings->BB_current += settings->tool_offset.b - tool_offset.b;
-  settings->CC_current += settings->tool_offset.c - tool_offset.c;
-  settings->u_current += settings->tool_offset.u - tool_offset.u;
-  settings->v_current += settings->tool_offset.v - tool_offset.v;
-  settings->w_current += settings->tool_offset.w - tool_offset.w;
+  settings->current_position[0] += dx;
+  settings->current_position[1] += dy;
+  settings->current_position[2] += settings->tool_offset.tran.z - tool_offset.tran.z;
+  settings->current_position[3] += settings->tool_offset.a - tool_offset.a;
+  settings->current_position[4] += settings->tool_offset.b - tool_offset.b;
+  settings->current_position[5] += settings->tool_offset.c - tool_offset.c;
+  settings->current_position[6] += settings->tool_offset.u - tool_offset.u;
+  settings->current_position[7] += settings->tool_offset.v - tool_offset.v;
+  settings->current_position[8] += settings->tool_offset.w - tool_offset.w;
 
   settings->tool_offset = tool_offset;
   return INTERP_OK;

@@ -173,84 +173,84 @@ int Interp::find_ends(block_pointer block,       //!< pointer to a block of RS27
 #endif
         CHKS((block->radius_flag || block->theta_flag), _("Cannot use polar coordinates with G53"));
 
-        double cx = s->current_x + s->axis_offset_x;
-        double cy = s->current_y + s->axis_offset_y;
+        double cx = s->current_position[0] + s->offset[0];
+        double cy = s->current_position[1] + s->offset[1];
         rotate(&cx, &cy, s->rotation_xy);
 
         if(block->x_flag) {
-            *px = block->x_number - s->origin_offset_x - s->tool_offset.tran.x;
+            *px = block->x_number - s->origin_offset[0] - s->tool_offset.tran.x;
         } else {
             *px = cx;
         }
 
         if(block->y_flag) {
-            *py = block->y_number - s->origin_offset_y - s->tool_offset.tran.y;
+            *py = block->y_number - s->origin_offset[1] - s->tool_offset.tran.y;
         } else {
             *py = cy;
         }
 
         rotate(px, py, -s->rotation_xy);
-        *px -= s->axis_offset_x;
-        *py -= s->axis_offset_y;
+        *px -= s->offset[0];
+        *py -= s->offset[1];
 
         if(block->z_flag) {
-            *pz = block->z_number - s->origin_offset_z - s->axis_offset_z - s->tool_offset.tran.z;
+            *pz = block->z_number - s->origin_offset[2] - s->offset[2] - s->tool_offset.tran.z;
         } else {
-            *pz = s->current_z;
+            *pz = s->current_position[2];
         }
 
         if(block->a_flag) {
             if(s->a_axis_wrapped) {
                 CHP(unwrap_rotary(AA_p, block->a_number, 
-                                  block->a_number - s->AA_origin_offset - s->AA_axis_offset - s->tool_offset.a,
-                                  s->AA_current, 'A'));
+                                  block->a_number - s->origin_offset[3] - s->offset[3] - s->tool_offset.a,
+                                  s->current_position[3], 'A'));
             } else {
-                *AA_p = block->a_number - s->AA_origin_offset - s->AA_axis_offset;
+                *AA_p = block->a_number - s->origin_offset[3] - s->offset[3];
             }
         } else {
-            *AA_p = s->AA_current;
+            *AA_p = s->current_position[3];
         }
 
         if(block->b_flag) {
             if(s->b_axis_wrapped) {
                 CHP(unwrap_rotary(BB_p, block->b_number, 
-                                  block->b_number - s->BB_origin_offset - s->BB_axis_offset - s->tool_offset.b,
-                                  s->BB_current, 'B'));
+                                  block->b_number - s->origin_offset[4] - s->offset[4] - s->tool_offset.b,
+                                  s->current_position[4], 'B'));
             } else {
-                *BB_p = block->b_number - s->BB_origin_offset - s->BB_axis_offset;
+                *BB_p = block->b_number - s->origin_offset[4] - s->offset[4];
             }
         } else {
-            *BB_p = s->BB_current;
+            *BB_p = s->current_position[4];
         }
 
         if(block->c_flag) {
             if(s->c_axis_wrapped) {
                 CHP(unwrap_rotary(CC_p, block->c_number, 
-                                  block->c_number - s->CC_origin_offset - s->CC_axis_offset - s->tool_offset.c,
-                                  s->CC_current, 'C'));
+                                  block->c_number - s->origin_offset[5] - s->offset[5] - s->tool_offset.c,
+                                  s->current_position[5], 'C'));
             } else {
-                *CC_p = block->c_number - s->CC_origin_offset - s->CC_axis_offset;
+                *CC_p = block->c_number - s->origin_offset[5] - s->offset[5];
             }
         } else {
-            *CC_p = s->CC_current;
+            *CC_p = s->current_position[5];
         }
 
         if(block->u_flag) {
-            *u_p = block->u_number - s->u_origin_offset - s->u_axis_offset - s->tool_offset.u;
+            *u_p = block->u_number - s->origin_offset[6] - s->offset[6] - s->tool_offset.u;
         } else {
-            *u_p = s->u_current;
+            *u_p = s->current_position[6];
         }
 
         if(block->v_flag) {
-            *v_p = block->v_number - s->v_origin_offset - s->v_axis_offset - s->tool_offset.v;
+            *v_p = block->v_number - s->origin_offset[7] - s->offset[7] - s->tool_offset.v;
         } else {
-            *v_p = s->v_current;
+            *v_p = s->current_position[7];
         }
 
         if(block->w_flag) {
-            *w_p = block->w_number - s->w_origin_offset - s->w_axis_offset - s->tool_offset.w;
+            *w_p = block->w_number - s->origin_offset[8] - s->offset[8] - s->tool_offset.w;
         } else {
-            *w_p = s->w_current;
+            *w_p = s->current_position[8];
         }
     } else if (s->distance_mode == DISTANCE_MODE::ABSOLUTE) {
 
@@ -258,14 +258,14 @@ int Interp::find_ends(block_pointer block,       //!< pointer to a block of RS27
             *px = block->x_number;
         } else {
             // both cutter comp planes affect X ...
-            *px = (comp != CUTTER_COMP::OFF && middle) ? s->program_x : s->current_x;
+            *px = (comp != CUTTER_COMP::OFF && middle) ? s->program_x : s->current_position[0];
         }
 
         if(block->y_flag) {
             *py = block->y_number;
         } else {
             // but only XY affects Y ...
-            *py = (comp != CUTTER_COMP::OFF && middle && s->plane == CANON_PLANE::XY) ? s->program_y : s->current_y;
+            *py = (comp != CUTTER_COMP::OFF && middle && s->plane == CANON_PLANE::XY) ? s->program_y : s->current_position[1];
         }
 
         if(block->radius_flag && block->theta_flag) {
@@ -291,51 +291,51 @@ int Interp::find_ends(block_pointer block,       //!< pointer to a block of RS27
             *pz = block->z_number;
         } else {
             // and only XZ affects Z.
-            *pz = (comp != CUTTER_COMP::OFF && middle && s->plane == CANON_PLANE::XZ) ? s->program_z : s->current_z;
+            *pz = (comp != CUTTER_COMP::OFF && middle && s->plane == CANON_PLANE::XZ) ? s->program_z : s->current_position[2];
         }
 
         if(block->a_flag) {
             if(s->a_axis_wrapped) {
-                CHP(unwrap_rotary(AA_p, block->a_number, block->a_number, s->AA_current, 'A'));
+                CHP(unwrap_rotary(AA_p, block->a_number, block->a_number, s->current_position[3], 'A'));
             } else {
                 *AA_p = block->a_number;
             }
         } else {
-            *AA_p = s->AA_current;
+            *AA_p = s->current_position[3];
         }
 
         if(block->b_flag) {
             if(s->b_axis_wrapped) {
-                CHP(unwrap_rotary(BB_p, block->b_number, block->b_number, s->BB_current, 'B'));
+                CHP(unwrap_rotary(BB_p, block->b_number, block->b_number, s->current_position[4], 'B'));
             } else {
                 *BB_p = block->b_number;
             }
         } else {
-            *BB_p = s->BB_current;
+            *BB_p = s->current_position[4];
         }
 
         if(block->c_flag) {
             if(s->c_axis_wrapped) {
-                CHP(unwrap_rotary(CC_p, block->c_number, block->c_number, s->CC_current, 'C'));
+                CHP(unwrap_rotary(CC_p, block->c_number, block->c_number, s->current_position[5], 'C'));
             } else {
                 *CC_p = block->c_number;
             }
         } else {
-            *CC_p = s->CC_current;
+            *CC_p = s->current_position[5];
         }
 
-        *u_p = (block->u_flag) ? block->u_number : s->u_current;
-        *v_p = (block->v_flag) ? block->v_number : s->v_current;
-        *w_p = (block->w_flag) ? block->w_number : s->w_current;
+        *u_p = (block->u_flag) ? block->u_number : s->current_position[6];
+        *v_p = (block->v_flag) ? block->v_number : s->current_position[7];
+        *w_p = (block->w_flag) ? block->w_number : s->current_position[8];
 
     } else {                      /* mode is DISTANCE_MODE::INCREMENTAL */
 
         // both cutter comp planes affect X ...
-        *px = (comp != CUTTER_COMP::OFF && middle) ? s->program_x: s->current_x;
+        *px = (comp != CUTTER_COMP::OFF && middle) ? s->program_x: s->current_position[0];
         if(block->x_flag) *px += block->x_number;
 
         // but only XY affects Y ...
-        *py = (comp != CUTTER_COMP::OFF && middle && s->plane == CANON_PLANE::XY) ? s->program_y: s->current_y;
+        *py = (comp != CUTTER_COMP::OFF && middle && s->plane == CANON_PLANE::XY) ? s->program_y: s->current_position[1];
         if(block->y_flag) *py += block->y_number;
 
         if(block->radius_flag) {
@@ -359,25 +359,25 @@ int Interp::find_ends(block_pointer block,       //!< pointer to a block of RS27
         }
 
         // and only XZ affects Z.
-        *pz = (comp != CUTTER_COMP::OFF && middle && s->plane == CANON_PLANE::XZ) ? s->program_z: s->current_z;
+        *pz = (comp != CUTTER_COMP::OFF && middle && s->plane == CANON_PLANE::XZ) ? s->program_z: s->current_position[2];
         if(block->z_flag) *pz += block->z_number;
 
-        *AA_p = s->AA_current;
+        *AA_p = s->current_position[3];
         if(block->a_flag) *AA_p += block->a_number;
 
-        *BB_p = s->BB_current;
+        *BB_p = s->current_position[4];
         if(block->b_flag) *BB_p += block->b_number;
 
-        *CC_p = s->CC_current;
+        *CC_p = s->current_position[5];
         if(block->c_flag) *CC_p += block->c_number;
 
-        *u_p = s->u_current;
+        *u_p = s->current_position[6];
         if(block->u_flag) *u_p += block->u_number;
 
-        *v_p = s->v_current;
+        *v_p = s->current_position[7];
         if(block->v_flag) *v_p += block->v_number;
 
-        *w_p = s->w_current;
+        *w_p = s->current_position[8];
         if(block->w_flag) *w_p += block->w_number;
     }
     return INTERP_OK;
@@ -425,40 +425,40 @@ int Interp::find_relative(double x1,     //!< absolute x position
                           double *w_2,
                           setup_pointer settings)        //!< pointer to machine settings
 {
-  *x2 = x1 - settings->origin_offset_x -  settings->tool_offset.tran.x;
-  *y2 = y1 - settings->origin_offset_y -  settings->tool_offset.tran.y;
+  *x2 = x1 - settings->origin_offset[0] -  settings->tool_offset.tran.x;
+  *y2 = y1 - settings->origin_offset[1] -  settings->tool_offset.tran.y;
   rotate(x2, y2, -settings->rotation_xy);
-  *x2 -= settings->axis_offset_x;
-  *y2 -= settings->axis_offset_y;
-  *z2 = z1 - settings->origin_offset_z - settings->axis_offset_z - settings->tool_offset.tran.z;
+  *x2 -= settings->offset[0];
+  *y2 -= settings->offset[1];
+  *z2 = z1 - settings->origin_offset[2] - settings->offset[2] - settings->tool_offset.tran.z;
 
   if(settings->a_axis_wrapped) {
       CHP(unwrap_rotary(AA_2, AA_1,
-                        AA_1 - settings->AA_origin_offset - settings->AA_axis_offset - settings->tool_offset.a,
-                        settings->AA_current, 'A'));
+                        AA_1 - settings->origin_offset[3] - settings->offset[3] - settings->tool_offset.a,
+                        settings->current_position[3], 'A'));
   } else {
-      *AA_2 = AA_1 - settings->AA_origin_offset - settings->AA_axis_offset;
+      *AA_2 = AA_1 - settings->origin_offset[3] - settings->offset[3];
   }
 
   if(settings->b_axis_wrapped) {
       CHP(unwrap_rotary(BB_2, BB_1,
-                        BB_1 - settings->BB_origin_offset - settings->BB_axis_offset - settings->tool_offset.b,
-                        settings->BB_current, 'B'));
+                        BB_1 - settings->origin_offset[4] - settings->offset[4] - settings->tool_offset.b,
+                        settings->current_position[4], 'B'));
   } else {
-      *BB_2 = BB_1 - settings->BB_origin_offset - settings->BB_axis_offset;
+      *BB_2 = BB_1 - settings->origin_offset[4] - settings->offset[4];
   }
 
   if(settings->c_axis_wrapped) {
       CHP(unwrap_rotary(CC_2, CC_1,
-                        CC_1 - settings->CC_origin_offset - settings->CC_axis_offset - settings->tool_offset.c,
-                        settings->CC_current, 'C'));
+                        CC_1 - settings->origin_offset[5] - settings->offset[5] - settings->tool_offset.c,
+                        settings->current_position[5], 'C'));
   } else {
-      *CC_2 = CC_1 - settings->CC_origin_offset - settings->CC_axis_offset;
+      *CC_2 = CC_1 - settings->origin_offset[5] - settings->offset[5];
   }
 
-  *u_2 = u_1 - settings->u_origin_offset - settings->u_axis_offset - settings->tool_offset.u;
-  *v_2 = v_1 - settings->v_origin_offset - settings->v_axis_offset - settings->tool_offset.v;
-  *w_2 = w_1 - settings->w_origin_offset - settings->w_axis_offset - settings->tool_offset.w;
+  *u_2 = u_1 - settings->origin_offset[6] - settings->offset[6] - settings->tool_offset.u;
+  *v_2 = v_1 - settings->origin_offset[7] - settings->offset[7] - settings->tool_offset.v;
+  *w_2 = w_1 - settings->origin_offset[8] - settings->offset[8] - settings->tool_offset.w;
   return INTERP_OK;
 }
 
@@ -470,37 +470,37 @@ int Interp::find_current_in_system(setup_pointer s, int system,
                                    double *u, double *v, double *w) {
     double *p = s->parameters;
 
-    *x = s->current_x;
-    *y = s->current_y;
-    *z = s->current_z;
-    *a = s->AA_current;
-    *b = s->BB_current;
-    *c = s->CC_current;
-    *u = s->u_current;
-    *v = s->v_current;
-    *w = s->w_current;
+    *x = s->current_position[0];
+    *y = s->current_position[1];
+    *z = s->current_position[2];
+    *a = s->current_position[3];
+    *b = s->current_position[4];
+    *c = s->current_position[5];
+    *u = s->current_position[6];
+    *v = s->current_position[7];
+    *w = s->current_position[8];
 
-    *x += s->axis_offset_x;
-    *y += s->axis_offset_y;
-    *z += s->axis_offset_z;
-    *a += s->AA_axis_offset;
-    *b += s->BB_axis_offset;
-    *c += s->CC_axis_offset;
-    *u += s->u_axis_offset;
-    *v += s->v_axis_offset;
-    *w += s->w_axis_offset;
+    *x += s->offset[0];
+    *y += s->offset[1];
+    *z += s->offset[2];
+    *a += s->offset[3];
+    *b += s->offset[4];
+    *c += s->offset[5];
+    *u += s->offset[6];
+    *v += s->offset[7];
+    *w += s->offset[8];
 
     rotate(x, y, s->rotation_xy);
 
-    *x += s->origin_offset_x;
-    *y += s->origin_offset_y;
-    *z += s->origin_offset_z;
-    *a += s->AA_origin_offset;
-    *b += s->BB_origin_offset;
-    *c += s->CC_origin_offset;
-    *u += s->u_origin_offset;
-    *v += s->v_origin_offset;
-    *w += s->w_origin_offset;
+    *x += s->origin_offset[0];
+    *y += s->origin_offset[1];
+    *z += s->origin_offset[2];
+    *a += s->origin_offset[3];
+    *b += s->origin_offset[4];
+    *c += s->origin_offset[5];
+    *u += s->origin_offset[6];
+    *v += s->origin_offset[7];
+    *w += s->origin_offset[8];
 
     *x -= USER_TO_PROGRAM_LEN(p[5201 + system * 20]);
     *y -= USER_TO_PROGRAM_LEN(p[5202 + system * 20]);
@@ -539,37 +539,37 @@ int Interp::find_current_in_system_without_tlo(setup_pointer s, int system,
                                    double *u, double *v, double *w) {
     double *p = s->parameters;
 
-    *x = s->current_x;
-    *y = s->current_y;
-    *z = s->current_z;
-    *a = s->AA_current;
-    *b = s->BB_current;
-    *c = s->CC_current;
-    *u = s->u_current;
-    *v = s->v_current;
-    *w = s->w_current;
+    *x = s->current_position[0];
+    *y = s->current_position[1];
+    *z = s->current_position[2];
+    *a = s->current_position[3];
+    *b = s->current_position[4];
+    *c = s->current_position[5];
+    *u = s->current_position[6];
+    *v = s->current_position[7];
+    *w = s->current_position[8];
 
-    *x += s->axis_offset_x;
-    *y += s->axis_offset_y;
-    *z += s->axis_offset_z;
-    *a += s->AA_axis_offset;
-    *b += s->BB_axis_offset;
-    *c += s->CC_axis_offset;
-    *u += s->u_axis_offset;
-    *v += s->v_axis_offset;
-    *w += s->w_axis_offset;
+    *x += s->offset[0];
+    *y += s->offset[1];
+    *z += s->offset[2];
+    *a += s->offset[3];
+    *b += s->offset[4];
+    *c += s->offset[5];
+    *u += s->offset[6];
+    *v += s->offset[7];
+    *w += s->offset[8];
 
     rotate(x, y, s->rotation_xy);
 
-    *x += s->origin_offset_x;
-    *y += s->origin_offset_y;
-    *z += s->origin_offset_z;
-    *a += s->AA_origin_offset;
-    *b += s->BB_origin_offset;
-    *c += s->CC_origin_offset;
-    *u += s->u_origin_offset;
-    *v += s->v_origin_offset;
-    *w += s->w_origin_offset;
+    *x += s->origin_offset[0];
+    *y += s->origin_offset[1];
+    *z += s->origin_offset[2];
+    *a += s->origin_offset[3];
+    *b += s->origin_offset[4];
+    *c += s->origin_offset[5];
+    *u += s->origin_offset[6];
+    *v += s->origin_offset[7];
+    *w += s->origin_offset[8];
 
     *x += s->tool_offset.tran.x;
     *y += s->tool_offset.tran.y;

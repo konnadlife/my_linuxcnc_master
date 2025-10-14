@@ -687,78 +687,78 @@ int Interp::lookup_named_param(const char *nameBuf,
 	break;
 
     case NP_X:  // current position
-	*value = _setup.current_x;
+	*value = _setup.current_postion[0];
 	break;
 
     case NP_Y:  // current position
-	*value = _setup.current_y;
+	*value = _setup.current_postion[1];
 	break;
 
     case NP_Z:  // current position
-	*value = _setup.current_z;
+	*value = _setup.current_postion[2];
 	break;
 
     case NP_A:  // current position
-	*value = _setup.AA_current;
+	*value = _setup.current_postion[3];
 	break;
 
     case NP_B:  // current position
-	*value = _setup.BB_current;
+	*value = _setup.current_postion[4];
 	break;
 
     case NP_C:  // current position
-	*value = _setup.CC_current;
+	*value = _setup.current_postion[5];
 	break;
 
     case NP_U:  // current position
-	*value = _setup.u_current;
+	*value = _setup.current_postion[6];
 	break;
 
     case NP_V:  // current position
-	*value = _setup.v_current;
+	*value = _setup.current_postion[7];
 	break;
 
     case NP_W:  // current position
-	*value = _setup.w_current;
+	*value = _setup.current_postion[8];
 	break;
 
     case NP_ABS_X:  // abs position
         {
-            double x = _setup.current_x + _setup.axis_offset_x;
-            double y = _setup.current_y + _setup.axis_offset_y;
+            double x = _setup.current_postion[0] + _setup.offset[0];
+            double y = _setup.current_postion[1] + _setup.offset[1];
             rotate(&x, &y, _setup.rotation_xy);
-	    *value = x + _setup.origin_offset_x + _setup.tool_offset.tran.x;
+	    *value = x + _setup.origin_offset[0] + _setup.tool_offset.tran.x;
         }
 	break;
 
     case NP_ABS_Y:  // abs position
         {
-            double x = _setup.current_x + _setup.axis_offset_x;
-            double y = _setup.current_y + _setup.axis_offset_y;
+            double x = _setup.current_postion[0] + _setup.offset[0];
+            double y = _setup.current_postion[1] + _setup.offset[1];
             rotate(&x, &y, _setup.rotation_xy);
-	    *value = y + _setup.origin_offset_y + _setup.tool_offset.tran.y;
+	    *value = y + _setup.origin_offset[1] + _setup.tool_offset.tran.y;
         }
 	break;
 
 
     case NP_ABS_Z:  // abs position
-	*value = _setup.current_z + _setup.axis_offset_z +
-                 _setup.origin_offset_z + _setup.tool_offset.tran.z;
+	*value = _setup.current_postion[2] + _setup.offset[2] +
+                 _setup.origin_offset[2] + _setup.tool_offset.tran.z;
 	break;
 
     case NP_ABS_A:  // abs position
-	*value = _setup.AA_current + _setup.AA_axis_offset +
-                 _setup.AA_origin_offset + _setup.tool_offset.a;
+	*value = _setup.current_postion[3] + _setup.offset[3] +
+                 _setup.origin_offset[3] + _setup.tool_offset.a;
 	break;
 
     case NP_ABS_B:  // abs position
-	*value = _setup.BB_current + _setup.BB_axis_offset +
-                 _setup.BB_origin_offset + _setup.tool_offset.b;
+	*value = _setup.current_postion[4] + _setup.offset[4] +
+                 _setup.origin_offset[4] + _setup.tool_offset.b;
 	break;
 
     case NP_ABS_C:  // abs position
-	*value = _setup.CC_current + _setup.CC_axis_offset +
-                 _setup.CC_origin_offset + _setup.tool_offset.c;
+	*value = _setup.current_postion[5] + _setup.offset[5] + 
+                 _setup.origin_offset[5] + _setup.tool_offset.c;
 	break;
 
 	// o-word subs may optionally have an

@@ -959,8 +959,8 @@ public:
 	block->k_flag=1;
 	block->k_number=real(center);
 
-	if(!equal(settings->current_z,block->z_number)
-	    || !equal(settings->current_x,block->x_number)
+	if(!equal(settings->current_position[2],block->z_number)
+	    || !equal(settings->current_position[0],block->x_number)
 	) {
 	    int r=interp->convert_arc(ccw? G_3:G_2, block, settings);
 	    if(r!=INTERP_OK)
@@ -1025,8 +1025,8 @@ int Interp::convert_g7x(int /*mode*/,
 
     auto original_block=*block;
 
-    double x=settings->current_x;
-    double z=settings->current_z;
+    double x=settings->current_position[0];
+    double z=settings->current_position[2];
     double start_x=x;
     double start_z=z;
     if(old.distance_mode()==DISTANCE_MODE::INCREMENTAL) {
@@ -1151,7 +1151,7 @@ int Interp::convert_g7x(int /*mode*/,
             int turn;
             double radius_tolerance = (settings->length_units == CANON_UNITS_INCHES) ? RADIUS_TOLERANCE_INCH : RADIUS_TOLERANCE_MM;
             double spiral_abs_tolerance = (settings->length_units == CANON_UNITS_INCHES) ? settings->center_arc_radius_tolerance_inch : settings->center_arc_radius_tolerance_mm;
-            CHP(arc_data_ijk((settings->motion_mode==30)? G_3 : G_2, settings->plane, settings->current_z, settings->current_x, tpz, tpx,
+            CHP(arc_data_ijk((settings->motion_mode==30)? G_3 : G_2, settings->plane, settings->current_position[2], settings->current_position[0], tpy, tpz, tpx,
                              (old.ijk_distance_mode() == DISTANCE_MODE::ABSOLUTE),
                              (block->k_flag)? block->k_number : 0.0, (block->i_flag)? block->i_number : 0.0, block->p_flag? round_to_int(block->p_number) : 1,
                              &center1, &center2, &turn, radius_tolerance, spiral_abs_tolerance, SPIRAL_RELATIVE_TOLERANCE));
@@ -1178,8 +1178,8 @@ int Interp::convert_g7x(int /*mode*/,
 		    ));
 	    }
 
-	    settings->current_x=imag(end);
-	    settings->current_z=real(end);
+	    settings->current_position[0]=imag(end);
+	    settings->current_position[2]=real(end);
 	    start=end;
 	}
 	CHP(read());
@@ -1199,8 +1199,8 @@ int Interp::convert_g7x(int /*mode*/,
     if(original_block.x_flag) x=original_block.x_number;
     if(original_block.z_flag) z=original_block.z_number;
 
-    settings->current_x=start_x;
-    settings->current_z=start_z;
+    settings->current_position[0]=start_x;
+    settings->current_position[2]=start_z;
 
     if(i<=0)
 	ERS("G7X error: I must be greater than zero.");

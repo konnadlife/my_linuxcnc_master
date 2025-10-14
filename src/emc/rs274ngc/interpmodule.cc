@@ -323,64 +323,64 @@ static inline void set_toolchange_flag(Interp &interp, bool value)  {
     interp._setup.toolchange_flag = value;
 }
 static inline double get_u_current (Interp &interp)  {
-    return interp._setup.u_current;
+    return interp._setup.current_position[6];
 }
 static inline void set_u_current(Interp &interp, double value)  {
-    interp._setup.u_current = value;
+    interp._setup.current_position[6] = value;
 }
 static inline double get_AA_axis_offset (Interp &interp)  {
-    return interp._setup.AA_axis_offset;
+    return interp._setup.offset[3];
 }
 static inline void set_AA_axis_offset(Interp &interp, double value)  {
-    interp._setup.AA_axis_offset = value;
+    interp._setup.offset[3] = value;
 }
 static inline double get_AA_current (Interp &interp)  {
-    return interp._setup.AA_current;
+    return interp._setup.current_position[3];
 }
 static inline void set_AA_current(Interp &interp, double value)  {
-    interp._setup.AA_current = value;
+    interp._setup.current_position[3] = value;
 }
 static inline double get_AA_origin_offset (Interp &interp)  {
-    return interp._setup.AA_origin_offset;
+    return interp._setup.origin_offset[3];
 }
 static inline void set_AA_origin_offset(Interp &interp, double value)  {
-    interp._setup.AA_origin_offset = value;
+    interp._setup.origin_offset[3] = value;
 }
 static inline double get_BB_axis_offset (Interp &interp)  {
-    return interp._setup.BB_axis_offset;
+    return interp._setup.offset[4];
 }
 static inline void set_BB_axis_offset(Interp &interp, double value)  {
-    interp._setup.BB_axis_offset = value;
+    interp._setup.offset[4] = value;
 }
 static inline double get_BB_current (Interp &interp)  {
-    return interp._setup.BB_current;
+    return interp._setup.current_position[4];
 }
 static inline void set_BB_current(Interp &interp, double value)  {
-    interp._setup.BB_current = value;
+    interp._setup.current_position[4] = value;
 }
 static inline double get_BB_origin_offset (Interp &interp)  {
-    return interp._setup.BB_origin_offset;
+    return interp._setup.origin_offset[4];
 }
 static inline void set_BB_origin_offset(Interp &interp, double value)  {
-    interp._setup.BB_origin_offset = value;
+    interp._setup.origin_offset[4] = value;
 }
 static inline double get_CC_axis_offset (Interp &interp)  {
-    return interp._setup.CC_axis_offset;
+    return interp._setup.offset[5];
 }
 static inline void set_CC_axis_offset(Interp &interp, double value)  {
-    interp._setup.CC_axis_offset = value;
+    interp._setup.offset[5] = value;
 }
 static inline double get_CC_current (Interp &interp)  {
-    return interp._setup.CC_current;
+    return interp._setup.current_position[5];
 }
 static inline void set_CC_current(Interp &interp, double value)  {
-    interp._setup.CC_current = value;
+    interp._setup.current_position[5] = value;
 }
 static inline double get_CC_origin_offset (Interp &interp)  {
-    return interp._setup.CC_origin_offset;
+    return interp._setup.origin_offset[5];
 }
 static inline void set_CC_origin_offset(Interp &interp, double value)  {
-    interp._setup.CC_origin_offset = value;
+    interp._setup.origin_offset[5] = value;
 }
 
 static inline int get_active_spindle (Interp const & interp)  {
@@ -391,40 +391,40 @@ static inline void set_active_spindle(Interp & interp, int value)  {
 }
 
 static inline double get_axis_offset_x (Interp &interp)  {
-    return interp._setup.axis_offset_x;
+    return interp._setup.offset[0];
 }
 static inline void set_axis_offset_x(Interp &interp, double value)  {
-    interp._setup.axis_offset_x = value;
+    interp._setup.offset[0] = value;
 }
 static inline double get_axis_offset_y (Interp &interp)  {
-    return interp._setup.axis_offset_y;
+    return interp._setup.offset[1];
 }
 static inline void set_axis_offset_y(Interp &interp, double value)  {
-    interp._setup.axis_offset_y = value;
+    interp._setup.offset[1] = value;
 }
 static inline double get_axis_offset_z (Interp &interp)  {
-    return interp._setup.axis_offset_z;
+    return interp._setup.offset[2];
 }
 static inline void set_axis_offset_z(Interp &interp, double value)  {
-    interp._setup.axis_offset_z = value;
+    interp._setup.offset[2] = value;
 }
 static inline double get_current_x (Interp &interp)  {
-    return interp._setup.current_x;
+    return interp._setup.current_position[0];
 }
 static inline void set_current_x(Interp &interp, double value)  {
-    interp._setup.current_x = value;
+    interp._setup.current_position[0] = value;
 }
 static inline double get_current_y (Interp &interp)  {
-    return interp._setup.current_y;
+    return interp._setup.current_position[1];
 }
 static inline void set_current_y(Interp &interp, double value)  {
-    interp._setup.current_y = value;
+    interp._setup.current_position[1] = value;
 }
 static inline double get_current_z (Interp &interp)  {
-    return interp._setup.current_z;
+    return interp._setup.current_position[2];
 }
 static inline void set_current_z(Interp &interp, double value)  {
-    interp._setup.current_z = value;
+    interp._setup.current_position[2] = value;
 }
 static inline double get_cutter_comp_radius (Interp &interp)  {
     return interp._setup.cutter_comp_radius;
@@ -487,22 +487,22 @@ static inline void set_feed_rate(Interp &interp, double value)  {
     interp._setup.feed_rate = value;
 }
 static inline double get_origin_offset_x (Interp &interp)  {
-    return interp._setup.origin_offset_x;
+    return interp._setup.origin_offset[0];
 }
 static inline void set_origin_offset_x(Interp &interp, double value)  {
-    interp._setup.origin_offset_x = value;
+    interp._setup.origin_offset[0] = value;
 }
 static inline double get_origin_offset_y (Interp &interp)  {
-    return interp._setup.origin_offset_y;
+    return interp._setup.origin_offset[1];
 }
 static inline void set_origin_offset_y(Interp &interp, double value)  {
-    interp._setup.origin_offset_y = value;
+    interp._setup.origin_offset[1] = value;
 }
 static inline double get_origin_offset_z (Interp &interp)  {
-    return interp._setup.origin_offset_z;
+    return interp._setup.origin_offset[2];
 }
 static inline void set_origin_offset_z(Interp &interp, double value)  {
-    interp._setup.origin_offset_z = value;
+    interp._setup.origin_offset[2] = value;
 }
 static inline double get_program_x (Interp &interp)  {
     return interp._setup.program_x;
@@ -541,52 +541,52 @@ static inline void set_traverse_rate(Interp &interp, double value)  {
     interp._setup.traverse_rate = value;
 }
 static inline double get_u_axis_offset (Interp &interp)  {
-    return interp._setup.u_axis_offset;
+    return interp._setup.offset[6];
 }
 static inline void set_u_axis_offset(Interp &interp, double value)  {
-    interp._setup.u_axis_offset = value;
+    interp._setup.offset[6] = value;
 }
 static inline double get_u_origin_offset (Interp &interp)  {
-    return interp._setup.u_origin_offset;
+    return interp._setup.origin_offset[6];
 }
 static inline void set_u_origin_offset(Interp &interp, double value)  {
-    interp._setup.u_origin_offset = value;
+    interp._setup.origin_offset[6] = value;
 }
 static inline double get_v_axis_offset (Interp &interp)  {
-    return interp._setup.v_axis_offset;
+    return interp._setup.offset[7];
 }
 static inline void set_v_axis_offset(Interp &interp, double value)  {
-    interp._setup.v_axis_offset = value;
+    interp._setup.offset[7] = value;
 }
 static inline double get_v_current(Interp &interp)  {
-    return interp._setup.v_current;
+    return interp._setup.current_position[7];
 }
 static inline void set_v_current(Interp &interp, double value)  {
-    interp._setup.v_current = value;
+    interp._setup.current_position[7] = value;
 }
 static inline double get_v_origin_offset (Interp &interp)  {
-    return interp._setup.v_origin_offset;
+    return interp._setup.origin_offset[7];
 }
 static inline void set_v_origin_offset(Interp &interp, double value)  {
-    interp._setup.v_origin_offset = value;
+    interp._setup.origin_offset[7] = value;
 }
 static inline double get_w_axis_offset (Interp &interp)  {
-    return interp._setup.w_axis_offset;
+    return interp._setup.offset[8];
 }
 static inline void set_w_axis_offset(Interp &interp, double value)  {
-    interp._setup.w_axis_offset = value;
+    interp._setup.offset[8] = value;
 }
 static inline double get_w_current (Interp &interp)  {
-    return interp._setup.w_current;
+    return interp._setup.current_position[8];
 }
 static inline void set_w_current(Interp &interp, double value)  {
-    interp._setup.w_current = value;
+    interp._setup.current_position[8] = value;
 }
 static inline double get_w_origin_offset (Interp &interp)  {
-    return interp._setup.w_origin_offset;
+    return interp._setup.origin_offset[8];
 }
 static inline void set_w_origin_offset(Interp &interp, double value)  {
-    interp._setup.w_origin_offset = value;
+    interp._setup.origin_offset[8] = value;
 }
 static inline int get_a_axis_wrapped (Interp &interp)  {
     return interp._setup.a_axis_wrapped;

@@ -112,17 +112,17 @@ int Interp::inverse_time_rate_straight(double end_x,     //!< x coordinate of en
       cy = settings->program_y;
       cz = settings->program_z;
   } else {
-      cx = settings->current_x;
-      cy = settings->current_y;
-      cz = settings->current_z;
+      cx = settings->current_position[0];
+      cy = settings->current_position[1];
+      cz = settings->current_position[2];
   }
 
   length = find_straight_length(end_x, end_y, end_z,
                                 AA_end, BB_end, CC_end,
                                 u_end, v_end, w_end,
                                 cx, cy, cz,
-                                settings->AA_current, settings->BB_current, settings->CC_current,
-                                settings->u_current, settings->v_current, settings->w_current);
+                                settings->current_position[3], settings->current_position[4], settings->current_position[5],
+                                settings->current_position[6], settings->current_position[7], settings->current_position[8]);
   if (length == 0){
     rate = 0.1; // See https://github.com/LinuxCNC/linuxcnc/issues/2410
   } else {

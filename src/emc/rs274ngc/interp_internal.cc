@@ -277,6 +277,14 @@ int Interp::init_block(block_pointer block)      //!< pointer to a block to be i
   for (n = 0; n < GM_MAX_MODAL_GROUPS; n++) {
     block->g_modes[n] = -1;
   }
+
+  //新增
+  for (int i = 0; i < MAX_AXIS; ++i)
+    block->axis_flag[i] = false;
+  block->is_external_32axis = false;
+
+  
+
   block->h_flag = false;
   block->h_number = -1;
   block->i_flag = false;

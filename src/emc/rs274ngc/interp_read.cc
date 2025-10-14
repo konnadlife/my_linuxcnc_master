@@ -29,6 +29,7 @@
 #include "rs274ngc_interp.hh"
 #include "rtapi_math.h"
 #include <cmath>
+#include <iostream>
 #include <rtapi_string.h>	// rtapi_strlcpy()
 
 using namespace interp_param_global;
@@ -1241,7 +1242,9 @@ int Interp::read_one_item(
 
                     // store into new array fields
                     block->axis_flag[axis] = true;
+                    block->is_external_32axis = true; 
                     block->axis_number[axis] = value;
+                    std::cout<<"Debug: Parsed axis " << axis << " with value " << value << std::endl;
                     block->axis_mask |= (1u << axis);
 
                     return INTERP_OK; // **关键：成功解析后返回**
@@ -3377,7 +3380,6 @@ int Interp::read_x(char *line,   //!< string: line of RS274 code being processed
 
   CHKS((line[*counter] != 'x'), NCE_BUG_FUNCTION_SHOULD_NOT_HAVE_BEEN_CALLED);
   *counter = (*counter + 1);
-  constexpr int AXIS_INDEX_X = 0;
   CHKS((block->x_flag), NCE_MULTIPLE_X_WORDS_ON_ONE_LINE);
 
   CHP(read_real_value(line, counter, &value, parameters));
@@ -3456,7 +3458,6 @@ int Interp::read_y(char *line,   //!< string: line of RS274 code being processed
   *counter = (*counter + 1);
 
   //修改
-  constexpr int AXIS_INDEX_Y = 1;
   CHKS((block->y_flag), NCE_MULTIPLE_Y_WORDS_ON_ONE_LINE);
   CHP(read_real_value(line, counter, &value, parameters));
   block->y_flag = true;
@@ -3508,7 +3509,6 @@ int Interp::read_z(char *line,   //!< string: line of RS274 code being processed
   *counter = (*counter + 1);
 
   //修改
-  constexpr int AXIS_INDEX_Z = 2;
   CHKS((block->z_flag), NCE_MULTIPLE_Z_WORDS_ON_ONE_LINE);
   CHP(read_real_value(line, counter, &value, parameters));
   block->z_flag = true;

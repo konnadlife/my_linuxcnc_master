@@ -491,6 +491,7 @@ struct block_struct
   double axis_number[MAX_AXIS]{};
   bool   axis_flag[MAX_AXIS]{};
   uint32_t axis_mask{};
+  bool is_external_32axis{};
 
   bool dollar_flag{};
 

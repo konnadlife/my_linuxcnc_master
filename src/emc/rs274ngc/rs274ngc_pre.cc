@@ -2071,18 +2071,18 @@ int Interp::synch()
 {
 
   char file_name[LINELEN];
-  _setup.current_x  = GET_EXTERNAL_POSITION_X();
-  _setup.current_y  = GET_EXTERNAL_POSITION_Y();
-  _setup.current_z  = GET_EXTERNAL_POSITION_Z();
+  _setup.current_position[0]  = GET_EXTERNAL_POSITION_X();
+  _setup.current_position[1]  = GET_EXTERNAL_POSITION_Y();
+  _setup.current_position[2]  = GET_EXTERNAL_POSITION_Z();
   _setup.control_mode = GET_EXTERNAL_MOTION_CONTROL_MODE();
   _setup.tolerance = GET_EXTERNAL_MOTION_CONTROL_TOLERANCE();
   _setup.naivecam_tolerance = GET_EXTERNAL_MOTION_CONTROL_NAIVECAM_TOLERANCE();
-  _setup.AA_current = GET_EXTERNAL_POSITION_A();
-  _setup.BB_current = GET_EXTERNAL_POSITION_B();
-  _setup.CC_current = GET_EXTERNAL_POSITION_C();
-  _setup.u_current  = GET_EXTERNAL_POSITION_U();
-  _setup.v_current  = GET_EXTERNAL_POSITION_V();
-  _setup.w_current  = GET_EXTERNAL_POSITION_W();
+  _setup.current_position[3]  = GET_EXTERNAL_POSITION_A();
+  _setup.current_position[4]  = GET_EXTERNAL_POSITION_B();
+  _setup.current_position[5]  = GET_EXTERNAL_POSITION_C();
+  _setup.current_position[6]  = GET_EXTERNAL_POSITION_U();
+  _setup.current_position[7]  = GET_EXTERNAL_POSITION_V();
+  _setup.current_position[8]  = GET_EXTERNAL_POSITION_W();
 
   _setup.control_mode = GET_EXTERNAL_MOTION_CONTROL_MODE();
   /* misnomer: _setup.current_pocket,selected_pocket

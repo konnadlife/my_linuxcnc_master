@@ -738,6 +738,7 @@ struct setup
 //   double tool_offset32[MAX_AXIS];        // 各轴刀具补偿
 //   double axis_home32[MAX_AXIS];          // 各轴回零位置
 //   double axis_scale32[MAX_AXIS];         // 各轴比例（用于缩放、反向等）
+    
 
   double rotation_xy;         // rotation of coordinate system around Z, in degrees
   double parameters[interp_param_global::RS274NGC_MAX_PARAMETERS];   // system parameters

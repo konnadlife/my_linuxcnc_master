@@ -102,8 +102,14 @@ setup::setup() :
     origin_offset_x (0.0),
     origin_offset_y (0.0),
     origin_offset_z (0.0),
-    rotation_xy (0.0),
+    
+    //新增
+    current_position{0.0f},
+    offset{0.0f},
+    origin_offset{0.0f},
 
+
+    rotation_xy (0.0),
     parameters{0},
     parameter_occurrence(0),
     parameter_numbers{0},

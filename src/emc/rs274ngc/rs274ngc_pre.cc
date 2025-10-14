@@ -1139,26 +1139,26 @@ int Interp::init()
   }
 
   k = (5200 + (_setup.origin_index * 20));
-  _setup.origin_offset_x = USER_TO_PROGRAM_LEN(pars[k + 1]);
-  _setup.origin_offset_y = USER_TO_PROGRAM_LEN(pars[k + 2]);
-  _setup.origin_offset_z = USER_TO_PROGRAM_LEN(pars[k + 3]);
-  _setup.AA_origin_offset = USER_TO_PROGRAM_ANG(pars[k + 4]);
-  _setup.BB_origin_offset = USER_TO_PROGRAM_ANG(pars[k + 5]);
-  _setup.CC_origin_offset = USER_TO_PROGRAM_ANG(pars[k + 6]);
-  _setup.u_origin_offset = USER_TO_PROGRAM_LEN(pars[k + 7]);
-  _setup.v_origin_offset = USER_TO_PROGRAM_LEN(pars[k + 8]);
-  _setup.w_origin_offset = USER_TO_PROGRAM_LEN(pars[k + 9]);
+  _setup.origin_offset[0] = USER_TO_PROGRAM_LEN(pars[k + 1]);
+  _setup.origin_offset[1] = USER_TO_PROGRAM_LEN(pars[k + 2]);
+  _setup.origin_offset[2] = USER_TO_PROGRAM_LEN(pars[k + 3]);
+  _setup.origin_offset[3] = USER_TO_PROGRAM_ANG(pars[k + 4]);
+  _setup.origin_offset[4] = USER_TO_PROGRAM_ANG(pars[k + 5]);
+  _setup.origin_offset[5] = USER_TO_PROGRAM_ANG(pars[k + 6]);
+  _setup.origin_offset[6] = USER_TO_PROGRAM_LEN(pars[k + 7]);
+  _setup.origin_offset[7] = USER_TO_PROGRAM_LEN(pars[k + 8]);
+  _setup.origin_offset[8] = USER_TO_PROGRAM_LEN(pars[k + 9]);
 
   SET_G5X_OFFSET(_setup.origin_index,
-                 _setup.origin_offset_x ,
-                 _setup.origin_offset_y ,
-                 _setup.origin_offset_z ,
-                 _setup.AA_origin_offset,
-                 _setup.BB_origin_offset,
-                 _setup.CC_origin_offset,
-                 _setup.u_origin_offset ,
-                 _setup.v_origin_offset ,
-                 _setup.w_origin_offset);
+                 _setup.origin_offset[0] ,
+                 _setup.origin_offset[1] ,
+                 _setup.origin_offset[2] ,
+                 _setup.origin_offset[3] ,
+                 _setup.origin_offset[4] ,
+                 _setup.origin_offset[5] ,
+                 _setup.origin_offset[6] ,
+                 _setup.origin_offset[7] ,
+                 _setup.origin_offset[8] );
 
   // Restore G92 offset if DISABLE_G92_PERSISTENCE not set in INI file.
   // This can't be done with the static _required_parameters[], where
@@ -1170,36 +1170,30 @@ int Interp::init()
 	  pars[k] = 0;
 
   if (pars[5210]) {
-      _setup.axis_offset_x = USER_TO_PROGRAM_LEN(pars[5211]);
-      _setup.axis_offset_y = USER_TO_PROGRAM_LEN(pars[5212]);
-      _setup.axis_offset_z = USER_TO_PROGRAM_LEN(pars[5213]);
-      _setup.AA_axis_offset = USER_TO_PROGRAM_ANG(pars[5214]);
-      _setup.BB_axis_offset = USER_TO_PROGRAM_ANG(pars[5215]);
-      _setup.CC_axis_offset = USER_TO_PROGRAM_ANG(pars[5216]);
-      _setup.u_axis_offset = USER_TO_PROGRAM_LEN(pars[5217]);
-      _setup.v_axis_offset = USER_TO_PROGRAM_LEN(pars[5218]);
-      _setup.w_axis_offset = USER_TO_PROGRAM_LEN(pars[5219]);
+    // 修改：将offset改成统一命名
+      _setup.offset[0] = USER_TO_PROGRAM_LEN(pars[5211]);
+      _setup.offset[1] = USER_TO_PROGRAM_LEN(pars[5212]);
+      _setup.offset[2] = USER_TO_PROGRAM_LEN(pars[5213]);
+      _setup.offset[3] = USER_TO_PROGRAM_ANG(pars[5214]);
+      _setup.offset[4] = USER_TO_PROGRAM_ANG(pars[5215]);
+      _setup.offset[5] = USER_TO_PROGRAM_ANG(pars[5216]);
+      _setup.offset[6] = USER_TO_PROGRAM_LEN(pars[5217]);
+      _setup.offset[7] = USER_TO_PROGRAM_LEN(pars[5218]);
+      _setup.offset[8] = USER_TO_PROGRAM_LEN(pars[5219]);
   } else {
-      _setup.axis_offset_x = 0.0;
-      _setup.axis_offset_y = 0.0;
-      _setup.axis_offset_z = 0.0;
-      _setup.AA_axis_offset = 0.0;
-      _setup.BB_axis_offset = 0.0;
-      _setup.CC_axis_offset = 0.0;
-      _setup.u_axis_offset = 0.0;
-      _setup.v_axis_offset = 0.0;
-      _setup.w_axis_offset = 0.0;
+      for (int offset_index_count = 0; offset_index_count < 32; offset_index_count++)
+      _setup.offset[offset_index_count] = 0.0;
   }
 
-  SET_G92_OFFSET(_setup.axis_offset_x ,
-                 _setup.axis_offset_y ,
-                 _setup.axis_offset_z ,
-                 _setup.AA_axis_offset,
-                 _setup.BB_axis_offset,
-                 _setup.CC_axis_offset,
-                 _setup.u_axis_offset ,
-                 _setup.v_axis_offset ,
-                 _setup.w_axis_offset);
+  SET_G92_OFFSET(_setup.offset[0] ,
+                 _setup.offset[1] ,
+                 _setup.offset[2] ,
+                 _setup.offset[3] ,
+                 _setup.offset[4] ,
+                 _setup.offset[5] ,
+                 _setup.offset[6] ,
+                 _setup.offset[7] ,
+                 _setup.offset[8]);
 
   _setup.rotation_xy = pars[k+10];
   SET_XY_ROTATION(pars[k+10]);
@@ -1654,16 +1648,22 @@ int Interp::_read(const char *command)  //!< may be NULL or a string to read
 
   CHKN(((command == NULL) && (_setup.file_pointer == NULL)),
       INTERP_FILE_NOT_OPEN);
-
-  _setup.parameters[5420] = _setup.current_x;
-  _setup.parameters[5421] = _setup.current_y;
-  _setup.parameters[5422] = _setup.current_z;
-  _setup.parameters[5423] = _setup.AA_current;
-  _setup.parameters[5424] = _setup.BB_current;
-  _setup.parameters[5425] = _setup.CC_current;
-  _setup.parameters[5426] = _setup.u_current;
-  _setup.parameters[5427] = _setup.v_current;
-  _setup.parameters[5428] = _setup.w_current;
+  //修改，将5420-5451作为32轴的位置索引
+  // 循环将所有轴的位置赋值给对应的参数
+  for (int i = 0; i < 32; ++i) {
+      // 目标参数索引从 5420 开始：5420 + i
+      // 源位置索引从 0 开始：i
+      _setup.parameters[5420 + i] = _setup.current_position[i];
+  }
+  // _setup.parameters[5420] = _setup.current_x;
+  // _setup.parameters[5421] = _setup.current_y;
+  // _setup.parameters[5422] = _setup.current_z;
+  // _setup.parameters[5423] = _setup.AA_current;
+  // _setup.parameters[5424] = _setup.BB_current;
+  // _setup.parameters[5425] = _setup.CC_current;
+  // _setup.parameters[5426] = _setup.u_current;
+  // _setup.parameters[5427] = _setup.v_current;
+  // _setup.parameters[5428] = _setup.w_current;
 
   if(_setup.file_pointer)
   {

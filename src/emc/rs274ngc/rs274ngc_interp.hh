@@ -19,7 +19,7 @@
 #include "rs274ngc.hh"
 #include "interp_internal.hh"
 #include "interp_return.hh"
-
+#include <unordered_map>
 class Interp : public InterpBase {
 
 public:

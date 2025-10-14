@@ -131,6 +131,32 @@ Interp::Interp()
     _setup{}
 {
     _setup.init_once = 1;  
+  //新增：双字母轴映射
+  axis_name_to_index.clear();
+  axis_name_to_index["aa"] = 9;   // AXIS_INDEX_AA
+  axis_name_to_index["bb"] = 10;  // AXIS_INDEX_BB
+  axis_name_to_index["cc"] = 11;  // AXIS_INDEX_CC
+  axis_name_to_index["dd"] = 12;
+  axis_name_to_index["ee"] = 13;
+  axis_name_to_index["ff"] = 14;
+  axis_name_to_index["gg"] = 15;
+  axis_name_to_index["hh"] = 16;
+  axis_name_to_index["ll"] = 17;
+  axis_name_to_index["mm"] = 18;
+  axis_name_to_index["nn"] = 19;
+  axis_name_to_index["oo"] = 20;
+  axis_name_to_index["pp"] = 21;
+  axis_name_to_index["qq"] = 22;
+  axis_name_to_index["rr"] = 23;
+  axis_name_to_index["ss"] = 24;
+  axis_name_to_index["tt"] = 25;
+  axis_name_to_index["uu"] = 26;
+  axis_name_to_index["vv"] = 27;
+  axis_name_to_index["ww"] = 28;
+  axis_name_to_index["xx"] = 29;
+  axis_name_to_index["yy"] = 30;
+  axis_name_to_index["zz"] = 31;
+
   init_named_parameters();  // need this before Python init.
  
   if (!PythonPlugin::instantiate(builtin_modules)) {  // factory

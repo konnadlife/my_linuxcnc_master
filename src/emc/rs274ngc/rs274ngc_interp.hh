@@ -718,6 +718,10 @@ int read_inputs(setup_pointer settings);
 
  setup _setup;
 
+ // 新增：创建双字母轴名映射表，用于read_function_pointer
+ std::unordered_map<std::string,int> axis_name_to_index;
+ 
+
  // 修改：创建32轴的掩码
  enum {
      AXIS_MASK_X =   1 << 0, AXIS_MASK_Y =   1 << 1, AXIS_MASK_Z =   1 << 2,
@@ -732,7 +736,6 @@ int read_inputs(setup_pointer settings);
      AXIS_MASK_UU = 1 << 26, AXIS_MASK_VV =  1 << 27, AXIS_MASK_WW =  1 << 28,
      AXIS_MASK_XX = 1 << 29, AXIS_MASK_YY =  1 << 30, AXIS_MASK_ZZ =  1 << 31
  };
-
  InterpReturn check_g74_g84_spindle(GCodes motion, CANON_DIRECTION dir);
 
 private:

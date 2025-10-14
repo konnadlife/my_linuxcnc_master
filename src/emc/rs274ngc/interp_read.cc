@@ -1214,6 +1214,48 @@ int Interp::read_one_item(
   letter = line[*counter];      /* check if in array range */
   CHKS(((letter < ' ') || (letter > 'z')),
 	_("Bad character '\\%03o' used"), (unsigned char)letter);
+  //新增：处理双字母轴的逻辑
+  {
+        // guard: 确保不会越界访问 line[*counter + 1]
+        if (line[*counter] != '\0' && line[*counter + 1] != '\0') {
+            char c1 = static_cast<char>(tolower(line[*counter]));
+            char c2 = static_cast<char>(tolower(line[*counter + 1]));
+
+            // 只考虑字母字母的双字母组合（例如 "AA" -> 'a','a'）
+            if (isalpha(static_cast<unsigned char>(c1)) && isalpha(static_cast<unsigned char>(c2))) {
+                std::string token;
+                token.push_back(c1);
+                token.push_back(c2);
+
+                // 假设 axis_name_to_index 是一个全局或成员映射
+                auto it = axis_name_to_index.find(token);
+                if (it != axis_name_to_index.end()) {
+                    int axis = it->second; // axis index in axis_number[]
+                    double value;
+
+                    // advance counter past the two-letter token
+                    *counter += 2;
+
+                    // check duplicate on this block
+                    CHKS((block->axis_flag[axis]), NCE_MULTIPLE_X_WORDS_ON_ONE_LINE);
+
+                    // parse the numeric value that follows the token
+                    CHP(read_real_value(line, counter, &value, parameters));
+
+                    // store into new array fields
+                    block->axis_flag[axis] = true;
+                    block->axis_number[axis] = value;
+                    block->axis_mask |= (1u << axis);
+
+                    return INTERP_OK; // **关键：成功解析后返回**
+                }
+            }
+        }
+
+        // 如果没有匹配到双字母轴名，就继续原有逻辑（即下面的使用 _readers 的流程）
+    }
+
+  //原始的单字母解析逻辑
   function_pointer = _readers[(int) letter]; /* Find the function pointer in the array */
   CHKS((function_pointer == 0),
 	(!isprint(letter) || isspace(letter)) ?

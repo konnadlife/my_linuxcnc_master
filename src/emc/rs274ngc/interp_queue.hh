@@ -26,12 +26,14 @@ struct straight_traverse {
     int line_number;
     double dx, dy, dz;          // direction of original motion
     double x,y,z, a,b,c, u,v,w;
+    double extra_axis[MAX_AXIS];
 };
 
 struct straight_feed {
     int line_number;
     double dx, dy, dz;          // direction of original motion
     double x,y,z, a,b,c, u,v,w; // target
+    double extra_axis[MAX_AXIS];
 };
 
 struct arc_feed {
@@ -40,6 +42,7 @@ struct arc_feed {
     double end1, end2, center1, center2;
     int turn;
     double end3, a,b,c, u,v,w;
+    double extra_axis[MAX_AXIS];
 };
 
 struct set_feed_rate {
@@ -123,19 +126,22 @@ int enqueue_STRAIGHT_FEED(setup_pointer settings, int l,
                           double dx, double dy, double dz,
                           double x, double y, double z, 
                           double a, double b, double c, 
-                          double u, double v, double w);
+                          double u, double v, double w,
+                          double extra_axis[MAX_AXIS]);
 int enqueue_STRAIGHT_TRAVERSE(setup_pointer settings, int l, 
                               double dx, double dy, double dz,
                               double x, double y, double z, 
                               double a, double b, double c, 
-                              double u, double v, double w);
+                              double u, double v, double w,
+                              double extra_axis[MAX_AXIS]);
 void enqueue_ARC_FEED(setup_pointer settings, int l, 
                       double original_arclen,
                       double end1, double end2, double center1, double center2,
                       int turn,
                       double end3,
                       double a, double b, double c,
-                      double u, double v, double w);
+                      double u, double v, double w,
+                      double extra_axis[MAX_AXIS]);
 void enqueue_M_USER_COMMAND(int index,double p_number,double q_number);
 void enqueue_ORIENT_SPINDLE(int spindle, double orientation, int mode);
 void enqueue_WAIT_ORIENT_SPINDLE_COMPLETE(int spindle, double timeout);

@@ -237,7 +237,7 @@ public:
                   double *current1, double *current2, double *current3,
                   double end1, double end2, double end3,
                   double AA_end, double BB_end, double CC_end,
-                  double u_end, double v_end, double w_end,
+                  double u_end, double v_end, double w_end, double axis_end[MAX_AXIS],
                   double offset1, double offset2);
 
  int convert_arc_comp1(int move, block_pointer block,
@@ -245,14 +245,14 @@ public:
                        double end_x, double end_y, double end_z,
                        double offset_x, double offset_y,
                        double AA_end, double BB_end, double CC_end,
-                       double u_end, double v_end, double w_end);
+                       double u_end, double v_end, double w_end, double axis_end[MAX_AXIS]);
 
  int convert_arc_comp2(int move, block_pointer block,
                        setup_pointer settings,
                        double end_x, double end_y, double end_z,
                        double offset_x, double offset_y,
                        double AA_end, double BB_end, double CC_end,
-                       double u_end, double v_end, double w_end);
+                       double u_end, double v_end, double w_end, double axis_end[MAX_AXIS]);
  char arc_axis1(CANON_PLANE plane);
  char arc_axis2(CANON_PLANE plane);
  int convert_axis_offsets(int g_code, block_pointer block,
@@ -378,7 +378,8 @@ public:
  int find_ends(block_pointer block, setup_pointer settings,
                double *px, double *py, double *pz,
                double *AA_p, double *BB_p, double *CC_p,
-               double *u_p, double *v_p, double *w_p);
+               double *u_p, double *v_p, double *w_p,
+               double axis_end[MAX_AXIS]);
  int find_relative(double x1, double y1, double z1,
                    double AA_1, double BB_1, double CC_1,
                    double u_1, double v_1, double w_1,

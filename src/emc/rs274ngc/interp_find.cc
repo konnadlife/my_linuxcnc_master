@@ -159,7 +159,8 @@ int Interp::find_ends(block_pointer block,       //!< pointer to a block of RS27
                       double *AA_p,      //!< pointer to end_a                      
                       double *BB_p,      //!< pointer to end_b                      
                       double *CC_p,      //!< pointer to end_c                      
-                      double *u_p, double *v_p, double *w_p)
+                      double *u_p, double *v_p, double *w_p,
+                    double axis_end[MAX_AXIS])
 {
     bool middle;
     CUTTER_COMP comp;
@@ -252,6 +253,7 @@ int Interp::find_ends(block_pointer block,       //!< pointer to a block of RS27
         } else {
             *w_p = s->current_position[8];
         }
+
     } else if (s->distance_mode == DISTANCE_MODE::ABSOLUTE) {
 
         if(block->x_flag) {
@@ -380,6 +382,32 @@ int Interp::find_ends(block_pointer block,       //!< pointer to a block of RS27
         *w_p = s->current_position[8];
         if(block->w_flag) *w_p += block->w_number;
     }
+    // 新增，处理扩展轴
+    for (int i = 9; i < MAX_AXIS; ++i) {
+    if (block->axis_flag[i]) {
+        if (block->g_modes[GM_MODAL_0] == G_53) {
+            axis_end[i] = block->axis_number[i] - s->origin_offset[i] - s->offset[i] - s->tool_offset32[i];
+        }
+        else if (s->distance_mode == DISTANCE_MODE::ABSOLUTE) {
+            axis_end[i] = block->axis_number[i];
+        } else { // incremental mode
+            axis_end[i] = s->current_position[i] + block->axis_number[i];
+        }
+    } else {
+        axis_end[i] = s->current_position[i];
+    }
+
+    // handle wrapping if rotary
+    if (s->axis_wrapped[i]) {
+        double unwrapped;
+        CHP(unwrap_rotary(&unwrapped,
+                          block->axis_number[i],
+                          block->axis_number[i],
+                          s->current_position[i],
+                          'A' + i)); // e.g. 'J', 'K', ...
+        axis_end[i] = unwrapped;
+    }
+}
     return INTERP_OK;
 }
 

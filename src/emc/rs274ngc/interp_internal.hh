@@ -736,7 +736,7 @@ struct setup
   double current_position[MAX_AXIS];   // 各轴当前位置（替代 X_current 等）
   double offset[MAX_AXIS] = {};             // 各轴偏置（替代 X_offset 等）
   double origin_offset[MAX_AXIS] = {};      // 各轴原点偏置（替代 X_origin_offset 等）
-//   double tool_offset32[MAX_AXIS];        // 各轴刀具补偿
+  double tool_offset32[MAX_AXIS];        // 各轴刀具补偿
 //   double axis_home32[MAX_AXIS];          // 各轴回零位置
 //   double axis_scale32[MAX_AXIS];         // 各轴比例（用于缩放、反向等）
     

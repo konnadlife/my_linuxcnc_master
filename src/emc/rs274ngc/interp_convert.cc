@@ -174,6 +174,9 @@ int Interp::convert_nurbs(int mode,
 
 	double end_x, end_y, end_z, AA_end, BB_end, CC_end, u_end, v_end,
 	    w_end;
+  // 新增
+  double axis_end[MAX_AXIS];
+
 	NURBS_CONTROL_POINT CP_G5;
 	NURBS_G6_CONTROL_POINT CP_G6;
 
@@ -271,7 +274,7 @@ int Interp::convert_nurbs(int mode,
 				    (block, settings, &CP_G5.NURBS_X,
 				     &CP_G5.NURBS_Y, &end_z, &AA_end,
 				     &BB_end, &CC_end, &u_end, &v_end,
-				     &w_end));
+				     &w_end, axis_end));
 				CP_G5.NURBS_W = block->p_number;
 				nurbs_g5_control_points.push_back(CP_G5);
 			}
@@ -282,7 +285,7 @@ int Interp::convert_nurbs(int mode,
 				    (block, settings, &end_x,
 				     &CP_G5.NURBS_X, &CP_G5.NURBS_Y,
 				     &AA_end, &BB_end, &CC_end, &u_end,
-				     &v_end, &w_end));
+				     &v_end, &w_end, axis_end));
 				CP_G5.NURBS_W = block->p_number;
 				nurbs_g5_control_points.push_back(CP_G5);
 			}
@@ -293,7 +296,7 @@ int Interp::convert_nurbs(int mode,
 				    (block, settings, &CP_G5.NURBS_Y,
 				     &end_y, &CP_G5.NURBS_X, &AA_end,
 				     &BB_end, &CC_end, &u_end, &v_end,
-				     &w_end));
+				     &w_end, axis_end));
 				CP_G5.NURBS_W = block->p_number;
 				nurbs_g5_control_points.push_back(CP_G5);
 			}
@@ -458,7 +461,7 @@ int Interp::convert_nurbs(int mode,
 				    (block, settings, &CP_G6.NURBS_X,
 				     &CP_G6.NURBS_Y, &end_z, &AA_end,
 				     &BB_end, &CC_end, &u_end, &v_end,
-				     &w_end));
+				     &w_end, axis_end));
 				CP_G6.NURBS_R = block->r_number;
 				nurbs_g6_control_points.push_back(CP_G6);
 			}
@@ -470,7 +473,7 @@ int Interp::convert_nurbs(int mode,
 				    (block, settings, &end_x,
 				     &CP_G6.NURBS_X, &CP_G6.NURBS_Y,
 				     &AA_end, &BB_end, &CC_end, &u_end,
-				     &v_end, &w_end));
+				     &v_end, &w_end, axis_end));
 				CP_G6.NURBS_R = block->r_number;
 				nurbs_g6_control_points.push_back(CP_G6);
 			}
@@ -482,7 +485,7 @@ int Interp::convert_nurbs(int mode,
 				    (block, settings, &CP_G6.NURBS_Y,
 				     &end_z, &CP_G6.NURBS_X, &AA_end,
 				     &BB_end, &CC_end, &u_end, &v_end,
-				     &w_end));
+				     &w_end, axis_end));
 				CP_G6.NURBS_R = block->r_number;
 				nurbs_g6_control_points.push_back(CP_G6);
 			}
@@ -558,6 +561,9 @@ int Interp::convert_spline(int mode, block_pointer block,	//!< pointer to a bloc
 	double x1, y1, z1, x2, y2, z2, x3, y3, z3;
 	double end_x, end_y, end_z, AA_end, BB_end, CC_end, u_end, v_end,
 	    w_end;
+  // 新增
+  double axis_end[MAX_AXIS];
+  
 	NURBS_CONTROL_POINT cp;
 
 	x1 = 0;
@@ -590,7 +596,8 @@ int Interp::convert_spline(int mode, block_pointer block,	//!< pointer to a bloc
 			y1 = settings->current_position[1] + block->j_number;
 			CHP(find_ends
 			    (block, settings, &x2, &y2, &end_z, &AA_end,
-			     &BB_end, &CC_end, &u_end, &v_end, &w_end));
+			     &BB_end, &CC_end, &u_end, &v_end, &w_end,
+           axis_end));
 			printf("find_ends x2: %8.4f y2: %8.4f (%s %d)\n",
 			       x2, y2, __FILE__, __LINE__);
 		}
@@ -599,7 +606,8 @@ int Interp::convert_spline(int mode, block_pointer block,	//!< pointer to a bloc
 			z1 = settings->current_position[2] + block->j_number;
 			CHP(find_ends
 			    (block, settings, &end_x, &y2, &z2, &AA_end,
-			     &BB_end, &CC_end, &u_end, &v_end, &w_end));
+			     &BB_end, &CC_end, &u_end, &v_end, &w_end,
+           axis_end));
 			printf("find_ends y2: %8.4f z2: %8.4f (%s %d)\n",
 			       y2, z2, __FILE__, __LINE__);
 		}
@@ -608,7 +616,8 @@ int Interp::convert_spline(int mode, block_pointer block,	//!< pointer to a bloc
 			z1 = settings->current_position[2] + block->j_number;
 			CHP(find_ends
 			    (block, settings, &x2, &end_y, &z2, &AA_end,
-			     &BB_end, &CC_end, &u_end, &v_end, &w_end));
+			     &BB_end, &CC_end, &u_end, &v_end, &w_end,
+           axis_end));
 			printf("find_ends x2: %8.4f z2: %8.4f (%s %d)\n",
 			       x2, z2, __FILE__, __LINE__);
 		}
@@ -714,7 +723,7 @@ int Interp::convert_spline(int mode, block_pointer block,	//!< pointer to a bloc
 				CHP(find_ends
 				    (block, settings, &x3, &y3, &end_z,
 				     &AA_end, &BB_end, &CC_end, &u_end,
-				     &v_end, &w_end));
+				     &v_end, &w_end, axis_end));
 				printf("x3: %8.4f y3: %8.4f (%s %d)\n", x3,
 				       y3, __FILE__, __LINE__);
 			}
@@ -724,7 +733,7 @@ int Interp::convert_spline(int mode, block_pointer block,	//!< pointer to a bloc
 				CHP(find_ends
 				    (block, settings, &end_x, &y3, &z3,
 				     &AA_end, &BB_end, &CC_end, &u_end,
-				     &v_end, &w_end));
+				     &v_end, &w_end, axis_end));
 				printf("y3: %8.4f z3: %8.4f (%s %d)\n", y3,
 				       z3, __FILE__, __LINE__);
 			}
@@ -734,7 +743,7 @@ int Interp::convert_spline(int mode, block_pointer block,	//!< pointer to a bloc
 				CHP(find_ends
 				    (block, settings, &x3, &end_y, &z3,
 				     &AA_end, &BB_end, &CC_end, &u_end,
-				     &v_end, &w_end));
+				     &v_end, &w_end, axis_end));
 				printf("x3: %8.4f z3: %8.4f (%s %d)\n", x3,
 				       z3, __FILE__, __LINE__);
 			}
@@ -924,6 +933,8 @@ int Interp::convert_arc(int move,        //!< either G_2 (cw arc) or G_3 (ccw ar
   double BB_end;
   double CC_end;
   double u_end, v_end, w_end;
+  // 新增
+  double axis_end[MAX_AXIS];
 
   CHKS((settings->arc_not_allowed), (_("The move just after exiting cutter compensation mode must be straight, not an arc")));
 
@@ -1017,7 +1028,7 @@ int Interp::convert_arc(int move,        //!< either G_2 (cw arc) or G_3 (ccw ar
 
   CHP(find_ends(block, settings, &end_x, &end_y, &end_z,
                 &AA_end, &BB_end, &CC_end,
-                &u_end, &v_end, &w_end));
+                &u_end, &v_end, &w_end, axis_end));
 
   settings->motion_mode = move;
 
@@ -1032,20 +1043,20 @@ int Interp::convert_arc(int move,        //!< either G_2 (cw arc) or G_3 (ccw ar
                      &(settings->current_position[0]), &(settings->current_position[1]),
                      &(settings->current_position[2]), end_x, end_y, end_z,
                      AA_end, BB_end, CC_end,
-                     u_end, v_end, w_end,
+                     u_end, v_end, w_end, axis_end,
                      block->i_number, block->j_number);
       CHP(status);
     } else if (first) {
       status = convert_arc_comp1(move, block, settings, end_x, end_y, end_z,
                                  block->i_number, block->j_number,
                                  AA_end, BB_end, CC_end,
-                                 u_end, v_end, w_end);
+                                 u_end, v_end, w_end, axis_end);
       CHP(status);
     } else {
       status = convert_arc_comp2(move, block, settings, end_x, end_y, end_z,
                                  block->i_number, block->j_number,
                                  AA_end, BB_end, CC_end,
-                                 u_end, v_end, w_end);
+                                 u_end, v_end, w_end, axis_end);
       CHP(status);
     }
   } else if (settings->plane == CANON_PLANE::XZ) {
@@ -1056,20 +1067,20 @@ int Interp::convert_arc(int move,        //!< either G_2 (cw arc) or G_3 (ccw ar
                      &(settings->current_position[2]), &(settings->current_position[0]),
                      &(settings->current_position[1]), end_z, end_x, end_y,
                      AA_end, BB_end, CC_end,
-                     u_end, v_end, w_end,
+                     u_end, v_end, w_end, axis_end
                      block->k_number, block->i_number);
       CHP(status);
     } else if (first) {
       status = convert_arc_comp1(move, block, settings, end_z, end_x, end_y,
                                  block->k_number, block->i_number,
                                  AA_end, BB_end, CC_end,
-                                 u_end, v_end, w_end);
+                                 u_end, v_end, w_end, axis_end);
       CHP(status);
     } else {
       status = convert_arc_comp2(move, block, settings, end_z, end_x, end_y,
                                  block->k_number, block->i_number,
                                  AA_end, BB_end, CC_end,
-                                 u_end, v_end, w_end);
+                                 u_end, v_end, w_end, axis_end);
 
       CHP(status);
     }
@@ -1079,7 +1090,7 @@ int Interp::convert_arc(int move,        //!< either G_2 (cw arc) or G_3 (ccw ar
                    &(settings->current_position[1]), &(settings->current_position[2]),
                    &(settings->current_position[0]), end_y, end_z, end_x,
                    AA_end, BB_end, CC_end,
-                   u_end, v_end, w_end,
+                   u_end, v_end, w_end, axis_end,
                    block->j_number, block->k_number);
     CHP(status);
   } else
@@ -1119,6 +1130,7 @@ int Interp::convert_arc2(int move,       //!< either G_2 (cw arc) or G_3 (ccw ar
                         double BB_end,  //!< b-value at end of arc
                         double CC_end,  //!< c-value at end of arc
                          double u, double v, double w, //!< values at end of arc
+                         double axis_end[MAX_AXIS],
                         double offset1, //!< center, either abs or offset from current
                         double offset2)
 {
@@ -1159,7 +1171,9 @@ int Interp::convert_arc2(int move,       //!< either G_2 (cw arc) or G_3 (ccw ar
   settings->current_position[6] = u;
   settings->current_position[7] = v;
   settings->current_position[8] = w;
-
+  for (int i = 9; i < MAX_AXIS; i++) {
+      settings->current_position[i] = axis_end[i];
+  }
   return INTERP_OK;
 }
 
@@ -1200,7 +1214,8 @@ int Interp::convert_arc_comp1(int move,  //!< either G_2 (cw arc) or G_3 (ccw ar
                               double AA_end,     //!< a-value at end of arc
                              double BB_end,     //!< b-value at end of arc
                               double CC_end,     //!< c-value at end of arc
-                              double u_end, double v_end, double w_end) //!< uvw at end of arc
+                              double u_end, double v_end, double w_end,
+                              double axis_end[MAX_AXIS]) //!< uvw at end of arc
 {
     double center_x, center_y;
     double gamma;                 /* direction of perpendicular to arc at end */
@@ -1283,14 +1298,16 @@ int Interp::convert_arc_comp1(int move,  //!< either G_2 (cw arc) or G_3 (ccw ar
         enqueue_STRAIGHT_FEED(settings, block->line_number,
                               0, 0, 0,
                               cx, cy, cz,
-                              AA_end, BB_end, CC_end, u_end, v_end, w_end);
+                              AA_end, BB_end, CC_end, u_end, v_end, w_end,
+                              axis_end);
         set_endpoint(cx, cy);
     }
 
     enqueue_ARC_FEED(settings, block->line_number,
                      find_turn(cx, cy, center_x, center_y, turn, end_x, end_y),
                      end_x, end_y, center_x, center_y, turn, end_z,
-                     AA_end, BB_end, CC_end, u_end, v_end, w_end);
+                     AA_end, BB_end, CC_end, u_end, v_end, w_end,
+                     axis_end);
 
     comp_set_current(settings, end_x, end_y, end_z);
     settings->current_position[3] = AA_end;
@@ -1299,6 +1316,9 @@ int Interp::convert_arc_comp1(int move,  //!< either G_2 (cw arc) or G_3 (ccw ar
     settings->current_position[6] = u_end;
     settings->current_position[7] = v_end;
     settings->current_position[8] = w_end;
+    for (int i = 9; i < MAX_AXIS; i++) {
+        settings->current_position[i] = axis_end[i];
+    }
 
     return INTERP_OK;
 }
@@ -1350,7 +1370,8 @@ int Interp::convert_arc_comp2(int move,  //!< either G_2 (cw arc) or G_3 (ccw ar
                               double AA_end,     //!< a-value at end of arc
                               double BB_end,     //!< b-value at end of arc
                               double CC_end,     //!< c-value at end of arc
-                              double u, double v, double w) //!< uvw at end of arc
+                              double u, double v, double w,
+                              double axis_end[MAX_AXIS]) //!< uvw at end of arc
 {
     double alpha;                 /* direction of tangent to start of arc */
     double arc_radius;
@@ -1502,7 +1523,7 @@ int Interp::convert_arc_comp2(int move,  //!< either G_2 (cw arc) or G_3 (ccw ar
         enqueue_ARC_FEED(settings, block->line_number,
                          find_turn(opx, opy, centerx, centery, turn, end_x, end_y),
                          new_end_x, new_end_y, centerx, centery, turn, end_z,
-                         AA_end, BB_end, CC_end, u, v, w);
+                         AA_end, BB_end, CC_end, u, v, w, axis_end);
     } else if (beta > small) {           /* convex, two arcs needed */
         midx = opx + tool_radius * cos(delta);
         midy = opy + tool_radius * sin(delta);
@@ -1511,20 +1532,20 @@ int Interp::convert_arc_comp2(int move,  //!< either G_2 (cw arc) or G_3 (ccw ar
                          0.0, // doesn't matter since we won't move this arc's endpoint
                          midx, midy, opx, opy, ((side == CUTTER_COMP::LEFT) ? -1 : 1),
                          cz,
-                         AA_end, BB_end, CC_end, u, v, w);
+                         AA_end, BB_end, CC_end, u, v, w, axis_end);
         dequeue_canons(settings);
         set_endpoint(midx, midy);
         enqueue_ARC_FEED(settings, block->line_number,
                          find_turn(opx, opy, centerx, centery, turn, end_x, end_y),
                          new_end_x, new_end_y, centerx, centery, turn, end_z,
-                         AA_end, BB_end, CC_end, u, v, w);
+                         AA_end, BB_end, CC_end, u, v, w, axis_end);
     } else {                      /* convex, one arc needed */
         dequeue_canons(settings);
         set_endpoint(cx, cy);
         enqueue_ARC_FEED(settings, block->line_number,
                          find_turn(opx, opy, centerx, centery, turn, end_x, end_y),
                          new_end_x, new_end_y, centerx, centery, turn, end_z,
-                         AA_end, BB_end, CC_end, u, v, w);
+                         AA_end, BB_end, CC_end, u, v, w, axis_end);
     }
 
     comp_set_programmed(settings, end_x, end_y, end_z);
@@ -1535,7 +1556,9 @@ int Interp::convert_arc_comp2(int move,  //!< either G_2 (cw arc) or G_3 (ccw ar
     settings->current_position[6] = u;
     settings->current_position[7] = v;
     settings->current_position[8] = w;
-
+    for (int i = 9; i < MAX_AXIS; i++) {
+        settings->current_position[i] = axis_end[i];
+    }
     return INTERP_OK;
 }
 

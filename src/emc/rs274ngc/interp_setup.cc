@@ -107,7 +107,7 @@ setup::setup() :
     current_position{0.0f},
     offset{0.0f},
     origin_offset{0.0f},
-
+    tool_offset32{0.0f},
 
     rotation_xy (0.0),
     parameters{0},
@@ -142,7 +142,8 @@ setup::setup() :
     spindle_turning{CANON_STOPPED},
     stack{},
     stack_index(0),
-    tool_offset{{0,0,0},0,0,0,0,0,0},
+    tool_offset{{0,0,0},0,0,0,0,0,0,
+  },
     tool_table{},
     traverse_rate (0.0),
     orient_offset (0.0),

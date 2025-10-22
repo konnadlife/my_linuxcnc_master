@@ -159,8 +159,7 @@ int Interp::find_ends(block_pointer block,       //!< pointer to a block of RS27
                       double *AA_p,      //!< pointer to end_a                      
                       double *BB_p,      //!< pointer to end_b                      
                       double *CC_p,      //!< pointer to end_c                      
-                      double *u_p, double *v_p, double *w_p,
-                    double axis_end[MAX_AXIS])
+                      double *u_p, double *v_p, double *w_p)
 {
     bool middle;
     CUTTER_COMP comp;
@@ -382,35 +381,272 @@ int Interp::find_ends(block_pointer block,       //!< pointer to a block of RS27
         *w_p = s->current_position[8];
         if(block->w_flag) *w_p += block->w_number;
     }
-    // 新增，处理扩展轴
-    for (int i = 9; i < MAX_AXIS; ++i) {
-    if (block->axis_flag[i]) {
-        if (block->g_modes[GM_MODAL_0] == G_53) {
-            axis_end[i] = block->axis_number[i] - s->origin_offset[i] - s->offset[i] - s->tool_offset32[i];
-        }
-        else if (s->distance_mode == DISTANCE_MODE::ABSOLUTE) {
-            axis_end[i] = block->axis_number[i];
-        } else { // incremental mode
-            axis_end[i] = s->current_position[i] + block->axis_number[i];
-        }
-    } else {
-        axis_end[i] = s->current_position[i];
-    }
 
-    // handle wrapping if rotary
-    if (s->axis_wrapped[i]) {
-        double unwrapped;
-        CHP(unwrap_rotary(&unwrapped,
-                          block->axis_number[i],
-                          block->axis_number[i],
-                          s->current_position[i],
-                          'A' + i)); // e.g. 'J', 'K', ...
-        axis_end[i] = unwrapped;
-    }
-}
     return INTERP_OK;
 }
+// 新增 函数重载
+int Interp::find_ends(block_pointer block,       //!< pointer to a block of RS274/NGC instructions
+                      setup_pointer s,    //!< pointer to machine settings                 
+                      double *px,        //!< pointer to end_x                            
+                      double *py,        //!< pointer to end_y                            
+                      double *pz,        //!< pointer to end_z                            
+                      double *AA_p,      //!< pointer to end_a                      
+                      double *BB_p,      //!< pointer to end_b                      
+                      double *CC_p,      //!< pointer to end_c                      
+                      double *u_p, double *v_p, double *w_p,
+                    double axis_end[MAX_AXIS] = nullptr)
+{
+    bool middle;
+    CUTTER_COMP comp;
 
+    middle = !s->cutter_comp_firstmove;
+    comp = s->cutter_comp_side;
+
+    if (block->g_modes[GM_MODAL_0] == G_53) {      /* distance mode is absolute in this case */
+#ifdef DEBUG_EMC
+        COMMENT("interpreter: offsets temporarily suspended");
+#endif
+        CHKS((block->radius_flag || block->theta_flag), _("Cannot use polar coordinates with G53"));
+
+        double cx = s->current_position[0] + s->offset[0];
+        double cy = s->current_position[1] + s->offset[1];
+        rotate(&cx, &cy, s->rotation_xy);
+
+        if(block->x_flag) {
+            *px = block->x_number - s->origin_offset[0] - s->tool_offset.tran.x;
+        } else {
+            *px = cx;
+        }
+
+        if(block->y_flag) {
+            *py = block->y_number - s->origin_offset[1] - s->tool_offset.tran.y;
+        } else {
+            *py = cy;
+        }
+
+        rotate(px, py, -s->rotation_xy);
+        *px -= s->offset[0];
+        *py -= s->offset[1];
+
+        if(block->z_flag) {
+            *pz = block->z_number - s->origin_offset[2] - s->offset[2] - s->tool_offset.tran.z;
+        } else {
+            *pz = s->current_position[2];
+        }
+
+        if(block->a_flag) {
+            if(s->a_axis_wrapped) {
+                CHP(unwrap_rotary(AA_p, block->a_number, 
+                                  block->a_number - s->origin_offset[3] - s->offset[3] - s->tool_offset.a,
+                                  s->current_position[3], 'A'));
+            } else {
+                *AA_p = block->a_number - s->origin_offset[3] - s->offset[3];
+            }
+        } else {
+            *AA_p = s->current_position[3];
+        }
+
+        if(block->b_flag) {
+            if(s->b_axis_wrapped) {
+                CHP(unwrap_rotary(BB_p, block->b_number, 
+                                  block->b_number - s->origin_offset[4] - s->offset[4] - s->tool_offset.b,
+                                  s->current_position[4], 'B'));
+            } else {
+                *BB_p = block->b_number - s->origin_offset[4] - s->offset[4];
+            }
+        } else {
+            *BB_p = s->current_position[4];
+        }
+
+        if(block->c_flag) {
+            if(s->c_axis_wrapped) {
+                CHP(unwrap_rotary(CC_p, block->c_number, 
+                                  block->c_number - s->origin_offset[5] - s->offset[5] - s->tool_offset.c,
+                                  s->current_position[5], 'C'));
+            } else {
+                *CC_p = block->c_number - s->origin_offset[5] - s->offset[5];
+            }
+        } else {
+            *CC_p = s->current_position[5];
+        }
+
+        if(block->u_flag) {
+            *u_p = block->u_number - s->origin_offset[6] - s->offset[6] - s->tool_offset.u;
+        } else {
+            *u_p = s->current_position[6];
+        }
+
+        if(block->v_flag) {
+            *v_p = block->v_number - s->origin_offset[7] - s->offset[7] - s->tool_offset.v;
+        } else {
+            *v_p = s->current_position[7];
+        }
+
+        if(block->w_flag) {
+            *w_p = block->w_number - s->origin_offset[8] - s->offset[8] - s->tool_offset.w;
+        } else {
+            *w_p = s->current_position[8];
+        }
+
+    } else if (s->distance_mode == DISTANCE_MODE::ABSOLUTE) {
+
+        if(block->x_flag) {
+            *px = block->x_number;
+        } else {
+            // both cutter comp planes affect X ...
+            *px = (comp != CUTTER_COMP::OFF && middle) ? s->program_x : s->current_position[0];
+        }
+
+        if(block->y_flag) {
+            *py = block->y_number;
+        } else {
+            // but only XY affects Y ...
+            *py = (comp != CUTTER_COMP::OFF && middle && s->plane == CANON_PLANE::XY) ? s->program_y : s->current_position[1];
+        }
+
+        if(block->radius_flag && block->theta_flag) {
+            CHKS((block->x_flag || block->y_flag), _("Cannot specify X or Y words with polar coordinate"));
+            *px = block->radius * cos(D2R(block->theta));
+            *py = block->radius * sin(D2R(block->theta));
+        } else if(block->radius_flag) {
+            double theta;
+            CHKS((block->x_flag || block->y_flag), _("Cannot specify X or Y words with polar coordinate"));
+            CHKS((*py == 0 && *px == 0), _("Must specify angle in polar coordinate if at the origin"));
+            theta = atan2(*py, *px);
+            *px = block->radius * cos(theta);
+            *py = block->radius * sin(theta);
+        } else  if(block->theta_flag) {
+            double radius;
+            CHKS((block->x_flag || block->y_flag), _("Cannot specify X or Y words with polar coordinate"));
+            radius = hypot(*py, *px);
+            *px = radius * cos(D2R(block->theta));
+            *py = radius * sin(D2R(block->theta));
+        }
+
+        if(block->z_flag) {
+            *pz = block->z_number;
+        } else {
+            // and only XZ affects Z.
+            *pz = (comp != CUTTER_COMP::OFF && middle && s->plane == CANON_PLANE::XZ) ? s->program_z : s->current_position[2];
+        }
+
+        if(block->a_flag) {
+            if(s->a_axis_wrapped) {
+                CHP(unwrap_rotary(AA_p, block->a_number, block->a_number, s->current_position[3], 'A'));
+            } else {
+                *AA_p = block->a_number;
+            }
+        } else {
+            *AA_p = s->current_position[3];
+        }
+
+        if(block->b_flag) {
+            if(s->b_axis_wrapped) {
+                CHP(unwrap_rotary(BB_p, block->b_number, block->b_number, s->current_position[4], 'B'));
+            } else {
+                *BB_p = block->b_number;
+            }
+        } else {
+            *BB_p = s->current_position[4];
+        }
+
+        if(block->c_flag) {
+            if(s->c_axis_wrapped) {
+                CHP(unwrap_rotary(CC_p, block->c_number, block->c_number, s->current_position[5], 'C'));
+            } else {
+                *CC_p = block->c_number;
+            }
+        } else {
+            *CC_p = s->current_position[5];
+        }
+
+        *u_p = (block->u_flag) ? block->u_number : s->current_position[6];
+        *v_p = (block->v_flag) ? block->v_number : s->current_position[7];
+        *w_p = (block->w_flag) ? block->w_number : s->current_position[8];
+
+    } else {                      /* mode is DISTANCE_MODE::INCREMENTAL */
+
+        // both cutter comp planes affect X ...
+        *px = (comp != CUTTER_COMP::OFF && middle) ? s->program_x: s->current_position[0];
+        if(block->x_flag) *px += block->x_number;
+
+        // but only XY affects Y ...
+        *py = (comp != CUTTER_COMP::OFF && middle && s->plane == CANON_PLANE::XY) ? s->program_y: s->current_position[1];
+        if(block->y_flag) *py += block->y_number;
+
+        if(block->radius_flag) {
+            double radius, theta;
+            CHKS((block->x_flag || block->y_flag), _("Cannot specify X or Y words with polar coordinate"));
+            CHKS((*py == 0 && *px == 0), _("Incremental motion with polar coordinates is indeterminate when at the origin"));
+            theta = atan2(*py, *px);
+            radius = hypot(*py, *px) + block->radius;
+            *px = radius * cos(theta);
+            *py = radius * sin(theta);
+        }
+
+        if(block->theta_flag) {
+            double radius, theta;
+            CHKS((block->x_flag || block->y_flag), _("Cannot specify X or Y words with polar coordinate"));
+            CHKS((*py == 0 && *px == 0), _("G91 motion with polar coordinates is indeterminate when at the origin"));
+            theta = atan2(*py, *px) + D2R(block->theta);
+            radius = hypot(*py, *px);
+            *px = radius * cos(theta);
+            *py = radius * sin(theta);
+        }
+
+        // and only XZ affects Z.
+        *pz = (comp != CUTTER_COMP::OFF && middle && s->plane == CANON_PLANE::XZ) ? s->program_z: s->current_position[2];
+        if(block->z_flag) *pz += block->z_number;
+
+        *AA_p = s->current_position[3];
+        if(block->a_flag) *AA_p += block->a_number;
+
+        *BB_p = s->current_position[4];
+        if(block->b_flag) *BB_p += block->b_number;
+
+        *CC_p = s->current_position[5];
+        if(block->c_flag) *CC_p += block->c_number;
+
+        *u_p = s->current_position[6];
+        if(block->u_flag) *u_p += block->u_number;
+
+        *v_p = s->current_position[7];
+        if(block->v_flag) *v_p += block->v_number;
+
+        *w_p = s->current_position[8];
+        if(block->w_flag) *w_p += block->w_number;
+    }
+
+    // 新增，处理扩展轴
+    if(axis_end) {
+        for (int i = 9; i < MAX_AXIS; ++i) {
+            if (block->axis_flag[i]) {
+                if (block->g_modes[GM_MODAL_0] == G_53) {
+                    axis_end[i] = block->axis_number[i] - s->origin_offset[i] - s->offset[i] - s->tool_offset32[i];
+                }
+                else if (s->distance_mode == DISTANCE_MODE::ABSOLUTE) {
+                    axis_end[i] = block->axis_number[i];
+                } else { // incremental mode
+                    axis_end[i] = s->current_position[i] + block->axis_number[i];
+                }
+            } else {
+                axis_end[i] = s->current_position[i];
+            }
+            
+            // handle wrapping if rotary
+            if (s->axis_wrapped[i]) {
+                double unwrapped;
+                CHP(unwrap_rotary(&unwrapped,
+                                block->axis_number[i],
+                                block->axis_number[i],
+                                s->current_position[i],
+                                'A' + i)); // e.g. 'J', 'K', ...
+                axis_end[i] = unwrapped;
+            }
+        }
+    }
+    return INTERP_OK;
+}
 /****************************************************************************/
 
 /*! find_relative

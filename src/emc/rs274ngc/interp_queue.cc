@@ -266,8 +266,114 @@ int enqueue_STRAIGHT_FEED(setup_pointer settings, int l,
                            double dx, double dy, double dz,
                            double x, double y, double z, 
                            double a, double b, double c, 
+                           double u, double v, double w) {
+    queued_canon q;
+    q.type = QSTRAIGHT_FEED;
+    q.data.straight_feed.line_number = l;
+    switch(settings->plane) {
+    case CANON_PLANE::XY:
+        q.data.straight_feed.dx = dx;
+        q.data.straight_feed.dy = dy;
+        q.data.straight_feed.dz = dz;
+        q.data.straight_feed.x = x;
+        q.data.straight_feed.y = y;
+        q.data.straight_feed.z = z;
+        break;
+    case CANON_PLANE::XZ:
+        q.data.straight_feed.dz = dx;
+        q.data.straight_feed.dx = dy;
+        q.data.straight_feed.dy = dz;
+        q.data.straight_feed.z = x;
+        q.data.straight_feed.x = y;
+        q.data.straight_feed.y = z;
+        break;
+    default:
+        ;
+    }        
+    q.data.straight_feed.a = a;
+    q.data.straight_feed.b = b;
+    q.data.straight_feed.c = c;
+    q.data.straight_feed.u = u;
+    q.data.straight_feed.v = v;
+    q.data.straight_feed.w = w;
+    qc().push_back(q);
+    if(debug_qc) printf("enqueue straight feed lineno %d to %f %f %f direction %f %f %f\n", l, x,y,z, dx, dy, dz);
+    return 0;
+}
+
+int enqueue_STRAIGHT_TRAVERSE(setup_pointer settings, int l, 
+                               double dx, double dy, double dz,
+                               double x, double y, double z, 
+                               double a, double b, double c, 
+                               double u, double v, double w) {
+    queued_canon q;
+    q.type = QSTRAIGHT_TRAVERSE;
+    q.data.straight_traverse.line_number = l;
+    switch(settings->plane) {
+    case CANON_PLANE::XY:
+        q.data.straight_traverse.dx = dx;
+        q.data.straight_traverse.dy = dy;
+        q.data.straight_traverse.dz = dz;
+        q.data.straight_traverse.x = x;
+        q.data.straight_traverse.y = y;
+        q.data.straight_traverse.z = z;
+        break;
+    case CANON_PLANE::XZ:
+        q.data.straight_traverse.dz = dx;
+        q.data.straight_traverse.dx = dy;
+        q.data.straight_traverse.dy = dz;
+        q.data.straight_traverse.z = x;
+        q.data.straight_traverse.x = y;
+        q.data.straight_traverse.y = z;
+        break;
+    default:
+        ;
+    }        
+    q.data.straight_traverse.a = a;
+    q.data.straight_traverse.b = b;
+    q.data.straight_traverse.c = c;
+    q.data.straight_traverse.u = u;
+    q.data.straight_traverse.v = v;
+    q.data.straight_traverse.w = w;
+    if(debug_qc) printf("enqueue straight traverse lineno %d to %f %f %f direction %f %f %f\n", l, x,y,z, dx, dy, dz);
+    qc().push_back(q);
+    return 0;
+}
+
+void enqueue_ARC_FEED(setup_pointer /*settings*/, int l,
+                      double original_turns,
+                      double end1, double end2, double center1, double center2,
+                      int turn,
+                      double end3,
+                      double a, double b, double c,
+                      double u, double v, double w) {
+    queued_canon q;
+
+    q.type = QARC_FEED;
+    q.data.arc_feed.line_number = l;
+    q.data.arc_feed.original_turns = original_turns;
+    q.data.arc_feed.end1 = end1;
+    q.data.arc_feed.end2 = end2;
+    q.data.arc_feed.center1 = center1;
+    q.data.arc_feed.center2 = center2;
+    q.data.arc_feed.turn = turn;
+    q.data.arc_feed.end3 = end3;
+    q.data.arc_feed.a = a;
+    q.data.arc_feed.b = b;
+    q.data.arc_feed.c = c;
+    q.data.arc_feed.u = u;
+    q.data.arc_feed.v = v;
+    q.data.arc_feed.w = w;
+    if(debug_qc) printf("enqueue arc lineno %d to %f %f center %f %f turn %d sweeping %f\n", l, end1, end2, center1, center2, turn, original_turns);
+    qc().push_back(q);
+}
+// 新增
+int enqueue_STRAIGHT_FEED(setup_pointer settings, int l, 
+                           double dx, double dy, double dz,
+                           double x, double y, double z, 
+                           double a, double b, double c, 
                            double u, double v, double w,
-                           double extra_axis[MAX_AXIS]) {
+                           double extra_axis[MAX_AXIS]=nullptr) {
     queued_canon q;
     q.type = QSTRAIGHT_FEED;
     q.data.straight_feed.line_number = l;
@@ -307,7 +413,6 @@ int enqueue_STRAIGHT_FEED(setup_pointer settings, int l,
     if(debug_qc) printf("enqueue straight feed lineno %d to %f %f %f direction %f %f %f\n", l, x,y,z, dx, dy, dz);
     return 0;
 }
-
 int enqueue_STRAIGHT_TRAVERSE(setup_pointer settings, int l, 
                                double dx, double dy, double dz,
                                double x, double y, double z, 
@@ -353,7 +458,6 @@ int enqueue_STRAIGHT_TRAVERSE(setup_pointer settings, int l,
     qc().push_back(q);
     return 0;
 }
-
 void enqueue_ARC_FEED(setup_pointer /*settings*/, int l,
                       double original_turns,
                       double end1, double end2, double center1, double center2,
@@ -388,7 +492,6 @@ void enqueue_ARC_FEED(setup_pointer /*settings*/, int l,
     if(debug_qc) printf("enqueue arc lineno %d to %f %f center %f %f turn %d sweeping %f\n", l, end1, end2, center1, center2, turn, original_turns);
     qc().push_back(q);
 }
-
 void enqueue_M_USER_COMMAND (int index, double p_number, double q_number) {
     if(qc().empty()) {
         if(debug_qc) printf("immediate M_USER_COMMAND index=%d p=%f q=%f\n",

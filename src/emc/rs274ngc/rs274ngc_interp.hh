@@ -378,8 +378,7 @@ public:
  int find_ends(block_pointer block, setup_pointer settings,
                double *px, double *py, double *pz,
                double *AA_p, double *BB_p, double *CC_p,
-               double *u_p, double *v_p, double *w_p,
-               double axis_end[MAX_AXIS]);
+               double *u_p, double *v_p, double *w_p);
  int find_relative(double x1, double y1, double z1,
                    double AA_1, double BB_1, double CC_1,
                    double u_1, double v_1, double w_1,
@@ -395,6 +394,25 @@ public:
                              double u_1, double v_1, double w_1);
  double find_turn(double x1, double y1, double center_x,
                         double center_y, int turn, double x2, double y2);
+// 新增 函数重载
+ int find_ends(block_pointer block, setup_pointer settings,
+               double *px, double *py, double *pz,
+               double *AA_p, double *BB_p, double *CC_p,
+               double *u_p, double *v_p, double *w_p,
+               double axis_end[MAX_AXIS]);
+ int find_relative(double x1, double y1, double z1,
+                   double AA_1, double BB_1, double CC_1,
+                   double u_1, double v_1, double w_1, double axis_end1[MAX_AXIS],
+                   double *x2, double *y2, double *z2,
+                   double *AA_2, double *BB_2, double *CC_2,
+                   double *u_2, double *v_2, double *w_2, double axis_end2[MAX_AXIS],
+                   setup_pointer settings);
+ double find_straight_length(double x2, double y2, double z2,
+                             double AA_2, double BB_2, double CC_2,
+                             double u_w, double v_2, double w_2, double axis_end2[MAX_AXIS],
+                             double x1, double y1, double z1,
+                             double AA_1, double BB_1, double CC_1,
+                             double u_1, double v_1, double w_1, double axis_end1[MAX_AXIS]);
  int init_block(block_pointer block);
  int inverse_time_rate_arc(double x1, double y1, double z1,
                                  double cx, double cy, int turn, double x2,

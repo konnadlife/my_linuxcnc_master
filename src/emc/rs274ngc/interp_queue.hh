@@ -126,6 +126,33 @@ int enqueue_STRAIGHT_FEED(setup_pointer settings, int l,
                           double dx, double dy, double dz,
                           double x, double y, double z, 
                           double a, double b, double c, 
+                          double u, double v, double w);
+int enqueue_STRAIGHT_TRAVERSE(setup_pointer settings, int l, 
+                              double dx, double dy, double dz,
+                              double x, double y, double z, 
+                              double a, double b, double c, 
+                              double u, double v, double w);
+void enqueue_ARC_FEED(setup_pointer settings, int l, 
+                      double original_arclen,
+                      double end1, double end2, double center1, double center2,
+                      int turn,
+                      double end3,
+                      double a, double b, double c,
+                      double u, double v, double w);
+void enqueue_M_USER_COMMAND(int index,double p_number,double q_number);
+void enqueue_ORIENT_SPINDLE(int spindle, double orientation, int mode);
+void enqueue_WAIT_ORIENT_SPINDLE_COMPLETE(int spindle, double timeout);
+void dequeue_canons(setup_pointer settings);
+void set_endpoint(double x, double y);
+void set_endpoint_zx(double z, double x);
+int move_endpoint_and_flush(setup_pointer settings, double x, double y);
+void qc_reset(void);
+void qc_scale(double scale);
+// 新增，函数重载
+int enqueue_STRAIGHT_FEED(setup_pointer settings, int l, 
+                          double dx, double dy, double dz,
+                          double x, double y, double z, 
+                          double a, double b, double c, 
                           double u, double v, double w,
                           double extra_axis[MAX_AXIS]);
 int enqueue_STRAIGHT_TRAVERSE(setup_pointer settings, int l, 
@@ -142,14 +169,5 @@ void enqueue_ARC_FEED(setup_pointer settings, int l,
                       double a, double b, double c,
                       double u, double v, double w,
                       double extra_axis[MAX_AXIS]);
-void enqueue_M_USER_COMMAND(int index,double p_number,double q_number);
-void enqueue_ORIENT_SPINDLE(int spindle, double orientation, int mode);
-void enqueue_WAIT_ORIENT_SPINDLE_COMPLETE(int spindle, double timeout);
-void dequeue_canons(setup_pointer settings);
-void set_endpoint(double x, double y);
-void set_endpoint_zx(double z, double x);
-int move_endpoint_and_flush(setup_pointer settings, double x, double y);
-void qc_reset(void);
-void qc_scale(double scale);
 
 #endif

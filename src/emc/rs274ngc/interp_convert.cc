@@ -1130,6 +1130,62 @@ int Interp::convert_arc2(int move,       //!< either G_2 (cw arc) or G_3 (ccw ar
                         double BB_end,  //!< b-value at end of arc
                         double CC_end,  //!< c-value at end of arc
                          double u, double v, double w, //!< values at end of arc
+                        double offset1, //!< center, either abs or offset from current
+                        double offset2)
+{
+  double center1;
+  double center2;
+  int turn;                     /* number of full or partial turns CCW in arc */
+  CANON_PLANE plane = settings->plane;
+
+  // Spiral tolerance is the amount of "spiral" allowed in a given arc segment, or (r2-r1)/theta
+  double spiral_abs_tolerance = (settings->length_units == CANON_UNITS_INCHES) ?
+    settings->center_arc_radius_tolerance_inch : settings->center_arc_radius_tolerance_mm;
+
+  // Radius tolerance allows a bit of leeway on the minimum radius for a radius defined arc.
+  double radius_tolerance = (settings->length_units == CANON_UNITS_INCHES) ?
+    RADIUS_TOLERANCE_INCH : RADIUS_TOLERANCE_MM;
+
+  if (block->r_flag) {
+      CHP(arc_data_r(move, plane, *current1, *current2, end1, end2,
+                     block->r_number, block->p_flag? round_to_int(block->p_number) : 1,
+                     &center1, &center2, &turn, radius_tolerance));
+  } else {
+      CHP(arc_data_ijk(move, plane, *current1, *current2, end1, end2,
+                       (settings->ijk_distance_mode == DISTANCE_MODE::ABSOLUTE),
+                       offset1, offset2, block->p_flag? round_to_int(block->p_number) : 1,
+                       &center1, &center2, &turn, radius_tolerance, spiral_abs_tolerance, SPIRAL_RELATIVE_TOLERANCE));
+  }
+  inverse_time_rate_arc(*current1, *current2, *current3, center1, center2,
+                        turn, end1, end2, end3, block, settings);
+
+  ARC_FEED(block->line_number, end1, end2, center1, center2, turn, end3,
+           AA_end, BB_end, CC_end, u, v, w);
+  *current1 = end1;
+  *current2 = end2;
+  *current3 = end3;
+  settings->current_position[3] = AA_end;
+  settings->current_position[4] = BB_end;
+  settings->current_position[5] = CC_end;
+  settings->current_position[6] = u;
+  settings->current_position[7] = v;
+  settings->current_position[8] = w;
+  return INTERP_OK;
+}
+// 新增 函数重载
+int Interp::convert_arc2(int move,       //!< either G_2 (cw arc) or G_3 (ccw arc)
+                        block_pointer block,    //!< pointer to a block of RS274 instructions
+                        setup_pointer settings, //!< pointer to machine settings
+                        double *current1,       //!< pointer to current value of coordinate 1
+                        double *current2,       //!< pointer to current value of coordinate 2
+                        double *current3,       //!< pointer to current value of coordinate 3
+                        double end1,    //!< coordinate 1 value at end of arc
+                        double end2,    //!< coordinate 2 value at end of arc
+                        double end3,    //!< coordinate 3 value at end of arc
+                        double AA_end,  //!< a-value at end of arc
+                        double BB_end,  //!< b-value at end of arc
+                        double CC_end,  //!< c-value at end of arc
+                         double u, double v, double w, //!< values at end of arc
                          double axis_end[MAX_AXIS],
                         double offset1, //!< center, either abs or offset from current
                         double offset2)
@@ -1176,7 +1232,6 @@ int Interp::convert_arc2(int move,       //!< either G_2 (cw arc) or G_3 (ccw ar
   }
   return INTERP_OK;
 }
-
 /****************************************************************************/
 
 /*! convert_arc_comp1
@@ -1204,6 +1259,119 @@ tangent to the second arc throughout the move.
 
 */
 
+int Interp::convert_arc_comp1(int move,  //!< either G_2 (cw arc) or G_3 (ccw arc)
+                              block_pointer block,       //!< pointer to a block of RS274/NGC instructions
+                              setup_pointer settings,    //!< pointer to machine settings
+                              double end_x,      //!< x-value at end of programmed (then actual) arc
+                              double end_y,      //!< y-value at end of programmed (then actual) arc
+                              double end_z,      //!< z-value at end of arc
+                              double offset_x, double offset_y,
+                              double AA_end,     //!< a-value at end of arc
+                             double BB_end,     //!< b-value at end of arc
+                              double CC_end,     //!< c-value at end of arc
+                              double u_end, double v_end, double w_end) //!< uvw at end of arc
+{
+    double center_x, center_y;
+    double gamma;                 /* direction of perpendicular to arc at end */
+    CUTTER_COMP side;                     /* offset side - right or left              */
+    double tool_radius;
+    int turn;                     /* 1 for counterclockwise, -1 for clockwise */
+    double cx, cy, cz; // current
+    CANON_PLANE plane = settings->plane;
+
+    side = settings->cutter_comp_side;
+    tool_radius = settings->cutter_comp_radius;   /* always is positive */
+
+    double spiral_abs_tolerance = (settings->length_units == CANON_UNITS_INCHES) ? settings->center_arc_radius_tolerance_inch : settings->center_arc_radius_tolerance_mm;
+    double radius_tolerance = (settings->length_units == CANON_UNITS_INCHES) ? RADIUS_TOLERANCE_INCH : RADIUS_TOLERANCE_MM;
+
+    comp_get_current(settings, &cx, &cy, &cz);
+
+    CHKS((hypot((end_x - cx), (end_y - cy)) <= tool_radius),
+         _("Radius of cutter compensation entry arc is not greater than the tool radius"));
+
+    if (block->r_flag) {
+        CHP(arc_data_comp_r(move, plane, side, tool_radius, cx, cy, end_x, end_y,
+                            block->r_number, block->p_flag? round_to_int(block->p_number): 1,
+                            &center_x, &center_y, &turn, radius_tolerance));
+    } else {
+        CHP(arc_data_comp_ijk(move, plane, side, tool_radius, cx, cy, end_x, end_y,
+                              (settings->ijk_distance_mode == DISTANCE_MODE::ABSOLUTE),
+                              offset_x, offset_y, block->p_flag? round_to_int(block->p_number): 1,
+                              &center_x, &center_y, &turn, radius_tolerance, spiral_abs_tolerance, SPIRAL_RELATIVE_TOLERANCE));
+    }
+
+    inverse_time_rate_arc(cx, cy, cz, center_x, center_y,
+                          turn, end_x, end_y, end_z, block, settings);
+
+
+    // the tool will end up in gamma direction from the programmed arc endpoint
+    if TOOL_INSIDE_ARC(side, turn) {
+        // tool inside the arc: ends up toward the center
+        gamma = atan2((center_y - end_y), (center_x - end_x));
+    } else {
+        // outside: away from the center
+        gamma = atan2((end_y - center_y), (end_x - center_x));
+    }
+
+    settings->cutter_comp_firstmove = false;
+
+    comp_set_programmed(settings, end_x, end_y, end_z);
+
+    // move endpoint to the compensated position.  This changes the radius and center.
+    end_x += tool_radius * cos(gamma);
+    end_y += tool_radius * sin(gamma);
+
+    /* To find the new center:
+       imagine a right triangle ABC with A being the endpoint of the
+       compensated arc, B being the center of the compensated arc, C being
+       the midpoint between start and end of the compensated arc. AB_ang
+       is the direction of A->B.  A_ang is the angle of the triangle
+       itself.  We need to find a new center for the compensated arc
+       (point B). */
+
+    double b_len = hypot(cy - end_y, cx - end_x) / 2.0;
+    double AB_ang = atan2(center_y - end_y, center_x - end_x);
+    double A_ang = atan2(cy - end_y, cx - end_x) - AB_ang;
+
+    CHKS((fabs(cos(A_ang)) < TOLERANCE_EQUAL), NCE_TOOL_RADIUS_NOT_LESS_THAN_ARC_RADIUS_WITH_COMP);
+
+    double c_len = b_len/cos(A_ang);
+
+    // center of the arc is c_len from end in direction AB
+    center_x = end_x + c_len * cos(AB_ang);
+    center_y = end_y + c_len * sin(AB_ang);
+
+    /* center to endpoint distances matched before - they still should. */
+    CHKS((fabs(hypot(center_x-end_x,center_y-end_y) -
+              hypot(center_x-cx,center_y-cy)) > spiral_abs_tolerance),
+        NCE_BUG_IN_TOOL_RADIUS_COMP);
+
+    // need this move for lathes to move the tool origin first.  otherwise, the arc isn't an arc.
+    if (settings->cutter_comp_orientation != 0 && settings->cutter_comp_orientation != 9) {
+        enqueue_STRAIGHT_FEED(settings, block->line_number,
+                              0, 0, 0,
+                              cx, cy, cz,
+                              AA_end, BB_end, CC_end, u_end, v_end, w_end);
+        set_endpoint(cx, cy);
+    }
+
+    enqueue_ARC_FEED(settings, block->line_number,
+                     find_turn(cx, cy, center_x, center_y, turn, end_x, end_y),
+                     end_x, end_y, center_x, center_y, turn, end_z,
+                     AA_end, BB_end, CC_end, u_end, v_end, w_end);
+
+    comp_set_current(settings, end_x, end_y, end_z);
+    settings->current_position[3] = AA_end;
+    settings->current_position[4] = BB_end;
+    settings->current_position[5] = CC_end;
+    settings->current_position[6] = u_end;
+    settings->current_position[7] = v_end;
+    settings->current_position[8] = w_end;
+
+    return INTERP_OK;
+}
+// 新增 函数重载
 int Interp::convert_arc_comp1(int move,  //!< either G_2 (cw arc) or G_3 (ccw arc)
                               block_pointer block,       //!< pointer to a block of RS274/NGC instructions
                               setup_pointer settings,    //!< pointer to machine settings
@@ -1322,7 +1490,6 @@ int Interp::convert_arc_comp1(int move,  //!< either G_2 (cw arc) or G_3 (ccw ar
 
     return INTERP_OK;
 }
-
 /****************************************************************************/
 
 /*! convert_arc_comp2
@@ -1688,6 +1855,12 @@ int Interp::convert_axis_offsets(int g_code,     //!< g_code being executed (mus
 	      settings->current_position[8] += settings->offset[8] - block->w_number;
 	      settings->offset[8] = block->w_number;
 	  }
+    for (int i = 9; i < MAX_AXIS; i++) {
+      if (block->axis_flags[i]) {
+        settings->current_position[i] += settings->offset[i] - block->axis_number[i];
+        settings->offset[i] = block->axis_number[i];
+      }
+    }
 
       } else {
 	  if (block->x_flag) {
@@ -1737,6 +1910,13 @@ int Interp::convert_axis_offsets(int g_code,     //!< g_code being executed (mus
 					 settings->offset[8] - block->w_number);
 	      settings->current_position[8] = block->w_number;
 	  }
+    for (int i = 9; i < MAX_AXIS; i++) {
+      if (block->axis_flags[i]) {
+        settings->offset[i] = (settings->current_position[i] +
+                               settings->offset[i] - block->axis_number[i]);
+        settings->current_position[i] = block->axis_number[i];
+      }
+    }
       }
 
     SET_G92_OFFSET(settings->offset[0],

@@ -367,13 +367,13 @@ void enqueue_ARC_FEED(setup_pointer /*settings*/, int l,
     if(debug_qc) printf("enqueue arc lineno %d to %f %f center %f %f turn %d sweeping %f\n", l, end1, end2, center1, center2, turn, original_turns);
     qc().push_back(q);
 }
-// 新增
+// 新增 函数重载
 int enqueue_STRAIGHT_FEED(setup_pointer settings, int l, 
                            double dx, double dy, double dz,
                            double x, double y, double z, 
                            double a, double b, double c, 
                            double u, double v, double w,
-                           double extra_axis[MAX_AXIS]=nullptr) {
+                           double extra_axis[MAX_AXIS]) {
     queued_canon q;
     q.type = QSTRAIGHT_FEED;
     q.data.straight_feed.line_number = l;

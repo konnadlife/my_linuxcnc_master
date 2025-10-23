@@ -237,6 +237,28 @@ public:
                   double *current1, double *current2, double *current3,
                   double end1, double end2, double end3,
                   double AA_end, double BB_end, double CC_end,
+                  double u_end, double v_end, double w_end,
+                  double offset1, double offset2);
+
+ int convert_arc_comp1(int move, block_pointer block,
+                       setup_pointer settings,
+                       double end_x, double end_y, double end_z,
+                       double offset_x, double offset_y,
+                       double AA_end, double BB_end, double CC_end,
+                       double u_end, double v_end, double w_end);
+
+ int convert_arc_comp2(int move, block_pointer block,
+                       setup_pointer settings,
+                       double end_x, double end_y, double end_z,
+                       double offset_x, double offset_y,
+                       double AA_end, double BB_end, double CC_end,
+                       double u_end, double v_end, double w_end);
+// 新增 函数重载
+int convert_arc2(int move, block_pointer block,
+                  setup_pointer settings,
+                  double *current1, double *current2, double *current3,
+                  double end1, double end2, double end3,
+                  double AA_end, double BB_end, double CC_end,
                   double u_end, double v_end, double w_end, double axis_end[MAX_AXIS],
                   double offset1, double offset2);
 
@@ -395,6 +417,14 @@ public:
  double find_turn(double x1, double y1, double center_x,
                         double center_y, int turn, double x2, double y2);
 // 新增 函数重载
+int find_current_in_system(setup_pointer s, int system, double *x, double *y, double *z,
+                            double *a, double *b, double *c,
+                            double *u, double *v, double *w,
+                            double axis_end[MAX_AXIS]);
+int find_current_in_system_without_tlo(setup_pointer s, int system, double *x, double *y, double *z,
+                            double *a, double *b, double *c,
+                            double *u, double *v, double *w,
+                            double axis_end[MAX_AXIS]);
  int find_ends(block_pointer block, setup_pointer settings,
                double *px, double *py, double *pz,
                double *AA_p, double *BB_p, double *CC_p,
@@ -755,6 +785,22 @@ int read_inputs(setup_pointer settings);
      AXIS_MASK_UU = 1 << 26, AXIS_MASK_VV =  1 << 27, AXIS_MASK_WW =  1 << 28,
      AXIS_MASK_XX = 1 << 29, AXIS_MASK_YY =  1 << 30, AXIS_MASK_ZZ =  1 << 31
  };
+ enum AxisType { AXIS_LINEAR, AXIS_ROTARY };
+struct AxisInfo {
+    char name[3]={'\0'};         // "X", "Y", "Z", "A", "AA", ...
+    AxisType type = AXIS_LINEAR;        // LINEAR / ROTARY
+    bool wrapped = false;         // 角度轴是否包角 unwrap needed
+    unsigned int mask = 0;    // AXIS_MASK_*
+    int logical_group = 0;    // e.g. 0=primary_cartesian,1=primary_rotary,2=secondary_cartesian_1...
+};
+AxisInfo axis_info[MAX_AXIS];
+// 可选，多轴额外组成3轴
+struct AxisGroup {
+    std::vector<int> axes;  // 存储索引，比如 {0, 1, 2} 表示 XYZ
+};
+AxisGroup XX;
+XX.axes = {29, 30, 31};
+std::vector<AxisGroup> all_groups = {XX};
  InterpReturn check_g74_g84_spindle(GCodes motion, CANON_DIRECTION dir);
 
 private:

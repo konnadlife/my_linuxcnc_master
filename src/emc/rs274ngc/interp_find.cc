@@ -725,6 +725,69 @@ int Interp::find_relative(double x1,     //!< absolute x position
   *w_2 = w_1 - settings->origin_offset[8] - settings->offset[8] - settings->tool_offset.w;
   return INTERP_OK;
 }
+// 新增 函数重载
+int Interp::find_relative(double x1,     //!< absolute x position        
+                          double y1,     //!< absolute y position        
+                          double z1,     //!< absolute z position        
+                          double AA_1,   //!< absolute a position         
+                          double BB_1,   //!< absolute b position         
+                          double CC_1,   //!< absolute c position         
+                          double u_1,
+                          double v_1,
+                          double w_1,
+                          double axis_pos1[MAX_AXIS],
+                          double *x2,    //!< pointer to relative x      
+                          double *y2,    //!< pointer to relative y      
+                          double *z2,    //!< pointer to relative z      
+                          double *AA_2,  //!< pointer to relative a       
+                          double *BB_2,  //!< pointer to relative b       
+                          double *CC_2,  //!< pointer to relative c       
+                          double *u_2,
+                          double *v_2,
+                          double *w_2,
+                          double axis_pos2[MAX_AXIS],
+                          setup_pointer settings)        //!< pointer to machine settings
+{
+  *x2 = x1 - settings->origin_offset[0] -  settings->tool_offset.tran.x;
+  *y2 = y1 - settings->origin_offset[1] -  settings->tool_offset.tran.y;
+  rotate(x2, y2, -settings->rotation_xy);
+  *x2 -= settings->offset[0];
+  *y2 -= settings->offset[1];
+  *z2 = z1 - settings->origin_offset[2] - settings->offset[2] - settings->tool_offset.tran.z;
+
+  if(settings->a_axis_wrapped) {
+      CHP(unwrap_rotary(AA_2, AA_1,
+                        AA_1 - settings->origin_offset[3] - settings->offset[3] - settings->tool_offset.a,
+                        settings->current_position[3], 'A'));
+  } else {
+      *AA_2 = AA_1 - settings->origin_offset[3] - settings->offset[3];
+  }
+
+  if(settings->b_axis_wrapped) {
+      CHP(unwrap_rotary(BB_2, BB_1,
+                        BB_1 - settings->origin_offset[4] - settings->offset[4] - settings->tool_offset.b,
+                        settings->current_position[4], 'B'));
+  } else {
+      *BB_2 = BB_1 - settings->origin_offset[4] - settings->offset[4];
+  }
+
+  if(settings->c_axis_wrapped) {
+      CHP(unwrap_rotary(CC_2, CC_1,
+                        CC_1 - settings->origin_offset[5] - settings->offset[5] - settings->tool_offset.c,
+                        settings->current_position[5], 'C'));
+  } else {
+      *CC_2 = CC_1 - settings->origin_offset[5] - settings->offset[5];
+  }
+
+  *u_2 = u_1 - settings->origin_offset[6] - settings->offset[6] - settings->tool_offset.u;
+  *v_2 = v_1 - settings->origin_offset[7] - settings->offset[7] - settings->tool_offset.v;
+  *w_2 = w_1 - settings->origin_offset[8] - settings->offset[8] - settings->tool_offset.w;
+
+  for (int i = 9; i < MAX_AXIS; i++) {
+      axis_pos2[i] = axis_pos1[i] - settings->origin_offset[i] - settings->offset[i] - settings->tool_offset32[i];
+  }
+  return INTERP_OK;
+}
 
 // find what the current coordinates would be if we were in a different system
 
@@ -792,7 +855,77 @@ int Interp::find_current_in_system(setup_pointer s, int system,
 
     return INTERP_OK;
 }
+// 新增 函数重载
+int Interp::find_current_in_system(setup_pointer s, int system,
+                                   double *x, double *y, double *z,
+                                   double *a, double *b, double *c,
+                                   double *u, double *v, double *w,double axis_pos[MAX_AXIS]) {
+    double *p = s->parameters;
 
+    *x = s->current_position[0];
+    *y = s->current_position[1];
+    *z = s->current_position[2];
+    *a = s->current_position[3];
+    *b = s->current_position[4];
+    *c = s->current_position[5];
+    *u = s->current_position[6];
+    *v = s->current_position[7];
+    *w = s->current_position[8];
+    for (int i = 9; i < MAX_AXIS; i++) {
+        axis_pos[i] = s->current_position[i];
+    }                               
+    *x += s->offset[0];
+    *y += s->offset[1];
+    *z += s->offset[2];
+    *a += s->offset[3];
+    *b += s->offset[4];
+    *c += s->offset[5];
+    *u += s->offset[6];
+    *v += s->offset[7];
+    *w += s->offset[8];
+    for (int i = 9; i < MAX_AXIS; i++) {
+        axis_pos[i] += s->offset[i];
+    }
+    rotate(x, y, s->rotation_xy);
+
+    *x += s->origin_offset[0];
+    *y += s->origin_offset[1];
+    *z += s->origin_offset[2];
+    *a += s->origin_offset[3];
+    *b += s->origin_offset[4];
+    *c += s->origin_offset[5];
+    *u += s->origin_offset[6];
+    *v += s->origin_offset[7];
+    *w += s->origin_offset[8];
+    for (int i = 9; i < MAX_AXIS; i++) {
+        axis_pos[i] += s->origin_offset[i];
+    }
+    *x -= USER_TO_PROGRAM_LEN(p[5201 + system * 20]);
+    *y -= USER_TO_PROGRAM_LEN(p[5202 + system * 20]);
+    *z -= USER_TO_PROGRAM_LEN(p[5203 + system * 20]);
+    *a -= USER_TO_PROGRAM_ANG(p[5204 + system * 20]);
+    *b -= USER_TO_PROGRAM_ANG(p[5205 + system * 20]);
+    *c -= USER_TO_PROGRAM_ANG(p[5206 + system * 20]);
+    *u -= USER_TO_PROGRAM_LEN(p[5207 + system * 20]);
+    *v -= USER_TO_PROGRAM_LEN(p[5208 + system * 20]);
+    *w -= USER_TO_PROGRAM_LEN(p[5209 + system * 20]);
+    // 参数表中位置不够，因此展示不加入G54、G55、G92等扩展轴的偏移量计算
+    rotate(x, y, -p[5210 + system * 20]);
+
+    if (p[5210]) {
+        *x -= USER_TO_PROGRAM_LEN(p[5211]);
+        *y -= USER_TO_PROGRAM_LEN(p[5212]);
+        *z -= USER_TO_PROGRAM_LEN(p[5213]);
+        *a -= USER_TO_PROGRAM_ANG(p[5214]);
+        *b -= USER_TO_PROGRAM_ANG(p[5215]);
+        *c -= USER_TO_PROGRAM_ANG(p[5216]);
+        *u -= USER_TO_PROGRAM_LEN(p[5217]);
+        *v -= USER_TO_PROGRAM_LEN(p[5218]);
+        *w -= USER_TO_PROGRAM_LEN(p[5219]);
+    }
+
+    return INTERP_OK;
+}
 
 // find what the current coordinates would be if we were in a different system,
 // if TLO were unapplied
@@ -871,7 +1004,83 @@ int Interp::find_current_in_system_without_tlo(setup_pointer s, int system,
 
     return INTERP_OK;
 }
+// 新增 函数重载
+int Interp::find_current_in_system_without_tlo(setup_pointer s, int system,
+                                   double *x, double *y, double *z,
+                                   double *a, double *b, double *c,
+                                   double *u, double *v, double *w, double axis_pos[MAX_AXIS]) {
+    double *p = s->parameters;
 
+    *x = s->current_position[0];
+    *y = s->current_position[1];
+    *z = s->current_position[2];
+    *a = s->current_position[3];
+    *b = s->current_position[4];
+    *c = s->current_position[5];
+    *u = s->current_position[6];
+    *v = s->current_position[7];
+    *w = s->current_position[8];
+
+    *x += s->offset[0];
+    *y += s->offset[1];
+    *z += s->offset[2];
+    *a += s->offset[3];
+    *b += s->offset[4];
+    *c += s->offset[5];
+    *u += s->offset[6];
+    *v += s->offset[7];
+    *w += s->offset[8];
+
+    rotate(x, y, s->rotation_xy);
+
+    *x += s->origin_offset[0];
+    *y += s->origin_offset[1];
+    *z += s->origin_offset[2];
+    *a += s->origin_offset[3];
+    *b += s->origin_offset[4];
+    *c += s->origin_offset[5];
+    *u += s->origin_offset[6];
+    *v += s->origin_offset[7];
+    *w += s->origin_offset[8];
+
+    *x += s->tool_offset.tran.x;
+    *y += s->tool_offset.tran.y;
+    *z += s->tool_offset.tran.z;
+    *a += s->tool_offset.a;
+    *b += s->tool_offset.b;
+    *c += s->tool_offset.c;
+    *u += s->tool_offset.u;
+    *v += s->tool_offset.v;
+    *w += s->tool_offset.w;
+    for (int i = 9; i < MAX_AXIS; i++) {
+        axis_pos[i] = s->current_position[i] + s->offset[i] + s->origin_offset[i] + s->tool_offset32[i];
+    }
+    *x -= USER_TO_PROGRAM_LEN(p[5201 + system * 20]);
+    *y -= USER_TO_PROGRAM_LEN(p[5202 + system * 20]);
+    *z -= USER_TO_PROGRAM_LEN(p[5203 + system * 20]);
+    *a -= USER_TO_PROGRAM_ANG(p[5204 + system * 20]);
+    *b -= USER_TO_PROGRAM_ANG(p[5205 + system * 20]);
+    *c -= USER_TO_PROGRAM_ANG(p[5206 + system * 20]);
+    *u -= USER_TO_PROGRAM_LEN(p[5207 + system * 20]);
+    *v -= USER_TO_PROGRAM_LEN(p[5208 + system * 20]);
+    *w -= USER_TO_PROGRAM_LEN(p[5209 + system * 20]);
+
+    rotate(x, y, -p[5210 + system * 20]);
+
+    if (p[5210]) {
+        *x -= USER_TO_PROGRAM_LEN(p[5211]);
+        *y -= USER_TO_PROGRAM_LEN(p[5212]);
+        *z -= USER_TO_PROGRAM_LEN(p[5213]);
+        *a -= USER_TO_PROGRAM_ANG(p[5214]);
+        *b -= USER_TO_PROGRAM_ANG(p[5215]);
+        *c -= USER_TO_PROGRAM_ANG(p[5216]);
+        *u -= USER_TO_PROGRAM_LEN(p[5217]);
+        *v -= USER_TO_PROGRAM_LEN(p[5218]);
+        *w -= USER_TO_PROGRAM_LEN(p[5219]);
+    }
+
+    return INTERP_OK;
+}
 /****************************************************************************/
 
 /*! find_straight_length
@@ -933,7 +1142,57 @@ double Interp::find_straight_length(double x2,   //!< X-coordinate of end point
     else
         return sqrt(pow((AA_2 - AA_1), 2) + pow((BB_2 - BB_1), 2) + pow((CC_2 - CC_1), 2));
 }
+// 新增 函数重载
+double Interp::find_straight_length(double x2,   //!< X-coordinate of end point   
+                                    double y2,   //!< Y-coordinate of end point   
+                                    double z2,   //!< Z-coordinate of end point   
+                                    double AA_2, //!< A-coordinate of end point    
+                                    double BB_2, //!< B-coordinate of end point    
+                                    double CC_2, //!< C-coordinate of end point    
+                                    double u_2,
+                                    double v_2,
+                                    double w_2, double axis_pos2[MAX_AXIS],
+                                    double x1,   //!< X-coordinate of start point 
+                                    double y1,   //!< Y-coordinate of start point 
+                                    double z1,    //!< Z-coordinate of start point 
+                                    double AA_1,        //!< A-coordinate of start point  
+                                    double BB_1,        //!< B-coordinate of start point  
+                                    double CC_1,        //!< C-coordinate of start point  
+                                    double u_1,
+                                    double v_1,
+                                    double w_1, double axis_pos1[MAX_AXIS]
+  )
+{
+#define tiny 1e-7
+    if ( (fabs(x1-x2) > tiny) || (fabs(y1-y2) > tiny) || (fabs(z1-z2) > tiny) )
+        return sqrt(pow((x2 - x1), 2) + pow((y2 - y1), 2) + pow((z2 - z1), 2));
+    else if ( (fabs(u_1-u_2) > tiny) || (fabs(v_1-v_2) > tiny) || (fabs(w_1-w_2) > tiny) )
+        return sqrt(pow((u_2 - u_1), 2) + pow((v_2 - v_1), 2) + pow((w_2 - w_1), 2));
+    else if ((fabs(AA_1 - AA_2) > tiny) || (fabs(BB_1 - BB_2) > tiny) || (fabs(CC_1 - CC_2) > tiny))
+        return sqrt(pow((AA_2 - AA_1), 2) + pow((BB_2 - BB_1), 2) + pow((CC_2 - CC_1), 2));
+    else {
+        for (const auto& group : all_groups) {
+        // 判断这一组中是否有轴发生了明显变化
+        bool moved = false;
+        for (int idx : group.axes) {
+            if (idx >= 0 && fabs(axis_pos2[idx] - axis_pos1[idx]) > tiny) {
+                moved = true;
+                break;
+            }
+        }
 
+        // 如果这一组发生了运动，就计算欧氏距离
+        if (moved) {
+            double len = 0.0;
+            for (int idxx : group.axes) {
+                double d = axis_pos2[idxx] - axis_pos1[idxx];
+                len += d * d;
+            }
+            return std::sqrt(len);
+        }
+    }
+    }
+}
 /****************************************************************************/
 
 /*! find_turn

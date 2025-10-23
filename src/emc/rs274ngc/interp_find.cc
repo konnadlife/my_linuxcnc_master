@@ -394,7 +394,7 @@ int Interp::find_ends(block_pointer block,       //!< pointer to a block of RS27
                       double *BB_p,      //!< pointer to end_b                      
                       double *CC_p,      //!< pointer to end_c                      
                       double *u_p, double *v_p, double *w_p,
-                    double axis_end[MAX_AXIS] = nullptr)
+                    double axis_end[MAX_AXIS])
 {
     bool middle;
     CUTTER_COMP comp;
@@ -909,7 +909,10 @@ int Interp::find_current_in_system(setup_pointer s, int system,
     *u -= USER_TO_PROGRAM_LEN(p[5207 + system * 20]);
     *v -= USER_TO_PROGRAM_LEN(p[5208 + system * 20]);
     *w -= USER_TO_PROGRAM_LEN(p[5209 + system * 20]);
-    // 参数表中位置不够，因此展示不加入G54、G55、G92等扩展轴的偏移量计算
+    for (int i = 9; i < MAX_AXIS; i++) {
+        axis_pos[i] -= USER_TO_PROGRAM_LEN(p[6041 - 23 + (i-9) + system * 23]);
+    }
+    // 参数表中位置不够，因此展示不加入G54、G55、G92等扩展轴的偏移量计算(已扩展)
     rotate(x, y, -p[5210 + system * 20]);
 
     if (p[5210]) {
@@ -922,6 +925,9 @@ int Interp::find_current_in_system(setup_pointer s, int system,
         *u -= USER_TO_PROGRAM_LEN(p[5217]);
         *v -= USER_TO_PROGRAM_LEN(p[5218]);
         *w -= USER_TO_PROGRAM_LEN(p[5219]);
+        for (int i = 9; i < MAX_AXIS; i++) {
+            axis_pos[i] -= USER_TO_PROGRAM_LEN(p[6011 + (i-9)]);
+        }
     }
 
     return INTERP_OK;
@@ -1066,7 +1072,9 @@ int Interp::find_current_in_system_without_tlo(setup_pointer s, int system,
     *w -= USER_TO_PROGRAM_LEN(p[5209 + system * 20]);
 
     rotate(x, y, -p[5210 + system * 20]);
-
+    for (int i = 9; i < MAX_AXIS; i++) {
+        axis_pos[i] -= USER_TO_PROGRAM_LEN(p[6041 - 23 + (i-9) + system * 23]);
+    }
     if (p[5210]) {
         *x -= USER_TO_PROGRAM_LEN(p[5211]);
         *y -= USER_TO_PROGRAM_LEN(p[5212]);
@@ -1077,6 +1085,9 @@ int Interp::find_current_in_system_without_tlo(setup_pointer s, int system,
         *u -= USER_TO_PROGRAM_LEN(p[5217]);
         *v -= USER_TO_PROGRAM_LEN(p[5218]);
         *w -= USER_TO_PROGRAM_LEN(p[5219]);
+        for (int i = 9; i < MAX_AXIS; i++) {
+            axis_pos[i] -= USER_TO_PROGRAM_LEN(p[6011 + (i-9)]);
+        }
     }
 
     return INTERP_OK;

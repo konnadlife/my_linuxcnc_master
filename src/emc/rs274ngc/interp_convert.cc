@@ -1938,6 +1938,9 @@ int Interp::convert_axis_offsets(int g_code,     //!< g_code being executed (mus
     pars[5217] = PROGRAM_TO_USER_LEN(settings->offset[6]);
     pars[5218] = PROGRAM_TO_USER_LEN(settings->offset[7]);
     pars[5219] = PROGRAM_TO_USER_LEN(settings->offset[8]);
+    for (int i = 9; i < MAX_AXIS; i++) {
+      pars[6011 + i-9] = PROGRAM_TO_USER_LEN(settings->offset[i]);
+    }
 
   } else if ((g_code == G_92_1) || (g_code == G_92_2)) {
     pars[5210] = 0.0;
@@ -1950,6 +1953,9 @@ int Interp::convert_axis_offsets(int g_code,     //!< g_code being executed (mus
     settings->current_position[6] = (settings->current_position[6] + settings->offset[6]);
     settings->current_position[7] = (settings->current_position[7] + settings->offset[7]);
     settings->current_position[8] = (settings->current_position[8] + settings->offset[8]);
+    for (int i = 9; i < MAX_AXIS; i++) {
+      settings->current_position[i] = (settings->current_position[i] + settings->offset[i]);
+    }
 
     SET_G92_OFFSET(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
 
@@ -1962,6 +1968,9 @@ int Interp::convert_axis_offsets(int g_code,     //!< g_code being executed (mus
     settings->offset[6] = 0.0;
     settings->offset[7] = 0.0;
     settings->offset[8] = 0.0;
+    for (int i = 9; i < MAX_AXIS; i++) {
+      settings->offset[i] = 0.0;
+    }
     if (g_code == G_92_1) {
       pars[G92_X] = 0.0;
       pars[G92_Y] = 0.0;
@@ -1972,6 +1981,30 @@ int Interp::convert_axis_offsets(int g_code,     //!< g_code being executed (mus
       pars[G92_U] = 0.0;
       pars[G92_V] = 0.0;
       pars[G92_W] = 0.0;
+      // 新增
+      pars[G92_AA] = 0.0;
+      pars[G92_BB] = 0.0;
+      pars[G92_CC] = 0.0;
+      pars[G92_DD] = 0.0;
+      pars[G92_EE] = 0.0;
+      pars[G92_FF] = 0.0;
+      pars[G92_GG] = 0.0;
+      pars[G92_HH] = 0.0;
+      pars[G92_LL] = 0.0;
+      pars[G92_MM] = 0.0;
+      pars[G92_NN] = 0.0;
+      pars[G92_OO] = 0.0;
+      pars[G92_PP] = 0.0;
+      pars[G92_QQ] = 0.0;
+      pars[G92_RR] = 0.0;
+      pars[G92_SS] = 0.0;
+      pars[G92_TT] = 0.0;
+      pars[G92_UU] = 0.0;
+      pars[G92_VV] = 0.0;
+      pars[G92_WW] = 0.0;
+      pars[G92_XX] = 0.0;
+      pars[G92_YY] = 0.0;
+      pars[G92_ZZ] = 0.0;
     }
   } else if (g_code == G_92_3) {
     pars[5210] = 1.0;
@@ -1993,7 +2026,10 @@ int Interp::convert_axis_offsets(int g_code,     //!< g_code being executed (mus
       settings->current_position[7] + settings->offset[7] - USER_TO_PROGRAM_LEN(pars[5218]);
     settings->current_position[8] =
       settings->current_position[8] + settings->offset[8] - USER_TO_PROGRAM_LEN(pars[5219]);
-
+    for (int i = 9; i < MAX_AXIS; i++) {
+      settings->current_position[i] =
+        settings->current_position[i] + settings->offset[i] - USER_TO_PROGRAM_LEN(pars[6011+i-9]);
+    }
     settings->offset[0] = USER_TO_PROGRAM_LEN(pars[5211]);
     settings->offset[1] = USER_TO_PROGRAM_LEN(pars[5212]);
     settings->offset[2] = USER_TO_PROGRAM_LEN(pars[5213]);
@@ -2003,7 +2039,9 @@ int Interp::convert_axis_offsets(int g_code,     //!< g_code being executed (mus
     settings->offset[6] = USER_TO_PROGRAM_LEN(pars[5217]);
     settings->offset[7] = USER_TO_PROGRAM_LEN(pars[5218]);
     settings->offset[8] = USER_TO_PROGRAM_LEN(pars[5219]);
-
+    for (int i = 9; i < MAX_AXIS; i++) {
+      settings->offset[i] = USER_TO_PROGRAM_LEN(pars[6011+i-9]);
+    }
     SET_G92_OFFSET(settings->offset[0],
                    settings->offset[1],
                    settings->offset[2],
@@ -2553,12 +2591,12 @@ int Interp::convert_coordinate_system(int g_code,        //!< g_code called (mus
 #endif
     return INTERP_OK;
   }
-
   // move the current point into the new system
   find_current_in_system(settings, origin,
                          &settings->current_position[0], &settings->current_position[1], &settings->current_position[2],
                          &settings->current_position[3], &settings->current_position[4], &settings->current_position[5],
-                         &settings->current_position[6], &settings->current_position[7], &settings->current_position[8]);
+                         &settings->current_position[6], &settings->current_position[7], &settings->current_position[8],
+                         settings->current_position);
 
   // remember that this is new system
   settings->origin_index = origin;
@@ -2574,6 +2612,9 @@ int Interp::convert_coordinate_system(int g_code,        //!< g_code called (mus
   settings->origin_offset[6] = USER_TO_PROGRAM_LEN(parameters[5207 + (origin * 20)]);
   settings->origin_offset[7] = USER_TO_PROGRAM_LEN(parameters[5208 + (origin * 20)]);
   settings->origin_offset[8] = USER_TO_PROGRAM_LEN(parameters[5209 + (origin * 20)]);
+  for (int i = 9; i < MAX_AXIS; i++) {
+    settings->origin_offset[i] = USER_TO_PROGRAM_LEN(parameters[6041 - 23 + (i-9) + origin * 23]);
+  }
   settings->rotation_xy = parameters[5210 + (origin * 20)];
 
   SET_G5X_OFFSET(origin,
@@ -3204,7 +3245,10 @@ int Interp::convert_savehome(int code, block_pointer /*block*/, setup_pointer s)
     double u = PROGRAM_TO_USER_LEN(s->current_position[6] + s->tool_offset.u + s->origin_offset[6] + s->offset[6]);
     double v = PROGRAM_TO_USER_LEN(s->current_position[7] + s->tool_offset.v + s->origin_offset[7] + s->offset[7]);
     double w = PROGRAM_TO_USER_LEN(s->current_position[8] + s->tool_offset.w + s->origin_offset[8] + s->offset[8]);
-
+    double extra_axis[MAX_AXIS]{0.0};
+    for (i = 9; i < MAX_AXIS; i++) {
+        extra_axis[i] = PROGRAM_TO_USER_LEN(s->current_position[i] + s->tool_offset.extra_axis[i] + s->origin_offset[i] + s->offset[i]);
+    }
     if(s->a_axis_wrapped) {
         a = fmod(a, 360.0);
         if(a<0) a += 360.0;
@@ -3230,6 +3274,9 @@ int Interp::convert_savehome(int code, block_pointer /*block*/, setup_pointer s)
         p[5167] = u;
         p[5168] = v;
         p[5169] = w;
+        for (i = 9; i < MAX_AXIS; i++) {
+            p[5811+i-9] = extra_axis[i];
+        }
     } else if(code == G_30_1) {
         p[5181] = x;
         p[5182] = y;
@@ -3240,6 +3287,9 @@ int Interp::convert_savehome(int code, block_pointer /*block*/, setup_pointer s)
         p[5187] = u;
         p[5188] = v;
         p[5189] = w;
+        for (i = 9; i < MAX_AXIS; i++) {
+            p[5911+i-9] = extra_axis[i];
+        }
     } else {
         ERS("BUG: Code not G28.1 or G38.1");
     }
@@ -3295,6 +3345,7 @@ int Interp::convert_home(int move,       //!< G-code, must be G_28 or G_30
   double u_end;
   double v_end;
   double w_end;
+  double end_axis[MAX_AXIS]{0.0};
   double end_x_home;
   double end_y_home;
   double end_z_home;
@@ -3304,12 +3355,14 @@ int Interp::convert_home(int move,       //!< G-code, must be G_28 or G_30
   double u_end_home;
   double v_end_home;
   double w_end_home;
+  double end_axis_home[MAX_AXIS]{0.0};
   double *parameters;
 
   parameters = settings->parameters;
   CHP(find_ends(block, settings, &end_x, &end_y, &end_z,
                 &AA_end, &BB_end, &CC_end,
-                &u_end, &v_end, &w_end));
+                &u_end, &v_end, &w_end,
+                end_axis));
 
   CHKS((settings->cutter_comp_side != CUTTER_COMP::OFF),
       NCE_CANNOT_USE_G28_OR_G30_WITH_CUTTER_RADIUS_COMP);
@@ -3341,8 +3394,15 @@ int Interp::convert_home(int move,       //!< G-code, must be G_28 or G_30
   settings->current_position[6] = u_end;
   settings->current_position[7] = v_end;
   settings->current_position[8] = w_end;
+  for (int i = 9; i < MAX_AXIS; i++) {
+      settings->current_position[i] = end_axis[i];
+  }
+  double parameters_for_32axis[MAX_AXIS]{0.0};
 
   if (move == G_28) {
+      for (int i = 9; i < MAX_AXIS; i++) {
+        parameters_for_32axis[i] = USER_TO_PROGRAM_LEN(parameters[5811+i-9]);
+    }
       find_relative(USER_TO_PROGRAM_LEN(parameters[5161]),
                     USER_TO_PROGRAM_LEN(parameters[5162]),
                     USER_TO_PROGRAM_LEN(parameters[5163]),
@@ -3352,10 +3412,15 @@ int Interp::convert_home(int move,       //!< G-code, must be G_28 or G_30
                     USER_TO_PROGRAM_LEN(parameters[5167]),
                     USER_TO_PROGRAM_LEN(parameters[5168]),
                     USER_TO_PROGRAM_LEN(parameters[5169]),
+                    parameters_for_32axis,
                     &end_x_home, &end_y_home, &end_z_home,
                     &AA_end_home, &BB_end_home, &CC_end_home,
-                    &u_end_home, &v_end_home, &w_end_home, settings);
+                    &u_end_home, &v_end_home, &w_end_home, end_axis_home,
+                    settings);
   } else if (move == G_30) {
+      for (int i = 9; i < MAX_AXIS; i++) {
+      parameters_for_32axis[i] = USER_TO_PROGRAM_LEN(parameters[5911+i-9]);
+  }
       find_relative(USER_TO_PROGRAM_LEN(parameters[5181]),
                     USER_TO_PROGRAM_LEN(parameters[5182]),
                     USER_TO_PROGRAM_LEN(parameters[5183]),
@@ -3365,9 +3430,11 @@ int Interp::convert_home(int move,       //!< G-code, must be G_28 or G_30
                     USER_TO_PROGRAM_LEN(parameters[5187]),
                     USER_TO_PROGRAM_LEN(parameters[5188]),
                     USER_TO_PROGRAM_LEN(parameters[5189]),
+                    parameters_for_32axis,
                     &end_x_home, &end_y_home, &end_z_home,
                     &AA_end_home, &BB_end_home, &CC_end_home,
-                    &u_end_home, &v_end_home, &w_end_home, settings);
+                    &u_end_home, &v_end_home, &w_end_home, end_axis_home,
+                    settings);
   } else
     ERS(NCE_BUG_CODE_NOT_G28_OR_G30);
 
@@ -3383,7 +3450,9 @@ int Interp::convert_home(int move,       //!< G-code, must be G_28 or G_30
   if (block->u_flag) u_end = u_end_home;
   if (block->v_flag) v_end = v_end_home;
   if (block->w_flag) w_end = w_end_home;
-
+  for (int i = 9; i < MAX_AXIS; i++) {
+      if (block->axis_flag[i]) end_axis[i] = end_axis_home[i];
+  }
   // but, if no axes are specified, home all of them
   // (haas does this, emc historical did, throws an error in fanuc)
 
@@ -3400,7 +3469,15 @@ int Interp::convert_home(int move,       //!< G-code, must be G_28 or G_30
       v_end = v_end_home;
       w_end = w_end_home;
   }
-
+  bool temp_flag = false;
+  for (int i = 9; i < MAX_AXIS; i++) {
+      if (block->axis_flag[i]) temp_flag = true;
+  }
+  if !(temp_flag) {
+      for (int i = 9; i < MAX_AXIS; i++) {
+          end_axis[i] = end_axis_home[i];
+      }
+  }
   // move indexers first, one at a time
   // JOINTS_AXES settings->*_indexer_jnum == -1 means notused
   if (AA_end != settings->current_position[3] && (-1 != settings->a_indexer_jnum) )
@@ -3422,7 +3499,9 @@ int Interp::convert_home(int move,       //!< G-code, must be G_28 or G_30
   settings->current_position[6] = u_end;
   settings->current_position[7] = v_end;
   settings->current_position[8] = w_end;
-
+  for (int i = 9; i < MAX_AXIS; i++) {
+      settings->current_position[i] = end_axis[i];
+  }
   return INTERP_OK;
 }
 
@@ -3493,7 +3572,12 @@ int Interp::convert_length_units(int g_code,     //!< g_code being executed (mus
       settings->origin_offset[6] = (settings->origin_offset[6] * INCH_PER_MM);
       settings->origin_offset[7] = (settings->origin_offset[7] * INCH_PER_MM);
       settings->origin_offset[8] = (settings->origin_offset[8] * INCH_PER_MM);
-
+      //新增
+      for (int i = 9; i < MAX_AXIS; i++) {
+          settings->current_position[i] = (settings->current_position[i] * INCH_PER_MM);
+          settings->offset[i] = (settings->offset[i] * INCH_PER_MM);
+          settings->origin_offset[i] = (settings->origin_offset[i] * INCH_PER_MM);
+      }
       settings->tool_offset.tran.x = GET_EXTERNAL_TOOL_LENGTH_XOFFSET();
       settings->tool_offset.tran.y = GET_EXTERNAL_TOOL_LENGTH_YOFFSET();
       settings->tool_offset.tran.z = GET_EXTERNAL_TOOL_LENGTH_ZOFFSET();
@@ -3503,6 +3587,9 @@ int Interp::convert_length_units(int g_code,     //!< g_code being executed (mus
       settings->tool_offset.u = GET_EXTERNAL_TOOL_LENGTH_UOFFSET();
       settings->tool_offset.v = GET_EXTERNAL_TOOL_LENGTH_VOFFSET();
       settings->tool_offset.w = GET_EXTERNAL_TOOL_LENGTH_WOFFSET();
+      for (int i = 9; i < MAX_AXIS; i++) {
+        settings->tool_offset32[i] = GET_EXTERNAL_TOOL_LENGTH_EXTRAOFFSET(i);
+      }
       settings->feed_rate = GET_EXTERNAL_FEED_RATE();
       settings->tolerance = GET_EXTERNAL_MOTION_CONTROL_TOLERANCE();
       settings->naivecam_tolerance =
@@ -3537,6 +3624,12 @@ int Interp::convert_length_units(int g_code,     //!< g_code being executed (mus
       settings->origin_offset[7] = (settings->origin_offset[7] * MM_PER_INCH);
       settings->origin_offset[8] = (settings->origin_offset[8] * MM_PER_INCH);
 
+      //新增
+      for (int i = 9; i < MAX_AXIS; i++) {
+          settings->current_position[i] = (settings->current_position[i] * MM_PER_INCH);
+          settings->offset[i] = (settings->offset[i] * MM_PER_INCH);
+          settings->origin_offset[i] = (settings->origin_offset[i] * MM_PER_INCH);
+      }
       settings->tool_offset.tran.x = GET_EXTERNAL_TOOL_LENGTH_XOFFSET();
       settings->tool_offset.tran.y = GET_EXTERNAL_TOOL_LENGTH_YOFFSET();
       settings->tool_offset.tran.z = GET_EXTERNAL_TOOL_LENGTH_ZOFFSET();
@@ -3546,6 +3639,9 @@ int Interp::convert_length_units(int g_code,     //!< g_code being executed (mus
       settings->tool_offset.u = GET_EXTERNAL_TOOL_LENGTH_UOFFSET();
       settings->tool_offset.v = GET_EXTERNAL_TOOL_LENGTH_VOFFSET();
       settings->tool_offset.w = GET_EXTERNAL_TOOL_LENGTH_WOFFSET();
+      for (int i = 9; i < MAX_AXIS; i++) {
+        settings->tool_offset32[i] = GET_EXTERNAL_TOOL_LENGTH_EXTRAOFFSET(i);
+      }
       settings->feed_rate = GET_EXTERNAL_FEED_RATE();
       settings->tolerance = GET_EXTERNAL_MOTION_CONTROL_TOLERANCE();
       settings->naivecam_tolerance =

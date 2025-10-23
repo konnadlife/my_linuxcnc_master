@@ -1148,7 +1148,10 @@ int Interp::init()
   _setup.origin_offset[6] = USER_TO_PROGRAM_LEN(pars[k + 7]);
   _setup.origin_offset[7] = USER_TO_PROGRAM_LEN(pars[k + 8]);
   _setup.origin_offset[8] = USER_TO_PROGRAM_LEN(pars[k + 9]);
-
+  // 新增
+  for (int i = 9; i < MAX_AXIS; i++) {
+        _setup.origin_offset[i] -= USER_TO_PROGRAM_LEN(pars[6041 - 23 + (i-9) + _setup.origin_index * 23]);
+    }
   SET_G5X_OFFSET(_setup.origin_index,
                  _setup.origin_offset[0] ,
                  _setup.origin_offset[1] ,
@@ -1180,6 +1183,9 @@ int Interp::init()
       _setup.offset[6] = USER_TO_PROGRAM_LEN(pars[5217]);
       _setup.offset[7] = USER_TO_PROGRAM_LEN(pars[5218]);
       _setup.offset[8] = USER_TO_PROGRAM_LEN(pars[5219]);
+      for (int i = 9; i < MAX_AXIS; i++) {
+            _setup.origin_offset[i] -= USER_TO_PROGRAM_LEN(pars[6011 + (i-9)]);
+        }
   } else {
       for (int offset_index_count = 0; offset_index_count < 32; offset_index_count++)
       _setup.offset[offset_index_count] = 0.0;
@@ -1648,23 +1654,23 @@ int Interp::_read(const char *command)  //!< may be NULL or a string to read
 
   CHKN(((command == NULL) && (_setup.file_pointer == NULL)),
       INTERP_FILE_NOT_OPEN);
-  //修改，将5420-5451作为32轴的位置索引
+  
+  _setup.parameters[5420] = _setup.current_x;
+  _setup.parameters[5421] = _setup.current_y;
+  _setup.parameters[5422] = _setup.current_z;
+  _setup.parameters[5423] = _setup.AA_current;
+  _setup.parameters[5424] = _setup.BB_current;
+  _setup.parameters[5425] = _setup.CC_current;
+  _setup.parameters[5426] = _setup.u_current;
+  _setup.parameters[5427] = _setup.v_current;
+  _setup.parameters[5428] = _setup.w_current;
+  //新增，将6420-6451作为32轴的位置索引
   // 循环将所有轴的位置赋值给对应的参数
-  for (int i = 0; i < 32; ++i) {
-      // 目标参数索引从 5420 开始：5420 + i
+  for (int i = 9; i < MAX_AXIS; ++i) {
+      // 目标参数索引从 6420 开始：6420 + i
       // 源位置索引从 0 开始：i
-      _setup.parameters[5420 + i] = _setup.current_position[i];
+      _setup.parameters[6420 + i] = _setup.current_position[i];
   }
-  // _setup.parameters[5420] = _setup.current_x;
-  // _setup.parameters[5421] = _setup.current_y;
-  // _setup.parameters[5422] = _setup.current_z;
-  // _setup.parameters[5423] = _setup.AA_current;
-  // _setup.parameters[5424] = _setup.BB_current;
-  // _setup.parameters[5425] = _setup.CC_current;
-  // _setup.parameters[5426] = _setup.u_current;
-  // _setup.parameters[5427] = _setup.v_current;
-  // _setup.parameters[5428] = _setup.w_current;
-
   if(_setup.file_pointer)
   {
       EXECUTING_BLOCK(_setup).offset = ftell(_setup.file_pointer);

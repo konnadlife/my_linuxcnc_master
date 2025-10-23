@@ -784,7 +784,10 @@ double GET_EXTERNAL_TOOL_LENGTH_VOFFSET() {
 double GET_EXTERNAL_TOOL_LENGTH_WOFFSET() {
     return tool_offset.w;
 }
-
+// 新增
+double GET_EXTERNAL_TOOL_LENGTH_EXTRAOFFSET(int index) {
+    return tool_offset32[index];
+}
 static bool PyLong_CheckAndError(const char *func, PyObject *p)  {
     if(PyLong_Check(p)) return true;
     PyErr_Format(PyExc_TypeError,

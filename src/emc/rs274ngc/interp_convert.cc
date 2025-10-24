@@ -4798,6 +4798,8 @@ int Interp::convert_setup_tool(block_pointer block, setup_pointer settings) {
     int idx = -1, toolno;
     int q;
     double tx, ty, tz, ta, tb, tc, tu, tv, tw;
+    // 新增
+    double t_extra_axis[MAX_AXIS]{0.0};
     int direct = block->l_number == 1;
 
     is_near_int(&toolno, block->p_number);
@@ -4837,7 +4839,7 @@ int Interp::convert_setup_tool(block_pointer block, setup_pointer settings) {
         find_current_in_system_without_tlo(settings, destination_system,
                                            &tx, &ty, &tz,
                                            &ta, &tb, &tc,
-                                           &tu, &tv, &tw);
+                                           &tu, &tv, &tw,t_extra_axis);
 
         if ( to_fixture && settings->parameters[5210]) {
             // For G10L11, we don't want to move the origin of the
@@ -4852,6 +4854,9 @@ int Interp::convert_setup_tool(block_pointer block, setup_pointer settings) {
             tu += USER_TO_PROGRAM_LEN(settings->parameters[5217]);
             tv += USER_TO_PROGRAM_LEN(settings->parameters[5218]);
             tw += USER_TO_PROGRAM_LEN(settings->parameters[5219]);
+            for (int i = 9; i < MAX_AXIS; i++) {
+                t_extra_axis[i] += USER_TO_PROGRAM_LEN(settings->parameters[6011 + i-9]);
+            }
         }
 
 
@@ -5034,11 +5039,14 @@ int Interp::convert_setup(block_pointer block,   //!< pointer to a block of RS27
   double b;
   double c;
   double u, v, w;
+  //新增
+  double extra_axis[MAX_AXIS]{0.0};
   double r;
   double *parameters;
   int p_int;
 
   double cx, cy, cz, ca, cb, cc, cu, cv, cw;
+  double c_extra_axis[MAX_AXIS]{0.0};
 
   CHKS((block->i_flag || block->j_flag), _("I J words not allowed with G10 L2"));
 
@@ -5066,7 +5074,8 @@ int Interp::convert_setup(block_pointer block,   //!< pointer to a block of RS27
   find_current_in_system(settings, p_int,
                          &cx, &cy, &cz,
                          &ca, &cb, &cc,
-                         &cu, &cv, &cw);
+                         &cu, &cv, &cw,
+                         c_extra_axis);
 
   if (block->r_flag) {
     CHKS((block->l_number == 20), _("R not allowed in G10 L20"));
@@ -5171,6 +5180,18 @@ int Interp::convert_setup(block_pointer block,   //!< pointer to a block of RS27
     parameters[5209 + (p_int * 20)] = PROGRAM_TO_USER_LEN(w);
   } else
     w = USER_TO_PROGRAM_LEN(parameters[5209 + (p_int * 20)]);
+  //新增
+  for (int i = 9; i < MAX_AXIS; i++) {
+      if (block->axis_flag[i]) {
+          extra_axis[i] = block->axis_number[i];
+          if (block->l_number == 20) {
+              extra_axis[i] = c_extra_axis[i] + USER_TO_PROGRAM_LEN(parameters[6041-23 + i-9 + (p_int * 23)]) - extra_axis[i];
+          }
+          parameters[6041-23 + i-9 + (p_int * 23)] = PROGRAM_TO_USER_LEN(extra_axis[i]);
+      } else {
+          extra_axis[i] = USER_TO_PROGRAM_LEN(parameters[6041-23 + i-9 + (p_int * 23)]);
+      }
+  }
 
   if (p_int == settings->origin_index) {        /* system is currently used */
 
@@ -5205,7 +5226,12 @@ int Interp::convert_setup(block_pointer block,   //!< pointer to a block of RS27
     settings->current_position[6] -= u;
     settings->current_position[7] -= v;
     settings->current_position[8] -= w;
-
+    //新增
+    for (int i = 9; i < MAX_AXIS; i++) {
+        settings->current_position[i] += settings->origin_offset[i];
+        settings->origin_offset[i] = extra_axis[i];
+        settings->current_position[i] -= extra_axis[i];
+    }
     SET_G5X_OFFSET(p_int, x, y, z, a, b, c, u, v, w);
 
     rotate(&settings->current_position[0], &settings->current_position[1], - r);
@@ -5469,6 +5495,12 @@ int Interp::convert_stop(block_pointer block,    //!< pointer to a block of RS27
     settings->current_position[6] -= settings->origin_offset[6];
     settings->current_position[7] -= settings->origin_offset[7];
     settings->current_position[8] -= settings->origin_offset[8];
+    //新增
+    for (int i = 9; i < MAX_AXIS; i++) {
+        settings->current_position[i] += settings->origin_offset[i];
+        settings->origin_offset[i] = USER_TO_PROGRAM_LEN(settings->parameters[6041 + i-9]);
+        settings->current_position[i] -= settings->origin_offset[i];
+    }
     rotate(&settings->current_position[0], &settings->current_position[1], -settings->rotation_xy);
 
     SET_G5X_OFFSET(settings->origin_index,
@@ -5624,6 +5656,7 @@ int Interp::convert_straight(int move,   //!< either G_0 or G_1
   double BB_end;
   double CC_end;
   double u_end, v_end, w_end;
+  double end_extra_axis[MAX_AXIS]{0.0};
   int status;
 
   settings->arc_not_allowed = false;
@@ -5643,12 +5676,14 @@ int Interp::convert_straight(int move,   //!< either G_0 or G_1
 
   settings->motion_mode = move;
   CHP(find_ends(block, settings, &end_x, &end_y, &end_z,
-                &AA_end, &BB_end, &CC_end, &u_end, &v_end, &w_end));
+                &AA_end, &BB_end, &CC_end, &u_end, &v_end, &w_end,
+                end_extra_axis));
 
   if (move == G_1) {
       inverse_time_rate_straight(end_x, end_y, end_z,
                                  AA_end, BB_end, CC_end,
                                  u_end, v_end, w_end,
+                                 end_extra_axis,
                                  block, settings);
   }
 
@@ -5664,17 +5699,21 @@ int Interp::convert_straight(int move,   //!< either G_0 or G_1
     if(settings->plane == CANON_PLANE::XZ) {
         if (settings->cutter_comp_firstmove)
             status = convert_straight_comp1(move, block, settings, end_z, end_x, end_y,
-                                            AA_end, BB_end, CC_end, u_end, v_end, w_end);
+                                            AA_end, BB_end, CC_end, u_end, v_end, w_end,
+                                            end_extra_axis);
         else
             status = convert_straight_comp2(move, block, settings, end_z, end_x, end_y,
-                                            AA_end, BB_end, CC_end, u_end, v_end, w_end);
+                                            AA_end, BB_end, CC_end, u_end, v_end, w_end,
+                                            end_extra_axis);
     } else if(settings->plane == CANON_PLANE::XY) {
         if (settings->cutter_comp_firstmove)
             status = convert_straight_comp1(move, block, settings, end_x, end_y, end_z,
-                                            AA_end, BB_end, CC_end, u_end, v_end, w_end);
+                                            AA_end, BB_end, CC_end, u_end, v_end, w_end,
+                                            end_extra_axis);
         else
             status = convert_straight_comp2(move, block, settings, end_x, end_y, end_z,
-                                            AA_end, BB_end, CC_end, u_end, v_end, w_end);
+                                            AA_end, BB_end, CC_end, u_end, v_end, w_end,
+                                            end_extra_axis);
     } else ERS("BUG: Invalid plane for cutter compensation");
     CHP(status);
   } else if (move == G_0) {
@@ -5752,6 +5791,9 @@ int Interp::convert_straight(int move,   //!< either G_0 or G_1
   settings->current_position[6] = u_end;
   settings->current_position[7] = v_end;
   settings->current_position[8] = w_end;
+  for (int i = 9; i < MAX_AXIS; i++) {
+      settings->current_position[i] = end_extra_axis[i];
+  }
   return INTERP_OK;
 }
 
@@ -5759,9 +5801,10 @@ int Interp::convert_straight_indexer(int axis, int jnum, block_pointer block, se
     double end_x, end_y, end_z;
     double AA_end, BB_end, CC_end;
     double u_end, v_end, w_end;
-
+    //新增
+    double end_extra_axis[MAX_AXIS]{0.0};
     find_ends(block, settings, &end_x, &end_y, &end_z,
-              &AA_end, &BB_end, &CC_end, &u_end, &v_end, &w_end);
+              &AA_end, &BB_end, &CC_end, &u_end, &v_end, &w_end, end_extra_axis);
 
     CHKS((end_x != settings->current_position[0] ||
           end_y != settings->current_position[1] ||
@@ -6069,6 +6112,73 @@ int Interp::convert_straight_comp1(int move,     //!< either G_0 or G_1
     comp_set_programmed(settings, px, py, pz);
     return INTERP_OK;
 }
+// 新增 函数重载
+int Interp::convert_straight_comp1(int move,     //!< either G_0 or G_1
+                                   block_pointer block,  //!< pointer to a block of RS274 instructions
+                                   setup_pointer settings,       //!< pointer to machine settings
+                                   double px,    //!< X coordinate of end point
+                                   double py,    //!< Y coordinate of end point
+                                   double pz,    //!< Z coordinate of end point
+                                   double AA_end,        //!< A coordinate of end point
+                                   double BB_end,        //!< B coordinate of end point
+                                   double CC_end,        //!< C coordinate of end point
+                                   double u_end, double v_end, double w_end,
+                                   double axis_end[MAX_AXIS]) //新增 额外轴坐标
+{
+    double alpha;
+    double distance;
+    double radius = settings->cutter_comp_radius; /* always will be positive */
+    double end_x, end_y;
+
+    CUTTER_COMP side = settings->cutter_comp_side;
+    double cx, cy, cz;
+
+    comp_get_current(settings, &cx, &cy, &cz);
+    distance = hypot((px - cx), (py - cy));
+
+    CHKS(((side != CUTTER_COMP::LEFT) && (side != CUTTER_COMP::RIGHT)), NCE_BUG_SIDE_NOT_RIGHT_OR_LEFT);
+    CHKS((distance <= radius), _("Length of cutter compensation entry move is not greater than the tool radius"));
+
+    alpha = atan2(py - cy, px - cx) + (side == CUTTER_COMP::LEFT ? M_PIl/2. : -M_PIl/2.);
+
+    end_x = (px + (radius * cos(alpha)));
+    end_y = (py + (radius * sin(alpha)));
+
+    // with these moves we don't need to record the direction vector.
+    // they cannot get reversed because they are guaranteed to be long
+    // enough.
+
+    set_endpoint(cx, cy);
+
+    if (move == G_0) {
+        enqueue_STRAIGHT_TRAVERSE(settings, block->line_number,
+                                  cos(alpha), sin(alpha), 0,
+                                  end_x, end_y, pz,
+                                  AA_end, BB_end, CC_end, u_end, v_end, w_end, axis_end);
+    }
+    else if (move == G_1) {
+        enqueue_STRAIGHT_FEED(settings, block->line_number,
+                              cos(alpha), sin(alpha), 0,
+                              end_x, end_y, pz,
+                              AA_end, BB_end, CC_end, u_end, v_end, w_end, axis_end);
+    } else
+        ERS(NCE_BUG_CODE_NOT_G0_OR_G1);
+
+    settings->cutter_comp_firstmove = false;
+
+    comp_set_current(settings, end_x, end_y, pz);
+    settings->current_position[3] = AA_end;
+    settings->current_position[4] = BB_end;
+    settings->current_position[5] = CC_end;
+    settings->current_position[6] = u_end;
+    settings->current_position[7] = v_end;
+    settings->current_position[8] = w_end;
+    for (int i = 9; i < MAX_AXIS; i++) {
+        settings->current_position[i] = axis_end[i];
+    }
+    comp_set_programmed(settings, px, py, pz);
+    return INTERP_OK;
+}
 /****************************************************************************/
 
 /*! convert_straight_comp2
@@ -6326,7 +6436,206 @@ int Interp::convert_straight_comp2(int move,     //!< either G_0 or G_1
     comp_set_programmed(settings, px, py, pz);
     return INTERP_OK;
 }
+// 新增 函数重载
+int Interp::convert_straight_comp2(int move,     //!< either G_0 or G_1
+                                   block_pointer block,  //!< pointer to a block of RS274 instructions
+                                   setup_pointer settings,       //!< pointer to machine settings
+                                   double px,    //!< X coordinate of programmed end point
+                                   double py,    //!< Y coordinate of programmed end point
+                                   double pz,    //!< Z coordinate of end point
+                                   double AA_end,        //!< A coordinate of end point
+                                   double BB_end,        //!< B coordinate of end point
+                                   double CC_end,        //!< C coordinate of end point
+                                   double u_end, double v_end, double w_end,
+                                   double axis_end[MAX_AXIS]) //新增 额外轴坐标
+{
+    double end_x, end_y, end_z;                 /* x-coordinate of actual end point */
+    double mid_x, mid_y;                 /* x-coordinate of end of added arc, if needed */
+    double small = TOLERANCE_CONCAVE_CORNER;      /* radians, testing corners */
+    double opx = 0, opy = 0, opz = 0;      /* old programmed beginning point */
+    double cx, cy, cz;
+    int concave;
 
+    comp_get_current(settings, &cx, &cy, &cz);
+    comp_get_current(settings, &end_x, &end_y, &end_z);
+    comp_get_programmed(settings, &opx, &opy, &opz);
+
+    if ((py == opy) && (px == opx)) {     /* no XY motion */
+        if (move == G_0) {
+            enqueue_STRAIGHT_TRAVERSE(settings, block->line_number,
+                                      px - opx, py - opy, pz - opz,
+                                      cx, cy, pz,
+                                      AA_end, BB_end, CC_end, u_end, v_end, w_end,
+                                      axis_end);
+        } else if (move == G_1) {
+            enqueue_STRAIGHT_FEED(settings, block->line_number,
+                                  px - opx, py - opy, pz - opz,
+                                  cx, cy, pz, AA_end, BB_end, CC_end, u_end, v_end, w_end,
+                                  axis_end);
+        } else
+            ERS(NCE_BUG_CODE_NOT_G0_OR_G1);
+        // end already filled out, above
+    } else {
+        // some XY motion
+        double beta = 0.0;  // initializing to avoid confusion over else branch below
+        double gamma = 0.0; // that does not define value but returns form function.
+        CUTTER_COMP side = settings->cutter_comp_side;
+        double radius = settings->cutter_comp_radius;      /* will always be positive */
+        double theta = atan2(cy - opy, cx - opx);
+        double alpha = atan2(py - opy, px - opx);
+
+        if (side == CUTTER_COMP::LEFT) {
+            if (theta < alpha)
+                theta = (theta + (2 * M_PIl));
+            beta = ((theta - alpha) - M_PI_2l);
+            gamma = M_PI_2l;
+        } else if (side == CUTTER_COMP::RIGHT) {
+            if (alpha < theta)
+                alpha = (alpha + (2 * M_PIl));
+            beta = ((alpha - theta) - M_PI_2l);
+            gamma = -M_PI_2l;
+        } else {
+            ERS(NCE_BUG_SIDE_NOT_RIGHT_OR_LEFT);
+            // the ERS macro will return from this function
+        }
+        end_x = (px + (radius * cos(alpha + gamma)));
+        end_y = (py + (radius * sin(alpha + gamma)));
+        mid_x = (opx + (radius * cos(alpha + gamma)));
+        mid_y = (opy + (radius * sin(alpha + gamma)));
+
+        if ((beta < -small) || (beta > (M_PIl + small))) {
+            concave = 1;
+        } else if (beta > (M_PIl - small) &&
+                   (!qc().empty() && qc().front().type == QARC_FEED &&
+                    ((side == CUTTER_COMP::RIGHT && qc().front().data.arc_feed.turn > 0) ||
+                     (side == CUTTER_COMP::LEFT && qc().front().data.arc_feed.turn < 0)))) {
+            // this is an "h" shape, tool on right, going right to left
+            // over the hemispherical round part, then up next to the
+            // vertical part (or, the mirror case).  there are two ways
+            // to stay to the "right", either loop down and around, or
+            // stay above and right.  we're forcing above and right.
+            concave = 1;
+        } else {
+            concave = 0;
+            mid_x = (opx + (radius * cos(alpha + gamma)));
+            mid_y = (opy + (radius * sin(alpha + gamma)));
+        }
+
+        if (!concave && (beta > small)) {       /* ARC NEEDED */
+            CHP(move_endpoint_and_flush(settings, cx, cy));
+            if(move == G_1) {
+                enqueue_ARC_FEED(settings, block->line_number,
+                                 0.0, // doesn't matter, since we will not move this arc's endpoint
+                                 mid_x, mid_y, opx, opy,
+                                 ((side == CUTTER_COMP::LEFT) ? -1 : 1), cz,
+                                 AA_end, BB_end, CC_end, u_end, v_end, w_end,
+                                 axis_end);
+                dequeue_canons(settings);
+                set_endpoint(mid_x, mid_y);
+            } else if(move == G_0) {
+                // we can't go around the corner because there is no
+                // arc traverse.  but, if we do this anyway, at least
+                // most of our rapid will be parallel to the original
+                // programmed one.  if nothing else, this will look a
+                // little less confusing in the preview.
+                enqueue_STRAIGHT_TRAVERSE(settings, block->line_number,
+                                          0.0, 0.0, 0.0,
+                                          mid_x, mid_y, cz,
+                                          AA_end, BB_end, CC_end,
+                                          u_end, v_end, w_end,
+                                          axis_end);
+                dequeue_canons(settings);
+                set_endpoint(mid_x, mid_y);
+            } else ERS(NCE_BUG_CODE_NOT_G0_OR_G1);
+        } else if (concave) {
+            if (qc().front().type != QARC_FEED) {
+                // line->line
+                double retreat;
+                // half the angle of the inside corner
+                double halfcorner = (beta + M_PIl) / 2.0;
+                CHKS((halfcorner == 0.0), (_("Zero degree inside corner is invalid for cutter compensation")));
+                retreat = radius / tan(halfcorner);
+                // move back along the compensated path
+                // this should replace the endpoint of the previous move
+                mid_x = cx + retreat * cos(theta + gamma);
+                mid_y = cy + retreat * sin(theta + gamma);
+                // we actually want to move the previous line's endpoint here.  That's the same as
+                // discarding that line and doing this one instead.
+                CHP(move_endpoint_and_flush(settings, mid_x, mid_y));
+            } else {
+                // arc->line
+                // beware: the arc we saved is the compensated one.
+                arc_feed prev = qc().front().data.arc_feed;
+                double oldrad = hypot(prev.center2 - prev.end2, prev.center1 - prev.end1);
+                double oldrad_uncomp;
+
+                // new line's direction
+                double base_dir = atan2(py - opy, px - opx);
+                double theta;
+                double phi;
+
+                theta = (prev.turn > 0) ? base_dir + M_PI_2l : base_dir - M_PI_2l;
+                phi = atan2(prev.center2 - opy, prev.center1 - opx);
+                if TOOL_INSIDE_ARC(side, prev.turn) {
+                    oldrad_uncomp = oldrad + radius;
+                } else {
+                    oldrad_uncomp = oldrad - radius;
+                }
+
+                double alpha = theta - phi;
+                // distance to old arc center perpendicular to the new line
+                double d = oldrad_uncomp * cos(alpha);
+                double d2;
+                double angle_from_center;
+
+                if TOOL_INSIDE_ARC(side, prev.turn) {
+                    d2 = d - radius;
+                    double l = d2/oldrad;
+                    CHKS((l > 1.0 || l < -1.0), _("Arc to straight motion makes a corner the compensated tool can't fit in without gouging"));
+                    if(prev.turn > 0)
+                        angle_from_center = - acos(l) + theta + M_PIl;
+                    else
+                        angle_from_center = acos(l) + theta + M_PIl;
+                } else {
+                    d2 = d + radius;
+                    double l = d2/oldrad;
+                    CHKS((l > 1.0 || l < -1.0), _("Arc to straight motion makes a corner the compensated tool can't fit in without gouging"));
+                    if(prev.turn > 0)
+                        angle_from_center = acos(l) + theta + M_PIl;
+                    else
+                        angle_from_center = - acos(l) + theta + M_PIl;
+                }
+                mid_x = prev.center1 + oldrad * cos(angle_from_center);
+                mid_y = prev.center2 + oldrad * sin(angle_from_center);
+                CHP(move_endpoint_and_flush(settings, mid_x, mid_y));
+            }
+        } else {
+            // no arc needed, also not concave (colinear lines or tangent arc->line)
+            dequeue_canons(settings);
+            set_endpoint(cx, cy);
+        }
+        (move == G_0? enqueue_STRAIGHT_TRAVERSE: enqueue_STRAIGHT_FEED)
+            (settings, block->line_number,
+             px - opx, py - opy, pz - opz,
+             end_x, end_y, pz,
+             AA_end, BB_end, CC_end,
+             u_end, v_end, w_end,
+             axis_end);
+    }
+
+    comp_set_current(settings, end_x, end_y, pz);
+    settings->current_position[3] = AA_end;
+    settings->current_position[4] = BB_end;
+    settings->current_position[5] = CC_end;
+    settings->current_position[6] = u_end;
+    settings->current_position[7] = v_end;
+    settings->current_position[8] = w_end;
+    for (int i = 9; i < MAX_AXIS; i++) {
+        settings->current_position[i] = axis_end[i];
+    }
+    comp_set_programmed(settings, px, py, pz);
+    return INTERP_OK;
+}
 /****************************************************************************/
 
 /*! convert_tool_change
@@ -6412,7 +6721,12 @@ int Interp::convert_tool_change(setup_pointer settings)  //!< pointer to machine
       double u_end;
       double v_end;
       double w_end;
-
+      //新增
+      double axis_end[MAX_AXIS]{0.0};
+      double relative_32_1[MAX_AXIS]{0.0};
+      for (int i = 9; i < MAX_AXIS; i++) {
+          relative_32_1[i] = USER_TO_PROGRAM_LEN(settings->parameters[5911+i-9]);
+      }
       find_relative(USER_TO_PROGRAM_LEN(settings->parameters[5181]),
                     USER_TO_PROGRAM_LEN(settings->parameters[5182]),
                     USER_TO_PROGRAM_LEN(settings->parameters[5183]),
@@ -6422,9 +6736,12 @@ int Interp::convert_tool_change(setup_pointer settings)  //!< pointer to machine
                     USER_TO_PROGRAM_LEN(settings->parameters[5187]),
                     USER_TO_PROGRAM_LEN(settings->parameters[5188]),
                     USER_TO_PROGRAM_LEN(settings->parameters[5189]),
+                    relative_32_1,
                     &end_x, &end_y, &end_z,
                     &AA_end, &BB_end, &CC_end,
-                    &u_end, &v_end, &w_end, settings);
+                    &u_end, &v_end, &w_end, 
+                    axis_end,
+                    settings);
       COMMENT("AXIS,hide");
 
       // move indexers first, one at a time
@@ -6449,6 +6766,9 @@ int Interp::convert_tool_change(setup_pointer settings)  //!< pointer to machine
       settings->current_position[6] = u_end;
       settings->current_position[7] = v_end;
       settings->current_position[8] = w_end;
+      for (int i = 9; i < MAX_AXIS; i++) {
+          settings->current_position[i] = axis_end[i];
+      }
   }
 
   CHANGE_TOOL();
@@ -6548,6 +6868,12 @@ int Interp::convert_tool_length_offset(int g_code,       //!< g_code being execu
     if(block->u_flag) tool_offset.u = block->u_number;
     if(block->v_flag) tool_offset.v = block->v_number;
     if(block->w_flag) tool_offset.w = block->w_number;
+    //新增
+    for (int i = 9; i < MAX_AXIS; i++) {
+        if (block->axis_flag[i]) {
+            tool_offset32[i] = block->axis_number[i];
+        }
+    }
   } else if (g_code == G_43_2) {
     CHKS((block->h_flag && (block->x_flag || block->y_flag || block->z_flag
          || block->a_flag || block->b_flag || block->c_flag || block->u_flag
@@ -6577,6 +6903,12 @@ int Interp::convert_tool_length_offset(int g_code,       //!< g_code being execu
         if(block->u_flag) tool_offset.u += block->u_number;
         if(block->v_flag) tool_offset.v += block->v_number;
         if(block->w_flag) tool_offset.w += block->w_number;
+        //新增
+        for (int i = 9; i < MAX_AXIS; i++) {
+            if (block->axis_flag[i]) {
+                tool_offset32[i] += block->axis_number[i];
+            }
+        }
     }
   } else {
     ERS("BUG: Code not G43, G43.1, G43.2, or G49");
@@ -6599,8 +6931,12 @@ int Interp::convert_tool_length_offset(int g_code,       //!< g_code being execu
   settings->current_position[6] += settings->tool_offset.u - tool_offset.u;
   settings->current_position[7] += settings->tool_offset.v - tool_offset.v;
   settings->current_position[8] += settings->tool_offset.w - tool_offset.w;
-
+  //新增
+  for (int i = 9; i < MAX_AXIS; i++) {
+      settings->current_position[i] += settings->tool_offset32[i] - tool_offset32[i];
+  }
   settings->tool_offset = tool_offset;
+  settings->tool_offset32 = tool_offset32;
   return INTERP_OK;
 }
 

@@ -511,7 +511,7 @@ enum InterpParameterIndex {
     G59_3_WW,
     G59_3_XX,
     G59_3_YY,
-    G59_3_ZZ
+    G59_3_ZZ,
     // 6429-6451 -新增双字母轴
     RELATIVE_POSITION_AA=6429,
     RELATIVE_POSITION_BB,

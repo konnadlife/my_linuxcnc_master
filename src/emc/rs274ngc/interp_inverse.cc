@@ -134,3 +134,50 @@ int Interp::inverse_time_rate_straight(double end_x,     //!< x coordinate of en
 
   return INTERP_OK;
 }
+int Interp::inverse_time_rate_straight(double end_x,     //!< x coordinate of end point of straight line
+                                       double end_y,     //!< y coordinate of end point of straight line
+                                       double end_z,     //!< z coordinate of end point of straight line
+                                       double AA_end,    //!< A coordinate of end point of straight line/*AA*/
+                                       double BB_end,    //!< B coordinate of end point of straight line/*BB*/
+                                       double CC_end,    //!< C coordinate of end point of straight line/*CC*/
+                                       double u_end, double v_end, double w_end,
+                                       double axis_end[MAX_AXIS],
+                                       block_pointer block,      //!< pointer to a block of RS274 instructions  
+                                       setup_pointer settings)   //!< pointer to machine settings               
+{
+  double length;
+  double rate;
+  double cx, cy, cz;
+
+  if (settings->feed_mode != FEED_MODE::INVERSE_TIME) return -1;
+
+  if (settings->cutter_comp_side != CUTTER_COMP::OFF && settings->cutter_comp_radius > 0.0 &&
+      !settings->cutter_comp_firstmove) {
+      cx = settings->program_x;
+      cy = settings->program_y;
+      cz = settings->program_z;
+  } else {
+      cx = settings->current_position[0];
+      cy = settings->current_position[1];
+      cz = settings->current_position[2];
+  }
+
+  length = find_straight_length(end_x, end_y, end_z,
+                                AA_end, BB_end, CC_end,
+                                u_end, v_end, w_end,
+                                axis_end,
+                                cx, cy, cz,
+                                settings->current_position[3], settings->current_position[4], settings->current_position[5],
+                                settings->current_position[6], settings->current_position[7], settings->current_position[8],
+                                settings->current_position);
+  if (length == 0){
+    rate = 0.1; // See https://github.com/LinuxCNC/linuxcnc/issues/2410
+  } else {
+    rate = length * block->f_number;
+  }
+  
+  enqueue_SET_FEED_RATE(rate);
+  settings->feed_rate = rate;
+
+  return INTERP_OK;
+}

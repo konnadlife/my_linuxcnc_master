@@ -370,6 +370,19 @@ int convert_arc2(int move, block_pointer block,
                             double px, double py, double end_z,
                             double AA_end, double BB_end, double CC_end,
                             double u_end, double v_end, double w_end);
+// 新增 函数重载
+ int convert_straight_comp1(int move, block_pointer block,
+                            setup_pointer settings,
+                            double px, double py, double end_z,
+                            double AA_end, double BB_end, double CC_end,
+                            double u_end, double v_end, double w_end,
+                            double axis_end[MAX_AXIS]);
+ int convert_straight_comp2(int move, block_pointer block,
+                            setup_pointer settings,
+                            double px, double py, double end_z,
+                            double AA_end, double BB_end, double CC_end,
+                            double u_end, double v_end, double w_end,
+                            double axis_end[MAX_AXIS]);
  int convert_threading_cycle(block_pointer block, setup_pointer settings,
                              double end_x, double end_y, double end_z);
  int convert_tool_change(setup_pointer settings);
@@ -451,6 +464,13 @@ int find_current_in_system_without_tlo(setup_pointer s, int system, double *x, d
  int inverse_time_rate_straight(double end_x, double end_y, double end_z,
                                 double AA_end, double BB_end, double CC_end,
                                 double u_end, double v_end, double w_end,
+                                block_pointer block,
+                                setup_pointer settings);
+// 新增 函数重载
+ int inverse_time_rate_straight(double end_x, double end_y, double end_z,
+                                double AA_end, double BB_end, double CC_end,
+                                double u_end, double v_end, double w_end,
+                                double axis_end[MAX_AXIS],
                                 block_pointer block,
                                 setup_pointer settings);
  int move_endpoint_and_flush(setup_pointer, double, double);

@@ -1067,7 +1067,7 @@ int Interp::convert_arc(int move,        //!< either G_2 (cw arc) or G_3 (ccw ar
                      &(settings->current_position[2]), &(settings->current_position[0]),
                      &(settings->current_position[1]), end_z, end_x, end_y,
                      AA_end, BB_end, CC_end,
-                     u_end, v_end, w_end, axis_end
+                     u_end, v_end, w_end, axis_end,
                      block->k_number, block->i_number);
       CHP(status);
     } else if (first) {
@@ -1856,7 +1856,7 @@ int Interp::convert_axis_offsets(int g_code,     //!< g_code being executed (mus
 	      settings->offset[8] = block->w_number;
 	  }
     for (int i = 9; i < MAX_AXIS; i++) {
-      if (block->axis_flags[i]) {
+      if (block->axis_flag[i]) {
         settings->current_position[i] += settings->offset[i] - block->axis_number[i];
         settings->offset[i] = block->axis_number[i];
       }
@@ -1911,7 +1911,7 @@ int Interp::convert_axis_offsets(int g_code,     //!< g_code being executed (mus
 	      settings->current_position[8] = block->w_number;
 	  }
     for (int i = 9; i < MAX_AXIS; i++) {
-      if (block->axis_flags[i]) {
+      if (block->axis_flag[i]) {
         settings->offset[i] = (settings->current_position[i] +
                                settings->offset[i] - block->axis_number[i]);
         settings->current_position[i] = block->axis_number[i];
@@ -3246,8 +3246,8 @@ int Interp::convert_savehome(int code, block_pointer /*block*/, setup_pointer s)
     double v = PROGRAM_TO_USER_LEN(s->current_position[7] + s->tool_offset.v + s->origin_offset[7] + s->offset[7]);
     double w = PROGRAM_TO_USER_LEN(s->current_position[8] + s->tool_offset.w + s->origin_offset[8] + s->offset[8]);
     double extra_axis[MAX_AXIS]{0.0};
-    for (i = 9; i < MAX_AXIS; i++) {
-        extra_axis[i] = PROGRAM_TO_USER_LEN(s->current_position[i] + s->tool_offset.extra_axis[i] + s->origin_offset[i] + s->offset[i]);
+    for (int i = 9; i < MAX_AXIS; i++) {
+        extra_axis[i] = PROGRAM_TO_USER_LEN(s->current_position[i] + s->tool_offset32[i] + s->origin_offset[i] + s->offset[i]);
     }
     if(s->a_axis_wrapped) {
         a = fmod(a, 360.0);
@@ -3274,7 +3274,7 @@ int Interp::convert_savehome(int code, block_pointer /*block*/, setup_pointer s)
         p[5167] = u;
         p[5168] = v;
         p[5169] = w;
-        for (i = 9; i < MAX_AXIS; i++) {
+        for (int i = 9; i < MAX_AXIS; i++) {
             p[5811+i-9] = extra_axis[i];
         }
     } else if(code == G_30_1) {
@@ -3287,7 +3287,7 @@ int Interp::convert_savehome(int code, block_pointer /*block*/, setup_pointer s)
         p[5187] = u;
         p[5188] = v;
         p[5189] = w;
-        for (i = 9; i < MAX_AXIS; i++) {
+        for (int i = 9; i < MAX_AXIS; i++) {
             p[5911+i-9] = extra_axis[i];
         }
     } else {
@@ -3473,7 +3473,7 @@ int Interp::convert_home(int move,       //!< G-code, must be G_28 or G_30
   for (int i = 9; i < MAX_AXIS; i++) {
       if (block->axis_flag[i]) temp_flag = true;
   }
-  if !(temp_flag) {
+  if (!temp_flag) {
       for (int i = 9; i < MAX_AXIS; i++) {
           end_axis[i] = end_axis_home[i];
       }
@@ -6817,6 +6817,7 @@ int Interp::convert_tool_length_offset(int g_code,       //!< g_code being execu
 {
   int idx;
   EmcPose tool_offset;
+  double tool_offset32[MAX_AXIS];
   ZERO_EMC_POSE(tool_offset);
 
   CHKS((settings->cutter_comp_side != CUTTER_COMP::OFF),
@@ -6936,7 +6937,9 @@ int Interp::convert_tool_length_offset(int g_code,       //!< g_code being execu
       settings->current_position[i] += settings->tool_offset32[i] - tool_offset32[i];
   }
   settings->tool_offset = tool_offset;
-  settings->tool_offset32 = tool_offset32;
+  for (int i = 9; i < MAX_AXIS; i++) {
+      settings->tool_offset32[i] = tool_offset32[i];
+  }
   return INTERP_OK;
 }
 

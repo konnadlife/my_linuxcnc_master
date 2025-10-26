@@ -997,7 +997,8 @@ extern double GET_EXTERNAL_TOOL_LENGTH_COFFSET();
 extern double GET_EXTERNAL_TOOL_LENGTH_UOFFSET();
 extern double GET_EXTERNAL_TOOL_LENGTH_VOFFSET();
 extern double GET_EXTERNAL_TOOL_LENGTH_WOFFSET();
-
+// 新增
+extern double GET_EXTERNAL_TOOL_LENGTH_EXTRAOFFSET(int index);
 // Returns the system value for the carousel slot in which the tool
 // currently in the spindle belongs. Return value zero means there is no
 // tool in the spindle.

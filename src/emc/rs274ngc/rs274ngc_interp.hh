@@ -818,8 +818,7 @@ AxisInfo axis_info[MAX_AXIS];
 struct AxisGroup {
     std::vector<int> axes;  // 存储索引，比如 {0, 1, 2} 表示 XYZ
 };
-AxisGroup XX;
-XX.axes = {29, 30, 31};
+AxisGroup XX = { {29, 30, 31} };
 std::vector<AxisGroup> all_groups = {XX};
  InterpReturn check_g74_g84_spindle(GCodes motion, CANON_DIRECTION dir);
 

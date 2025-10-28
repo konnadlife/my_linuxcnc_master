@@ -1064,7 +1064,9 @@ double GET_EXTERNAL_TOOL_LENGTH_WOFFSET()
 {
     return _sai._tool_offset.w;
 }
-
+double GET_EXTERNAL_TOOL_LENGTH_EXTRAOFFSET(int index) {
+    return _sai._tool_offset.extra_axis[index];
+}
 void FINISH(void) {
     PRINT("FINISH()\n");
 }

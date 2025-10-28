@@ -240,7 +240,15 @@ extern void SET_G5X_OFFSET(int origin,
 extern void SET_G92_OFFSET(double x, double y, double z,
                            double a, double b, double c,
                            double u, double v, double w);
+// 重载
+extern void SET_G5X_OFFSET(int origin,
+                           double x, double y, double z,
+                           double a, double b, double c,
+                           double u, double v, double w,double axis_extra[MAX_AXIS]);
 
+extern void SET_G92_OFFSET(double x, double y, double z,
+                           double a, double b, double c,
+                           double u, double v, double w,double axis_extra[MAX_AXIS]);
 extern void SET_XY_ROTATION(double t);
 
 /* Offset the origin to the point with absolute coordinates x, y, z,
@@ -251,6 +259,10 @@ this command is given. */
 extern void CANON_UPDATE_END_POINT(double x, double y, double z, 
 				   double a, double b, double c,
 				   double u, double v, double w);
+// 重载
+extern void CANON_UPDATE_END_POINT(double x, double y, double z, 
+                   double a, double b, double c,
+                   double u, double v, double w,double axis_extra[MAX_AXIS]);
 /* Called from emctask to update the canon position during skipping through
    programs started with start-from-line > 0. */
 
@@ -277,6 +289,11 @@ extern void STRAIGHT_TRAVERSE(int lineno,
                               double x, double y, double z,
                               double a, double b, double c,
                               double u, double v, double w);
+// 重载
+// extern void STRAIGHT_TRAVERSE(int lineno,
+//                               double x, double y, double z,
+//                               double a, double b, double c,
+//                               double u, double v, double w, double axis_extra[MAX_AXIS]);
 /*
 
 Move at traverse rate so that at any time during the move, all axes
@@ -496,7 +513,11 @@ extern void STRAIGHT_FEED(int lineno,
                           double x, double y, double z,
                           double a, double b, double c,
                           double u, double v, double w);
-
+// 重载
+// extern void STRAIGHT_FEED(int lineno,
+//                           double x, double y, double z,
+//                           double a, double b, double c,
+//                           double u, double v, double w, double extra_axis[MAX_AXIS]);
 /* Additional functions needed to calculate nurbs G5 points */
 
 extern std::vector<unsigned int> nurbs_G5_knot_vector_creator(unsigned int n, unsigned int k);

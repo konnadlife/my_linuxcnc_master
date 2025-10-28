@@ -35,7 +35,15 @@ static void wrap_canon_error(const char *s)
     CANON_ERROR("%s", s);
 }
 
-
+// 新增
+void (*set_g5x_offset_ptr)(int, double, double, double, double, double, double, double, double, double)
+    = &SET_G5X_OFFSET;
+void (*set_g92_offset_ptr)(double, double, double, double, double, double, double, double, double)
+    = &SET_G92_OFFSET;
+void (*STRAIGHT_FEED_ptr)(int, double, double, double, double, double, double, double, double, double)
+    = &STRAIGHT_FEED;
+void (*STRAIGHT_TRAVERSE_ptr)(int, double, double, double, double, double, double, double, double, double)
+    = &STRAIGHT_TRAVERSE;
 BOOST_PYTHON_MODULE(emccanon) {
     using namespace boost::python;
     scope().attr("__doc__") =
@@ -171,6 +179,7 @@ BOOST_PYTHON_MODULE(emccanon) {
     def("GET_EXTERNAL_TOOL_LENGTH_UOFFSET",&GET_EXTERNAL_TOOL_LENGTH_UOFFSET);
     def("GET_EXTERNAL_TOOL_LENGTH_VOFFSET",&GET_EXTERNAL_TOOL_LENGTH_VOFFSET);
     def("GET_EXTERNAL_TOOL_LENGTH_WOFFSET",&GET_EXTERNAL_TOOL_LENGTH_WOFFSET);
+    def("GET_EXTERNAL_TOOL_LENGTH_EXTRAOFFSET",&GET_EXTERNAL_TOOL_LENGTH_EXTRAOFFSET);
     def("GET_EXTERNAL_TOOL_LENGTH_XOFFSET",&GET_EXTERNAL_TOOL_LENGTH_XOFFSET);
     def("GET_EXTERNAL_TOOL_LENGTH_YOFFSET",&GET_EXTERNAL_TOOL_LENGTH_YOFFSET);
     def("GET_EXTERNAL_TOOL_LENGTH_ZOFFSET",&GET_EXTERNAL_TOOL_LENGTH_ZOFFSET);
@@ -209,8 +218,8 @@ BOOST_PYTHON_MODULE(emccanon) {
     def("SET_FEED_MODE",&SET_FEED_MODE);
     def("SET_FEED_RATE",&SET_FEED_RATE);
     //    def("SET_FEED_REFERENCE",&SET_FEED_REFERENCE);
-    def("SET_G5X_OFFSET",&SET_G5X_OFFSET);
-    def("SET_G92_OFFSET",&SET_G92_OFFSET);
+    def("SET_G5X_OFFSET",set_g5x_offset_ptr);
+    def("SET_G92_OFFSET",set_g92_offset_ptr);
     //   def("SET_MOTION_CONTROL_MODE",&SET_MOTION_CONTROL_MODE);
     def("SET_MOTION_OUTPUT_BIT",&SET_MOTION_OUTPUT_BIT);
     def("SET_MOTION_OUTPUT_VALUE",&SET_MOTION_OUTPUT_VALUE);
@@ -231,9 +240,9 @@ BOOST_PYTHON_MODULE(emccanon) {
     def("STOP_SPEED_FEED_SYNCH",&STOP_SPEED_FEED_SYNCH);
     def("STOP_SPINDLE_TURNING",&STOP_SPINDLE_TURNING);
     // def("STOP",&STOP);
-    def("STRAIGHT_FEED",&STRAIGHT_FEED);
+    def("STRAIGHT_FEED",STRAIGHT_FEED_ptr);
     def("STRAIGHT_PROBE",&STRAIGHT_PROBE);
-    def("STRAIGHT_TRAVERSE",&STRAIGHT_TRAVERSE);
+    def("STRAIGHT_TRAVERSE",STRAIGHT_TRAVERSE_ptr);
     def("TURN_PROBE_OFF",&TURN_PROBE_OFF);
     def("TURN_PROBE_ON",&TURN_PROBE_ON);
     // def("UNCLAMP_AXIS",&UNCLAMP_AXIS);

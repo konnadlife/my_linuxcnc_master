@@ -86,9 +86,7 @@
   Units are then converted from mm to external units, as reported by
   the GET_EXTERNAL_LENGTH_UNITS() function.
   */
-namespace {
-    constexpr int MAX_AXIS = 32; // 匿名命名空间，内部链接
-}
+#define MAX_AXIS 32
 static CanonConfig_t canon;
 
 static int debug_velacc = 0;
@@ -347,18 +345,7 @@ static void from_prog(double &x, double &y, double &z, double &a, double &b, dou
         extra_axis[i] = FROM_PROG_LEN(extra_axis[i]);
     }
 }
-static void from_prog(CANON_POSITION &pos) {
-    pos.x = FROM_PROG_LEN(pos.x);
-    pos.y = FROM_PROG_LEN(pos.y);
-    pos.z = FROM_PROG_LEN(pos.z);
-    pos.a = FROM_PROG_ANG(pos.a);
-    pos.b = FROM_PROG_ANG(pos.b);
-    pos.c = FROM_PROG_ANG(pos.c);
-    pos.u = FROM_PROG_LEN(pos.u);
-    pos.v = FROM_PROG_LEN(pos.v);
-    pos.w = FROM_PROG_LEN(pos.w);
-}
-// 重载
+
 static void from_prog(CANON_POSITION &pos) {
     pos.x = FROM_PROG_LEN(pos.x);
     pos.y = FROM_PROG_LEN(pos.y);
@@ -455,18 +442,7 @@ static EmcPose to_ext_pose(const CANON_POSITION & pos) {
     return result;
 }
 
-static void to_prog(CANON_POSITION &e) {
-    e.x = TO_PROG_LEN(e.x);
-    e.y = TO_PROG_LEN(e.y);
-    e.z = TO_PROG_LEN(e.z);
-    e.a = TO_PROG_ANG(e.a);
-    e.b = TO_PROG_ANG(e.b);
-    e.c = TO_PROG_ANG(e.c);
-    e.u = TO_PROG_LEN(e.u);
-    e.v = TO_PROG_LEN(e.v);
-    e.w = TO_PROG_LEN(e.w);
-}
-// 重载
+
 static void to_prog(CANON_POSITION &e) {
     e.x = TO_PROG_LEN(e.x);
     e.y = TO_PROG_LEN(e.y);
@@ -535,7 +511,17 @@ void CANON_UPDATE_END_POINT(double x, double y, double z,
     			FROM_PROG_ANG(a),FROM_PROG_ANG(b),FROM_PROG_ANG(c),
 			FROM_PROG_LEN(u),FROM_PROG_LEN(v),FROM_PROG_LEN(w));
 }
-
+// 重载
+void CANON_UPDATE_END_POINT(double x, double y, double z, 
+			    double a, double b, double c, 
+			    double u, double v, double w,
+                double extra_axis[MAX_AXIS])
+{
+    canonUpdateEndPoint(FROM_PROG_LEN(x),FROM_PROG_LEN(y),FROM_PROG_LEN(z),
+    			FROM_PROG_ANG(a),FROM_PROG_ANG(b),FROM_PROG_ANG(c),
+			FROM_PROG_LEN(u),FROM_PROG_LEN(v),FROM_PROG_LEN(w),
+            extra_axis);
+}
 static double toExtVel(double vel) {
     if (canon.cartesian_move && !canon.angular_move) {
 	return TO_EXT_LEN(vel);
@@ -962,7 +948,7 @@ static AccelData getStraightAcceleration(double x, double y, double z,
         }
         if(dx || dy || dz)
             out.dtot = sqrt(dx * dx + dy * dy + dz * dz);
-        else(du || dv || dw)
+        else if (du || dv || dw)
             out.dtot = sqrt(du * du + dv * dv + dw * dw);
         // 新增
         else{
@@ -1022,7 +1008,7 @@ static AccelData getStraightAcceleration(double x, double y, double z,
 */
         if(dx || dy || dz)
             out.dtot = sqrt(dx * dx + dy * dy + dz * dz);
-        else(du || dv || dw)
+        else if (du || dv || dw)
             out.dtot = sqrt(du * du + dv * dv + dw * dw);
         // 新增
         else{
@@ -1054,8 +1040,7 @@ static AccelData getStraightAcceleration(const CANON_POSITION& pos)
             pos.c,
             pos.u,
             pos.v,
-            pos.w,
-            pos.extra_axis);
+            pos.w);
 }
 
 static VelData getStraightVelocity(double x, double y, double z,
@@ -1256,7 +1241,7 @@ static VelData getStraightVelocity(double x, double y, double z,
         
         if(dx || dy || dz)
             out.dtot = sqrt(dx * dx + dy * dy + dz * dz);
-        else(du || dv || dw)
+        else if (du || dv || dw)
             out.dtot = sqrt(du * du + dv * dv + dw * dw);
         // 新增
         else{
@@ -1320,7 +1305,7 @@ static VelData getStraightVelocity(double x, double y, double z,
 */
         if(dx || dy || dz)
             out.dtot = sqrt(dx * dx + dy * dy + dz * dz);
-        else(du || dv || dw)
+        else if(du || dv || dw)
             out.dtot = sqrt(du * du + dv * dv + dw * dw);
         // 新增
         else{
@@ -1354,16 +1339,15 @@ static VelData getStraightVelocity(const CANON_POSITION& pos)
             pos.c,
             pos.u,
             pos.v,
-            pos.w,
-            pos.extra_axis);
+            pos.w);
 }
 
 #include <vector>
 struct pt {
     double x, y, z, a, b, c, u, v, w;
-    double extra_axis[MAX_AXIS];
     int line_no;
     StateTag tag;
+    double extra_axis[MAX_AXIS];
 };
 
 static std::vector<struct pt> chained_points;
@@ -3863,7 +3847,9 @@ double GET_EXTERNAL_TOOL_LENGTH_WOFFSET()
 {
     return TO_PROG_LEN(canon.toolOffset.w);
 }
-
+double GET_EXTERNAL_TOOL_LENGTH_EXTRAOFFSET(int index) {
+    return TO_PROG_LEN(canon.toolOffset.extra_axis[index]);
+}
 /*
   INIT_CANON()
   Initialize canonical local variables to defaults

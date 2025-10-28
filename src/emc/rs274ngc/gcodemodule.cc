@@ -769,7 +769,7 @@ void GET_EXTERNAL_PARAMETER_FILE_NAME(char *name, int max_size) {
 }
 CANON_UNITS GET_EXTERNAL_LENGTH_UNIT_TYPE() { return CANON_UNITS_INCHES; }
 CANON_TOOL_TABLE GET_EXTERNAL_TOOL_TABLE(int pocket) {
-    CANON_TOOL_TABLE tdata = {-1,-1,{{0,0,0},0,0,0,0,0,0},0,0,0,0,{}};
+    CANON_TOOL_TABLE tdata = {-1,-1,{{0,0,0},0,0,0,0,0,0,{0}},0,0,0,0,{}};
     if(interp_error) return tdata;
     PyObject *result =
         callmethod(callback, "get_tool", "i", pocket);
@@ -875,7 +875,7 @@ double GET_EXTERNAL_TOOL_LENGTH_WOFFSET() {
 }
 // 新增
 double GET_EXTERNAL_TOOL_LENGTH_EXTRAOFFSET(int index) {
-    return tool_offset32[index];
+    return tool_offset.extra_axis[index];
 }
 static bool PyLong_CheckAndError(const char *func, PyObject *p)  {
     if(PyLong_Check(p)) return true;

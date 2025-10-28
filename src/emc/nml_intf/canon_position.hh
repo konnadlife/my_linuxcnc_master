@@ -27,18 +27,13 @@ struct CANON_POSITION {
         a(0.0), b(0.0), c(0.0),
         u(0.0), v(0.0), w(0.0)
     {
-  
+        for (int i = 0; i < MAX_AXIS; i++)
+            extra_axis[i] = 0.0;
     }
 // 新增 额外轴
     CANON_POSITION(double _x, double _y, double _z,
                    double _a, double _b, double _c,
-                   double _u, double _v, double _w)
-        : x(_x), y(_y), z(_z),
-          a(_a), b(_b), c(_c),
-          u(_u), v(_v), w(_w)
-    {
-
-    }
+                   double _u, double _v, double _w);
     // 重载构造函数
     CANON_POSITION(double _x, double _y, double _z,
                 double _a, double _b, double _c,

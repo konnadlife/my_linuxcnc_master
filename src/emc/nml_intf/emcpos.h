@@ -15,9 +15,7 @@
 #define EMCPOS_H
 
 #include "posemath.h"		/* PmCartesian */
-namespace {
-    constexpr int MAX_AXIS = 32; // 匿名命名空间，内部链接
-}
+#define MAX_AXIS 32
 typedef struct EmcPose {
     PmCartesian tran;
     double a, b, c;

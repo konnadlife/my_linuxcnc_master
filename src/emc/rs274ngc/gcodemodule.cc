@@ -52,7 +52,7 @@
 #include "canon.hh"
 #include "config.h"		// LINELEN
 #include "units.h"
-
+#include <iostream>
 int _task = 0; // control preview behaviour when remapping
 
 char _parameter_file_name[LINELEN];

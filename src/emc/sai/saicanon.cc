@@ -33,7 +33,6 @@
 
 #include <saicanon.hh>
 #include "tooldata.hh"
-
 #include "rs274ngc.hh"
 #include "rs274ngc_interp.hh"
 #include <math.h>

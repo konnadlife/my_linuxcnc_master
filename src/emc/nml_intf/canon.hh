@@ -290,10 +290,10 @@ extern void STRAIGHT_TRAVERSE(int lineno,
                               double a, double b, double c,
                               double u, double v, double w);
 // 重载
-// extern void STRAIGHT_TRAVERSE(int lineno,
-//                               double x, double y, double z,
-//                               double a, double b, double c,
-//                               double u, double v, double w, double axis_extra[MAX_AXIS]);
+extern void STRAIGHT_TRAVERSE(int lineno,
+                              double x, double y, double z,
+                              double a, double b, double c,
+                              double u, double v, double w, double axis_extra[MAX_AXIS]);
 /*
 
 Move at traverse rate so that at any time during the move, all axes
@@ -514,10 +514,10 @@ extern void STRAIGHT_FEED(int lineno,
                           double a, double b, double c,
                           double u, double v, double w);
 // 重载
-// extern void STRAIGHT_FEED(int lineno,
-//                           double x, double y, double z,
-//                           double a, double b, double c,
-//                           double u, double v, double w, double extra_axis[MAX_AXIS]);
+extern void STRAIGHT_FEED(int lineno,
+                          double x, double y, double z,
+                          double a, double b, double c,
+                          double u, double v, double w, double extra_axis[MAX_AXIS]);
 /* Additional functions needed to calculate nurbs G5 points */
 
 extern std::vector<unsigned int> nurbs_G5_knot_vector_creator(unsigned int n, unsigned int k);

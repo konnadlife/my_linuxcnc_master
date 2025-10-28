@@ -64,6 +64,7 @@
 #include "modal_state.hh"
 #include "tooldata.hh"
 #include <algorithm>
+#include <iostream>
 
 //#define EMCCANON_DEBUG
 
@@ -1517,9 +1518,7 @@ void STRAIGHT_TRAVERSE(int line_number,
                        double u, double v, double w)
 {
     double vel, acc;
-
     flush_segments();
-
     auto linearMoveMsg = std::make_unique<EMC_TRAJ_LINEAR_MOVE>();
 
     linearMoveMsg->feed_mode = 0;

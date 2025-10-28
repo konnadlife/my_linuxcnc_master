@@ -36,7 +36,7 @@
 #include "interp_queue.hh"
 #include "interp_parameter_def.hh"
 #include <rtapi_string.h>
-
+#include <iostream>
 #include "units.h"
 #define TOOL_INSIDE_ARC(side, turn) (((side)==CUTTER_COMP::LEFT&&(turn)>0)||((side)==CUTTER_COMP::RIGHT&&(turn)<0))
 #define DEBUG_EMC
@@ -3357,7 +3357,6 @@ int Interp::convert_home(int move,       //!< G-code, must be G_28 or G_30
   double w_end_home;
   double end_axis_home[MAX_AXIS]{0.0};
   double *parameters;
-
   parameters = settings->parameters;
   CHP(find_ends(block, settings, &end_x, &end_y, &end_z,
                 &AA_end, &BB_end, &CC_end,

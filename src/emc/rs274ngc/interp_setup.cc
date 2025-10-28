@@ -108,7 +108,7 @@ setup::setup() :
     offset{0.0f},
     origin_offset{0.0f},
     tool_offset32{0.0f},
-
+    axis_wrapped{0},
     rotation_xy (0.0),
     parameters{0},
     parameter_occurrence(0),

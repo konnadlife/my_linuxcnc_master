@@ -6418,12 +6418,18 @@ int Interp::convert_straight_comp2(int move,     //!< either G_0 or G_1
             dequeue_canons(settings);
             set_endpoint(cx, cy);
         }
-        (move == G_0? enqueue_STRAIGHT_TRAVERSE: enqueue_STRAIGHT_FEED)
-            (settings, block->line_number,
-             px - opx, py - opy, pz - opz,
-             end_x, end_y, pz,
-             AA_end, BB_end, CC_end,
-             u_end, v_end, w_end);
+        if (move == G_0)
+            enqueue_STRAIGHT_TRAVERSE(settings, block->line_number,
+                                      px - opx, py - opy, pz - opz,
+                                      end_x, end_y, pz,
+                                      AA_end, BB_end, CC_end,
+                                      u_end, v_end, w_end);
+        else
+            enqueue_STRAIGHT_FEED(settings, block->line_number,
+                                  px - opx, py - opy, pz - opz,
+                                  end_x, end_y, pz,
+                                  AA_end, BB_end, CC_end,
+                                  u_end, v_end, w_end);
     }
 
     comp_set_current(settings, end_x, end_y, pz);
@@ -6614,13 +6620,20 @@ int Interp::convert_straight_comp2(int move,     //!< either G_0 or G_1
             dequeue_canons(settings);
             set_endpoint(cx, cy);
         }
-        (move == G_0? enqueue_STRAIGHT_TRAVERSE: enqueue_STRAIGHT_FEED)
-            (settings, block->line_number,
-             px - opx, py - opy, pz - opz,
-             end_x, end_y, pz,
-             AA_end, BB_end, CC_end,
-             u_end, v_end, w_end,
-             axis_end);
+        if (move == G_0)
+            enqueue_STRAIGHT_TRAVERSE(settings, block->line_number,
+                                      px - opx, py - opy, pz - opz,
+                                      end_x, end_y, pz,
+                                      AA_end, BB_end, CC_end,
+                                      u_end, v_end, w_end,
+                                      axis_end);
+        else
+            enqueue_STRAIGHT_FEED(settings, block->line_number,
+                                  px - opx, py - opy, pz - opz,
+                                  end_x, end_y, pz,
+                                  AA_end, BB_end, CC_end,
+                                  u_end, v_end, w_end,
+                                  axis_end);
     }
 
     comp_set_current(settings, end_x, end_y, pz);

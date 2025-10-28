@@ -403,12 +403,11 @@ int enqueue_STRAIGHT_FEED(setup_pointer settings, int l,
     q.data.straight_feed.u = u;
     q.data.straight_feed.v = v;
     q.data.straight_feed.w = w;
-    // 新增额外轴
-    if (!extra_axes.empty()) {
-        for (int i = 0; i < MAX_AXIS; i++) {
-            q.data.straight_feed.extra_axis[i] = extra_axis[i];
-        }
+    
+    for (int i = 0; i < MAX_AXIS; i++) {
+        q.data.straight_feed.extra_axis[i] = extra_axis[i];
     }
+    
     qc().push_back(q);
     if(debug_qc) printf("enqueue straight feed lineno %d to %f %f %f direction %f %f %f\n", l, x,y,z, dx, dy, dz);
     return 0;
@@ -449,11 +448,11 @@ int enqueue_STRAIGHT_TRAVERSE(setup_pointer settings, int l,
     q.data.straight_traverse.v = v;
     q.data.straight_traverse.w = w;
     // 新增额外轴
-    if (!extra_axes.empty()) {
-        for (int i = 0; i < MAX_AXIS; i++) {
-            q.data.straight_traverse.extra_axis[i] = extra_axis[i];
-        }
+   
+    for (int i = 0; i < MAX_AXIS; i++) {
+        q.data.straight_traverse.extra_axis[i] = extra_axis[i];
     }
+    
     if(debug_qc) printf("enqueue straight traverse lineno %d to %f %f %f direction %f %f %f\n", l, x,y,z, dx, dy, dz);
     qc().push_back(q);
     return 0;
@@ -484,11 +483,11 @@ void enqueue_ARC_FEED(setup_pointer /*settings*/, int l,
     q.data.arc_feed.v = v;
     q.data.arc_feed.w = w;
     // 新增额外轴
-    if (!extra_axes.empty()) {
-        for (int i = 0; i < MAX_AXIS; i++) {
-            q.data.arc_feed.extra_axis[i] = axis_end[i];
-        }
+   
+    for (int i = 0; i < MAX_AXIS; i++) {
+        q.data.arc_feed.extra_axis[i] = axis_end[i];
     }
+    
     if(debug_qc) printf("enqueue arc lineno %d to %f %f center %f %f turn %d sweeping %f\n", l, end1, end2, center1, center2, turn, original_turns);
     qc().push_back(q);
 }

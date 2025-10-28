@@ -86,7 +86,9 @@
   Units are then converted from mm to external units, as reported by
   the GET_EXTERNAL_LENGTH_UNITS() function.
   */
-
+namespace {
+    constexpr int MAX_AXIS = 32; // 匿名命名空间，内部链接
+}
 static CanonConfig_t canon;
 
 static int debug_velacc = 0;
@@ -262,8 +264,48 @@ static void rotate_and_offset_pos(double &x, double &y, double &z, double &a, do
     v += canon.toolOffset.v;
     w += canon.toolOffset.w;
 }
+// 重载
+static void rotate_and_offset_pos(double &x, double &y, double &z, double &a, double &b, double &c, double &u, double &v, double &w, double extra_axis[MAX_AXIS]) {
+    x += canon.g92Offset.x;
+    y += canon.g92Offset.y;
+    z += canon.g92Offset.z;
+    a += canon.g92Offset.a;
+    b += canon.g92Offset.b;
+    c += canon.g92Offset.c;
+    u += canon.g92Offset.u;
+    v += canon.g92Offset.v;
+    w += canon.g92Offset.w;
+    for (int i = 0; i < MAX_AXIS; i++) {
+        extra_axis[i] += canon.g92Offset.extra_axis[i];
+    }
+    rotate(x, y, canon.xy_rotation);
 
+    x += canon.g5xOffset.x;
+    y += canon.g5xOffset.y;
+    z += canon.g5xOffset.z;
+    a += canon.g5xOffset.a;
+    b += canon.g5xOffset.b;
+    c += canon.g5xOffset.c;
+    u += canon.g5xOffset.u;
+    v += canon.g5xOffset.v;
+    w += canon.g5xOffset.w;
+    for (int i = 0; i < MAX_AXIS; i++) {
+        extra_axis[i] += canon.g5xOffset.extra_axis[i];
+    }
 
+    x += canon.toolOffset.tran.x;
+    y += canon.toolOffset.tran.y;
+    z += canon.toolOffset.tran.z;
+    a += canon.toolOffset.a;
+    b += canon.toolOffset.b;
+    c += canon.toolOffset.c;
+    u += canon.toolOffset.u;
+    v += canon.toolOffset.v;
+    w += canon.toolOffset.w;
+    for (int i = 0; i < MAX_AXIS; i++) {
+        extra_axis[i] += canon.toolOffset.extra_axis[i];
+    }
+}
 static CANON_POSITION unoffset_and_unrotate_pos(const EmcPose& pos) {
     CANON_POSITION res(pos);
     return unoffset_and_unrotate_pos(res);
@@ -285,7 +327,26 @@ static void from_prog(double &x, double &y, double &z, double &a, double &b, dou
     v = FROM_PROG_LEN(v);
     w = FROM_PROG_LEN(w);
 }
-
+// 重载
+static void from_prog(double &x, double &y, double &z, double &a, double &b, double &c, double &u, double &v, double &w,double extra_axis[MAX_AXIS]) {
+    x = FROM_PROG_LEN(x);
+    y = FROM_PROG_LEN(y);
+    z = FROM_PROG_LEN(z);
+    // Compiler will optimize: a=FROM_PROG_ANG(a) ==> a=a.
+    // 2.10 cannot handle suppress-macro
+    // cppcheck-suppress selfAssignment
+    a = FROM_PROG_ANG(a);
+    // cppcheck-suppress selfAssignment
+    b = FROM_PROG_ANG(b);
+    // cppcheck-suppress selfAssignment
+    c = FROM_PROG_ANG(c);
+    u = FROM_PROG_LEN(u);
+    v = FROM_PROG_LEN(v);
+    w = FROM_PROG_LEN(w);
+    for (int i = 0; i < MAX_AXIS; i++) {
+        extra_axis[i] = FROM_PROG_LEN(extra_axis[i]);
+    }
+}
 static void from_prog(CANON_POSITION &pos) {
     pos.x = FROM_PROG_LEN(pos.x);
     pos.y = FROM_PROG_LEN(pos.y);
@@ -297,7 +358,21 @@ static void from_prog(CANON_POSITION &pos) {
     pos.v = FROM_PROG_LEN(pos.v);
     pos.w = FROM_PROG_LEN(pos.w);
 }
-
+// 重载
+static void from_prog(CANON_POSITION &pos) {
+    pos.x = FROM_PROG_LEN(pos.x);
+    pos.y = FROM_PROG_LEN(pos.y);
+    pos.z = FROM_PROG_LEN(pos.z);
+    pos.a = FROM_PROG_ANG(pos.a);
+    pos.b = FROM_PROG_ANG(pos.b);
+    pos.c = FROM_PROG_ANG(pos.c);
+    pos.u = FROM_PROG_LEN(pos.u);
+    pos.v = FROM_PROG_LEN(pos.v);
+    pos.w = FROM_PROG_LEN(pos.w);
+    for (int i = 0; i < 32; ++i) {
+        pos.extra_axis[i] = FROM_PROG_LEN(pos.extra_axis[i]);
+    }
+}
 static void from_prog_len(PM_CARTESIAN &vec) {
     vec.x = FROM_PROG_LEN(vec.x);
     vec.y = FROM_PROG_LEN(vec.y);
@@ -496,7 +571,31 @@ void SET_G92_OFFSET(double x, double y, double z,
 
     send_g92_msg();
 }
+// 重载
+void SET_G5X_OFFSET(int index,
+                    double x, double y, double z,
+                    double a, double b, double c,
+                    double u, double v, double w, double extra_axis[MAX_AXIS])
+{
+    CANON_POSITION pos(x,y,z,a,b,c,u,v,w,extra_axis);
+    from_prog(pos);
+    /* convert to mm units */
+    canon.g5xOffset = pos;
 
+    send_g5x_msg(index);
+}
+
+void SET_G92_OFFSET(double x, double y, double z,
+                    double a, double b, double c,
+                    double u, double v, double w, double extra_axis[MAX_AXIS]) {
+    /* convert to mm units */
+    CANON_POSITION pos(x,y,z,a,b,c,u,v,w,extra_axis);
+    from_prog(pos);
+
+    canon.g92Offset = pos;
+
+    send_g92_msg();
+}
 void USE_LENGTH_UNITS(CANON_UNITS in_unit)
 {
     canon.lengthUnits = in_unit;
@@ -1075,7 +1174,53 @@ void STRAIGHT_TRAVERSE(int line_number,
 
     canonUpdateEndPoint(x, y, z, a, b, c, u, v, w);
 }
+// 新增 函数重载
+void STRAIGHT_TRAVERSE(int line_number,
+                       double x, double y, double z,
+		               double a, double b, double c,
+                       double u, double v, double w,
+                       double extra_axis[MAX_AXIS])
+{
+    double vel, acc;
 
+    flush_segments();
+
+    auto linearMoveMsg = std::make_unique<EMC_TRAJ_LINEAR_MOVE>();
+
+    linearMoveMsg->feed_mode = 0;
+    if (canon.rotary_unlock_for_traverse != -1)
+        linearMoveMsg->type = EMC_MOTION_TYPE_INDEXROTARY;
+    else
+        linearMoveMsg->type = EMC_MOTION_TYPE_TRAVERSE;
+
+    from_prog(x,y,z,a,b,c,u,v,w,extra_axis);
+    rotate_and_offset_pos(x,y,z,a,b,c,u,v,w,extra_axis);
+
+    VelData veldata = getStraightVelocity(x, y, z, a, b, c, u, v, w, extra_axis);
+    AccelData accdata = getStraightAcceleration(x, y, z, a, b, c, u, v, w, extra_axis);
+
+    vel = veldata.vel;
+    acc = accdata.acc;
+
+    linearMoveMsg->end = to_ext_pose(x,y,z,a,b,c,u,v,w,extra_axis);
+    linearMoveMsg->vel = linearMoveMsg->ini_maxvel = toExtVel(vel);
+    linearMoveMsg->acc = toExtAcc(acc);
+    linearMoveMsg->indexer_jnum = canon.rotary_unlock_for_traverse;
+
+    int old_feed_mode = canon.feed_mode;
+    if(canon.feed_mode)
+	STOP_SPEED_FEED_SYNCH();
+
+    if(vel && acc)  {
+        interp_list.set_line_number(line_number);
+        tag_and_send(std::move(linearMoveMsg), _tag);
+    }
+
+    if(old_feed_mode)
+	START_SPEED_FEED_SYNCH(canon.spindle_num, canon.linearFeedRate, 1);
+
+    canonUpdateEndPoint(x, y, z, a, b, c, u, v, w, extra_axis);
+}
 void STRAIGHT_FEED(int line_number, double x, double y, double z, double a, double b, double c, double u, double v, double w)
 {
     //EMC_TRAJ_LINEAR_MOVE linearMoveMsg;

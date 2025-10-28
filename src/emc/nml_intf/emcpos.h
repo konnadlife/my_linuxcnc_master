@@ -15,11 +15,14 @@
 #define EMCPOS_H
 
 #include "posemath.h"		/* PmCartesian */
-
+namespace {
+    constexpr int MAX_AXIS = 32; // 匿名命名空间，内部链接
+}
 typedef struct EmcPose {
     PmCartesian tran;
     double a, b, c;
     double u, v, w;
+    double extra_axis[MAX_AXIS];
 } EmcPose;
 
 #define ZERO_EMC_POSE(pos) do { \
@@ -31,6 +34,8 @@ pos.b = 0.0;                    \
 pos.c = 0.0;                    \
 pos.u = 0.0;                    \
 pos.v = 0.0;                    \
-pos.w = 0.0; } while(0)
+pos.w = 0.0;                    \
+for (int i = 0; i < MAX_AXIS; ++i) pos.extra_axis[i] = 0.0; \
+} while(0)
 
 #endif

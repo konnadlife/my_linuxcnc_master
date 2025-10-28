@@ -26,7 +26,7 @@ import gcode
 import os
 import re
 from functools import reduce
-
+MAX_AXIS = int(32)
 def minmax(*args):
     return min(*args), max(*args)
 
@@ -142,6 +142,8 @@ class GLCanon(Translated, ArcsToSegmentsMixin):
         self.g92_offset_u = 0.0
         self.g92_offset_v = 0.0
         self.g92_offset_w = 0.0
+        # 新增
+        self.g92_offset_32axis = [0.0] * MAX_AXIS
         self.g5x_index = 1
         self.g5x_offset_x = 0.0
         self.g5x_offset_y = 0.0
@@ -152,6 +154,7 @@ class GLCanon(Translated, ArcsToSegmentsMixin):
         self.g5x_offset_u = 0.0
         self.g5x_offset_v = 0.0
         self.g5x_offset_w = 0.0
+        self.g5x_offset_32axis = [0.0] * MAX_AXIS
         self.is_foam = is_foam
         self.foam_z = foam_z
         self.foam_w = foam_w

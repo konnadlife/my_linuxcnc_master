@@ -819,7 +819,9 @@ struct AxisGroup {
     std::vector<int> axes;  // 存储索引，比如 {0, 1, 2} 表示 XYZ
 };
 AxisGroup XX = { {29, 30, 31} };
-std::vector<AxisGroup> all_groups = {XX};
+AxisGroup UU = { {26, 27, 28} };
+AxisGroup LL = { {17, 18, 19} };
+std::vector<AxisGroup> all_groups = {XX, UU, LL};
  InterpReturn check_g74_g84_spindle(GCodes motion, CANON_DIRECTION dir);
 
 private:

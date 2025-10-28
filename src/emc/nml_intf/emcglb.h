@@ -19,7 +19,7 @@
 #include "math.h"		/* M_PI */
 #include "emcmotcfg.h"          /* EMCMOT_MAX_DIO */
 #include "debugflags.h"
-
+#include <stdint.h>
 #ifdef __cplusplus
 extern "C" {
 #endif
@@ -91,7 +91,7 @@ typedef struct TrajConfig_t {
     int Spindles;
     double MaxAccel;
     double MaxVel;
-    int AxisMask;
+    uint32_t AxisMask;
     double LinearUnits;
     double AngularUnits;
     int MotionId;

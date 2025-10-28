@@ -425,7 +425,21 @@ static EmcPose to_ext_pose(double x, double y, double z, double a, double b, dou
     result.w = TO_EXT_LEN(w);
     return result;
 }
-
+// 重载
+static EmcPose to_ext_pose(double x, double y, double z, double a, double b, double c, double u, double v, double w, double extra_axis[MAX_AXIS]) {
+    EmcPose result;
+    result.tran.x = TO_EXT_LEN(x);
+    result.tran.y = TO_EXT_LEN(y);
+    result.tran.z = TO_EXT_LEN(z);
+    result.a = TO_EXT_ANG(a);
+    result.b = TO_EXT_ANG(b);
+    result.c = TO_EXT_ANG(c);
+    result.u = TO_EXT_LEN(u);
+    result.v = TO_EXT_LEN(v);
+    result.w = TO_EXT_LEN(w);
+    for (int i = 0; i < MAX_AXIS; i++) result.extra_axis[i] = TO_EXT_LEN(extra_axis[i]);
+    return result;
+}
 static EmcPose to_ext_pose(const CANON_POSITION & pos) {
     EmcPose result;
     result.tran.x = TO_EXT_LEN(pos.x);
@@ -437,6 +451,7 @@ static EmcPose to_ext_pose(const CANON_POSITION & pos) {
     result.u = TO_EXT_LEN(pos.u);
     result.v = TO_EXT_LEN(pos.v);
     result.w = TO_EXT_LEN(pos.w);
+    for (int i = 0; i < MAX_AXIS; i++) result.extra_axis[i] = TO_EXT_LEN(pos.extra_axis[i]);
     return result;
 }
 
@@ -451,9 +466,21 @@ static void to_prog(CANON_POSITION &e) {
     e.v = TO_PROG_LEN(e.v);
     e.w = TO_PROG_LEN(e.w);
 }
-
+// 重载
+static void to_prog(CANON_POSITION &e) {
+    e.x = TO_PROG_LEN(e.x);
+    e.y = TO_PROG_LEN(e.y);
+    e.z = TO_PROG_LEN(e.z);
+    e.a = TO_PROG_ANG(e.a);
+    e.b = TO_PROG_ANG(e.b);
+    e.c = TO_PROG_ANG(e.c);
+    e.u = TO_PROG_LEN(e.u);
+    e.v = TO_PROG_LEN(e.v);
+    e.w = TO_PROG_LEN(e.w);
+    for (int i = 0; i < MAX_AXIS; i++) e.extra_axis[i] = TO_PROG_LEN(e.extra_axis[i]);
+}
 static int axis_valid(int n) {
-    return emcStatus->motion.traj.axis_mask & (1<<n);
+    return emcStatus->motion.traj.axis_mask & (1u<<n);
 }
 
 static void canonUpdateEndPoint(double x, double y, double z, 
@@ -472,7 +499,27 @@ static void canonUpdateEndPoint(double x, double y, double z,
     canon.endPoint.v = v;
     canon.endPoint.w = w;
 }
+// 重载
+static void canonUpdateEndPoint(double x, double y, double z, 
+                                double a, double b, double c,
+                                double u, double v, double w,
+                                double extra_axis[MAX_AXIS])
+{
+    canon.endPoint.x = x;
+    canon.endPoint.y = y;
+    canon.endPoint.z = z;
 
+    canon.endPoint.a = a;
+    canon.endPoint.b = b;
+    canon.endPoint.c = c;
+
+    canon.endPoint.u = u;
+    canon.endPoint.v = v;
+    canon.endPoint.w = w;
+    for (int i = 0; i < MAX_AXIS; i++) {
+        canon.endPoint.extra_axis[i] = extra_axis[i];
+    }
+}
 static void canonUpdateEndPoint(const CANON_POSITION & pos)
 {
     canon.endPoint = pos;
@@ -697,7 +744,34 @@ static void applyMinDisplacement(double &dx,
     if(!axis_valid(7) || dv < tiny_linear) dv = 0.0;
     if(!axis_valid(8) || dw < tiny_linear) dw = 0.0;
 }
-
+// 重载
+static void applyMinDisplacement(double &dx,
+                                 double &dy,
+                                 double &dz,
+                                 double &da,
+                                 double &db,
+                                 double &dc,
+                                 double &du,
+                                 double &dv,
+                                 double &dw,
+                                 double dextra_axis[MAX_AXIS]
+                                 )
+{
+    const double tiny_linear = getMinLinearDisplacement();
+    const double tiny_angular = getMinAngularDisplacement();
+    if(!axis_valid(0) || dx < tiny_linear) dx = 0.0;
+    if(!axis_valid(1) || dy < tiny_linear) dy = 0.0;
+    if(!axis_valid(2) || dz < tiny_linear) dz = 0.0;
+    if(!axis_valid(3) || da < tiny_angular) da = 0.0;
+    if(!axis_valid(4) || db < tiny_linear) db = 0.0;
+    if(!axis_valid(5) || dc < tiny_linear) dc = 0.0;
+    if(!axis_valid(6) || du < tiny_linear) du = 0.0;
+    if(!axis_valid(7) || dv < tiny_linear) dv = 0.0;
+    if(!axis_valid(8) || dw < tiny_linear) dw = 0.0;
+    for (int i = 0; i < MAX_AXIS; i++) {
+        if(!axis_valid(i) || dextra_axis[i] < tiny_linear) dextra_axis[i] = 0.0;
+    }
+}
 
 /**
  * Get the limiting acceleration for a displacement from the current position to the given position.
@@ -815,7 +889,160 @@ static AccelData getStraightAcceleration(double x, double y, double z,
         printf("cartesian %d ang %d acc %g\n", canon.cartesian_move, canon.angular_move, out.acc);
     return out;
 }
+// 新增 重载
+static AccelData getStraightAcceleration(double x, double y, double z,
+                               double a, double b, double c,
+                               double u, double v, double w,double extra_axis[MAX_AXIS])
+{
+    double dx, dy, dz, du, dv, dw, da, db, dc;
+    double tx, ty, tz, tu, tv, tw, ta, tb, tc;
+    double dextra[MAX_AXIS];
+    double textra[MAX_AXIS];
+    AccelData out;
 
+    out.acc = 0.0; // if a move to nowhere
+    out.tmax = 0.0;
+    out.dtot = 0.0;
+
+    // Compute absolute travel distance for each axis:
+    dx = fabs(x - canon.endPoint.x);
+    dy = fabs(y - canon.endPoint.y);
+    dz = fabs(z - canon.endPoint.z);
+    da = fabs(a - canon.endPoint.a);
+    db = fabs(b - canon.endPoint.b);
+    dc = fabs(c - canon.endPoint.c);
+    du = fabs(u - canon.endPoint.u);
+    dv = fabs(v - canon.endPoint.v);
+    dw = fabs(w - canon.endPoint.w);
+    for (int i = 0; i < MAX_AXIS; i++) {
+        dextra[i] = fabs(extra_axis[i] - canon.endPoint.extra_axis[i]);
+    }
+    applyMinDisplacement(dx, dy, dz, da, db, dc, du, dv, dw, dextra);
+
+    if(debug_velacc) 
+        printf("getStraightAcceleration dx %g dy %g dz %g da %g db %g dc %g du %g dv %g dw %g ", 
+               dx, dy, dz, da, db, dc, du, dv, dw);
+
+    // Figure out what kind of move we're making.  This is used to determine
+    // the units of vel/acc.
+     bool dextra_axis_move = false;
+    for (int i = 0; i < MAX_AXIS; i++) {
+        if (dextra[i] > 0.0) {
+            dextra_axis_move = true;
+            break;
+        }
+    }
+    if (dx <= 0.0 && dy <= 0.0 && dz <= 0.0 &&
+        du <= 0.0 && dv <= 0.0 && dw <= 0.0 && !dextra_axis_move) {
+	canon.cartesian_move = 0;
+    } else {
+	canon.cartesian_move = 1;
+    }
+    if (da <= 0.0 && db <= 0.0 && dc <= 0.0) {
+	canon.angular_move = 0;
+    } else {
+	canon.angular_move = 1;
+    }
+
+    // Pure linear move:
+    if (canon.cartesian_move && !canon.angular_move) {
+	tx = dx? (dx / FROM_EXT_LEN(emcAxisGetMaxAcceleration(0))): 0.0;
+	ty = dy? (dy / FROM_EXT_LEN(emcAxisGetMaxAcceleration(1))): 0.0;
+	tz = dz? (dz / FROM_EXT_LEN(emcAxisGetMaxAcceleration(2))): 0.0;
+	tu = du? (du / FROM_EXT_LEN(emcAxisGetMaxAcceleration(6))): 0.0;
+	tv = dv? (dv / FROM_EXT_LEN(emcAxisGetMaxAcceleration(7))): 0.0;
+	tw = dw? (dw / FROM_EXT_LEN(emcAxisGetMaxAcceleration(8))): 0.0;
+    for (int i = 0; i < MAX_AXIS; i++) {
+        textra[i] = dextra[i]? (dextra[i] / FROM_EXT_LEN(emcAxisGetMaxAcceleration(i))): 0.0;
+    }
+        out.tmax = std::max({tx, ty ,tz});
+        out.tmax = std::max({tu, tv, tw, out.tmax});
+        for (int i = 0; i < MAX_AXIS; i++) {
+            out.tmax = std::max(out.tmax, textra[i]);
+        }
+        if(dx || dy || dz)
+            out.dtot = sqrt(dx * dx + dy * dy + dz * dz);
+        else(du || dv || dw)
+            out.dtot = sqrt(du * du + dv * dv + dw * dw);
+        // 新增
+        else{
+            const int axis_linear[3] = {17, 26, 29};
+            for (int i = 0; i <3; i++) {
+                if (dextra[axis_linear[i]] || dextra[axis_linear[i]+1] || dextra[axis_linear[i]+2]) {
+                    out.dtot = sqrt(dextra[axis_linear[i]] * dextra[axis_linear[i]] + dextra[axis_linear[i]+1] * dextra[axis_linear[i]+1] + dextra[axis_linear[i]+2] * dextra[axis_linear[i]+2]);
+                    break;
+                }
+            }
+        }
+        
+	if (out.tmax > 0.0) {
+	    out.acc = out.dtot / out.tmax;
+	}
+    }
+    // Pure angular move:
+    else if (!canon.cartesian_move && canon.angular_move) {
+	ta = da? (da / FROM_EXT_ANG(emcAxisGetMaxAcceleration(3))): 0.0;
+	tb = db? (db / FROM_EXT_ANG(emcAxisGetMaxAcceleration(4))): 0.0;
+	tc = dc? (dc / FROM_EXT_ANG(emcAxisGetMaxAcceleration(5))): 0.0;
+        out.tmax = std::max({ta, tb, tc});
+
+	out.dtot = sqrt(da * da + db * db + dc * dc);
+	if (out.tmax > 0.0) {
+	    out.acc = out.dtot / out.tmax;
+	}
+    }
+    // Combination angular and linear move:
+    else if (canon.cartesian_move && canon.angular_move) {
+	tx = dx? (dx / FROM_EXT_LEN(emcAxisGetMaxAcceleration(0))): 0.0;
+	ty = dy? (dy / FROM_EXT_LEN(emcAxisGetMaxAcceleration(1))): 0.0;
+	tz = dz? (dz / FROM_EXT_LEN(emcAxisGetMaxAcceleration(2))): 0.0;
+	ta = da? (da / FROM_EXT_ANG(emcAxisGetMaxAcceleration(3))): 0.0;
+	tb = db? (db / FROM_EXT_ANG(emcAxisGetMaxAcceleration(4))): 0.0;
+	tc = dc? (dc / FROM_EXT_ANG(emcAxisGetMaxAcceleration(5))): 0.0;
+	tu = du? (du / FROM_EXT_LEN(emcAxisGetMaxAcceleration(6))): 0.0;
+	tv = dv? (dv / FROM_EXT_LEN(emcAxisGetMaxAcceleration(7))): 0.0;
+	tw = dw? (dw / FROM_EXT_LEN(emcAxisGetMaxAcceleration(8))): 0.0;
+    for (int i = 0; i < MAX_AXIS; i++) {
+        textra[i] = dextra[i]? (dextra[i] / FROM_EXT_LEN(emcAxisGetMaxAcceleration(i))): 0.0;
+    }
+        out.tmax = std::max({tx, ty, tz,
+                    ta, tb, tc,
+                    tu, tv, tw});
+        for (int i = 0; i < MAX_AXIS; i++) {
+            out.tmax = std::max(out.tmax, textra[i]);
+        }
+        if(debug_velacc)
+            printf("getStraightAcceleration t^2 tx %g ty %g tz %g ta %g tb %g tc %g tu %g tv %g tw %g\n",
+                   tx, ty, tz, ta, tb, tc, tu, tv, tw);
+/*  According to NIST IR6556 Section 2.1.2.5 Paragraph A
+    a combnation move is handled like a linear move, except
+    that the angular axes are allowed sufficient time to
+    complete their motion coordinated with the motion of
+    the linear axes.
+*/
+        if(dx || dy || dz)
+            out.dtot = sqrt(dx * dx + dy * dy + dz * dz);
+        else(du || dv || dw)
+            out.dtot = sqrt(du * du + dv * dv + dw * dw);
+        // 新增
+        else{
+            const int axis_linear[3] = {17, 26, 29};
+            for (int i = 0; i <3; i++) {
+                if (dextra[axis_linear[i]] || dextra[axis_linear[i]+1] || dextra[axis_linear[i]+2]) {
+                    out.dtot = sqrt(dextra[axis_linear[i]] * dextra[axis_linear[i]] + dextra[axis_linear[i]+1] * dextra[axis_linear[i]+1] + dextra[axis_linear[i]+2] * dextra[axis_linear[i]+2]);
+                    break;
+                }
+            }
+        }
+
+	if (out.tmax > 0.0) {
+	    out.acc = out.dtot / out.tmax;
+	}
+    }
+    if(debug_velacc) 
+        printf("cartesian %d ang %d acc %g\n", canon.cartesian_move, canon.angular_move, out.acc);
+    return out;
+}
 static AccelData getStraightAcceleration(const CANON_POSITION& pos)
 {
 
@@ -827,7 +1054,8 @@ static AccelData getStraightAcceleration(const CANON_POSITION& pos)
             pos.c,
             pos.u,
             pos.v,
-            pos.w);
+            pos.w,
+            pos.extra_axis);
 }
 
 static VelData getStraightVelocity(double x, double y, double z,
@@ -951,7 +1179,170 @@ static VelData getStraightVelocity(double x, double y, double z,
         printf("cartesian %d ang %d vel %g\n", canon.cartesian_move, canon.angular_move, out.vel);
     return out;
 }
+// 新增 函数重载
+static VelData getStraightVelocity(double x, double y, double z,
+			   double a, double b, double c,
+                           double u, double v, double w,double extra_axis[MAX_AXIS])
+{
+    double dx, dy, dz, da, db, dc, du, dv, dw;
+    double dextra[MAX_AXIS];
+    double tx, ty, tz, ta, tb, tc, tu, tv, tw;
+    double textra[MAX_AXIS];
+    VelData out;
 
+/* If we get a move to nowhere (!canon.cartesian_move && !canon.angular_move)
+   we might as well go there at the canon.linearFeedRate...
+*/
+    out.vel = canon.linearFeedRate;
+    out.tmax = 0;
+    out.dtot = 0;
+
+    // Compute absolute travel distance for each axis:
+    dx = fabs(x - canon.endPoint.x);
+    dy = fabs(y - canon.endPoint.y);
+    dz = fabs(z - canon.endPoint.z);
+    da = fabs(a - canon.endPoint.a);
+    db = fabs(b - canon.endPoint.b);
+    dc = fabs(c - canon.endPoint.c);
+    du = fabs(u - canon.endPoint.u);
+    dv = fabs(v - canon.endPoint.v);
+    dw = fabs(w - canon.endPoint.w);
+    for (int i = 0; i < MAX_AXIS; i++) {
+        dextra[i] = fabs(extra_axis[i] - canon.endPoint.extra_axis[i]);
+    }
+    applyMinDisplacement(dx, dy, dz, da, db, dc, du, dv, dw, dextra);
+
+    if(debug_velacc) 
+        printf("getStraightVelocity dx %g dy %g dz %g da %g db %g dc %g du %g dv %g dw %g\n",
+               dx, dy, dz, da, db, dc, du, dv, dw);
+
+    // Figure out what kind of move we're making:
+    // 新增
+    bool dextra_axis_move = false;
+    for (int i = 0; i < MAX_AXIS; i++) {
+        if (dextra[i] > 0.0) {
+            dextra_axis_move = true;
+            break;
+        }
+    }
+    if (dx <= 0.0 && dy <= 0.0 && dz <= 0.0 &&
+        du <= 0.0 && dv <= 0.0 && dw <= 0.0 && !dextra_axis_move) {
+	canon.cartesian_move = 0;
+    } else {
+	canon.cartesian_move = 1;
+    }
+    if (da <= 0.0 && db <= 0.0 && dc <= 0.0) {
+	canon.angular_move = 0;
+    } else {
+	canon.angular_move = 1;
+    }
+
+    // Pure linear move:
+    if (canon.cartesian_move && !canon.angular_move) {
+	tx = dx? fabs(dx / FROM_EXT_LEN(emcAxisGetMaxVelocity(0))): 0.0;
+	ty = dy? fabs(dy / FROM_EXT_LEN(emcAxisGetMaxVelocity(1))): 0.0;
+	tz = dz? fabs(dz / FROM_EXT_LEN(emcAxisGetMaxVelocity(2))): 0.0;
+	tu = du? fabs(du / FROM_EXT_LEN(emcAxisGetMaxVelocity(6))): 0.0;
+	tv = dv? fabs(dv / FROM_EXT_LEN(emcAxisGetMaxVelocity(7))): 0.0;
+	tw = dw? fabs(dw / FROM_EXT_LEN(emcAxisGetMaxVelocity(8))): 0.0;
+    for (int i = 0; i < MAX_AXIS; i++) {
+        textra[i] = dextra[i]? fabs(dextra[i] / FROM_EXT_LEN(emcAxisGetMaxVelocity(i))): 0.0;
+    }
+        out.tmax = std::max({tx, ty ,tz});
+        out.tmax = std::max({tu, tv, tw, out.tmax});
+        for (int i = 0; i < MAX_AXIS; i++) {
+            out.tmax = std::max(out.tmax, textra[i]);
+        }
+        
+        if(dx || dy || dz)
+            out.dtot = sqrt(dx * dx + dy * dy + dz * dz);
+        else(du || dv || dw)
+            out.dtot = sqrt(du * du + dv * dv + dw * dw);
+        // 新增
+        else{
+            const int axis_linear[3] = {17, 26, 29};
+            for (int i = 0; i <3; i++) {
+                if (dextra[axis_linear[i]] || dextra[axis_linear[i]+1] || dextra[axis_linear[i]+2]) {
+                    out.dtot = sqrt(dextra[axis_linear[i]] * dextra[axis_linear[i]] + dextra[axis_linear[i]+1] * dextra[axis_linear[i]+1] + dextra[axis_linear[i]+2] * dextra[axis_linear[i]+2]);
+                    break;
+                }
+            }
+        }
+        if (out.tmax <= 0.0) {
+            out.vel = canon.linearFeedRate;
+        } else {
+            out.vel = out.dtot / out.tmax;
+        }
+    }
+    // Pure angular move:
+    else if (!canon.cartesian_move && canon.angular_move) {
+	ta = da? fabs(da / FROM_EXT_ANG(emcAxisGetMaxVelocity(3))): 0.0;
+	tb = db? fabs(db / FROM_EXT_ANG(emcAxisGetMaxVelocity(4))): 0.0;
+	tc = dc? fabs(dc / FROM_EXT_ANG(emcAxisGetMaxVelocity(5))): 0.0;
+        out.tmax = std::max({ta, tb, tc});
+
+	out.dtot = sqrt(da * da + db * db + dc * dc);
+	if (out.tmax <= 0.0) {
+	    out.vel = canon.angularFeedRate;
+	} else {
+	    out.vel = out.dtot / out.tmax;
+	}
+    }
+    // Combination angular and linear move:
+    else if (canon.cartesian_move && canon.angular_move) {
+	tx = dx? fabs(dx / FROM_EXT_LEN(emcAxisGetMaxVelocity(0))): 0.0;
+	ty = dy? fabs(dy / FROM_EXT_LEN(emcAxisGetMaxVelocity(1))): 0.0;
+	tz = dz? fabs(dz / FROM_EXT_LEN(emcAxisGetMaxVelocity(2))): 0.0;
+	ta = da? fabs(da / FROM_EXT_ANG(emcAxisGetMaxVelocity(3))): 0.0;
+	tb = db? fabs(db / FROM_EXT_ANG(emcAxisGetMaxVelocity(4))): 0.0;
+	tc = dc? fabs(dc / FROM_EXT_ANG(emcAxisGetMaxVelocity(5))): 0.0;
+	tu = du? fabs(du / FROM_EXT_LEN(emcAxisGetMaxVelocity(6))): 0.0;
+	tv = dv? fabs(dv / FROM_EXT_LEN(emcAxisGetMaxVelocity(7))): 0.0;
+	tw = dw? fabs(dw / FROM_EXT_LEN(emcAxisGetMaxVelocity(8))): 0.0;
+    for (int i = 0; i < MAX_AXIS; i++) {
+        textra[i] = dextra[i]? fabs(dextra[i] / FROM_EXT_LEN(emcAxisGetMaxVelocity(i))): 0.0;
+    }
+        out.tmax = std::max({tx, ty, tz,
+                    ta, tb, tc,
+                    tu, tv, tw});
+        for (int i = 0; i < MAX_AXIS; i++) {
+            out.tmax = std::max(out.tmax, textra[i]);
+        }
+        if(debug_velacc)
+            printf("getStraightVelocity times tx %g ty %g tz %g ta %g tb %g tc %g tu %g tv %g tw %g\n",
+                    tx, ty, tz, ta, tb, tc, tu, tv, tw);
+
+/*  According to NIST IR6556 Section 2.1.2.5 Paragraph A
+    a combnation move is handled like a linear move, except
+    that the angular axes are allowed sufficient time to
+    complete their motion coordinated with the motion of
+    the linear axes.
+*/
+        if(dx || dy || dz)
+            out.dtot = sqrt(dx * dx + dy * dy + dz * dz);
+        else(du || dv || dw)
+            out.dtot = sqrt(du * du + dv * dv + dw * dw);
+        // 新增
+        else{
+            const int axis_linear[3] = {17, 26, 29};
+            for (int i = 0; i <3; i++) {
+                if (dextra[axis_linear[i]] || dextra[axis_linear[i]+1] || dextra[axis_linear[i]+2]) {
+                    out.dtot = sqrt(dextra[axis_linear[i]] * dextra[axis_linear[i]] + dextra[axis_linear[i]+1] * dextra[axis_linear[i]+1] + dextra[axis_linear[i]+2] * dextra[axis_linear[i]+2]);
+                    break;
+                }
+            }
+        }
+
+        if (out.tmax <= 0.0) {
+            out.vel = canon.linearFeedRate;
+        } else {
+            out.vel = out.dtot / out.tmax;
+        }
+    }
+    if(debug_velacc) 
+        printf("cartesian %d ang %d vel %g\n", canon.cartesian_move, canon.angular_move, out.vel);
+    return out;
+}
 static VelData getStraightVelocity(const CANON_POSITION& pos)
 {
 
@@ -963,12 +1354,14 @@ static VelData getStraightVelocity(const CANON_POSITION& pos)
             pos.c,
             pos.u,
             pos.v,
-            pos.w);
+            pos.w,
+            pos.extra_axis);
 }
 
 #include <vector>
 struct pt {
     double x, y, z, a, b, c, u, v, w;
+    double extra_axis[MAX_AXIS];
     int line_no;
     StateTag tag;
 };
@@ -987,7 +1380,8 @@ static void flush_segments(void) {
     double x = pos.x, y = pos.y, z = pos.z;
     double a = pos.a, b = pos.b, c = pos.c;
     double u = pos.u, v = pos.v, w = pos.w;
-    
+    double extra_axis[MAX_AXIS];
+    for (int i = 0; i < MAX_AXIS; i++) extra_axis[i] = pos.extra_axis[i];
     int line_no = pos.line_no;
 
 #ifdef SHOW_JOINED_SEGMENTS
@@ -995,7 +1389,7 @@ static void flush_segments(void) {
     printf("\n");
 #endif
 
-    VelData linedata = getStraightVelocity(x, y, z, a, b, c, u, v, w);
+    VelData linedata = getStraightVelocity(x, y, z, a, b, c, u, v, w, extra_axis);
     double vel = linedata.vel;
 
     if (canon.cartesian_move && !canon.angular_move) {
@@ -1024,7 +1418,10 @@ static void flush_segments(void) {
     linearMoveMsg->end.u = TO_EXT_LEN(u);
     linearMoveMsg->end.v = TO_EXT_LEN(v);
     linearMoveMsg->end.w = TO_EXT_LEN(w);
-
+    // 新增
+    for (int i = 0; i < MAX_AXIS; i++) {
+        linearMoveMsg->end.extra_axis[i] = TO_EXT_LEN(extra_axis[i]);
+    }
     // fill in the orientation
     linearMoveMsg->end.a = TO_EXT_ANG(a);
     linearMoveMsg->end.b = TO_EXT_ANG(b);
@@ -1032,7 +1429,7 @@ static void flush_segments(void) {
 
     linearMoveMsg->vel = toExtVel(vel);
     linearMoveMsg->ini_maxvel = toExtVel(linedata.vel);
-    AccelData lineaccdata = getStraightAcceleration(x, y, z, a, b, c, u, v, w);
+    AccelData lineaccdata = getStraightAcceleration(x, y, z, a, b, c, u, v, w, extra_axis);
     double acc = lineaccdata.acc;
     linearMoveMsg->acc = toExtAcc(acc);
 
@@ -1042,10 +1439,11 @@ static void flush_segments(void) {
         interp_list.set_line_number(line_no);
         tag_and_send(std::move(linearMoveMsg), pos.tag);
     }
-    canonUpdateEndPoint(x, y, z, a, b, c, u, v, w);
+    canonUpdateEndPoint(x, y, z, a, b, c, u, v, w, extra_axis);
 
     drop_segments();
 }
+
 
 static void get_last_pos(double &lx, double &ly, double &lz) {
     if(chained_points.empty()) {
@@ -1230,7 +1628,17 @@ void STRAIGHT_FEED(int line_number, double x, double y, double z, double a, doub
     rotate_and_offset_pos(x,y,z,a,b,c,u,v,w);
     see_segment(line_number, _tag, x, y, z, a, b, c, u, v, w);
 }
+// 重载
+void STRAIGHT_FEED(int line_number, double x, double y, double z, double a, double b, double c, double u, double v, double w, double extra_axis[MAX_AXIS])
+{
+    //EMC_TRAJ_LINEAR_MOVE linearMoveMsg;
+    //linearMoveMsg.feed_mode = canon.feed_mode;
 
+    from_prog(x,y,z,a,b,c,u,v,w,extra_axis);
+    rotate_and_offset_pos(x,y,z,a,b,c,u,v,w,extra_axis);
+    // 只是可视化，因此不重载
+    see_segment(line_number, _tag, x, y, z, a, b, c, u, v, w);
+}
 
 void RIGID_TAP(int line_number, double x, double y, double z, double scale)
 {

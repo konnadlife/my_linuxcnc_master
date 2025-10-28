@@ -3383,7 +3383,8 @@ int Interp::convert_home(int move,       //!< G-code, must be G_28 or G_30
 
   STRAIGHT_TRAVERSE(block->line_number, end_x, end_y, end_z,
                     AA_end, BB_end, CC_end,
-                    u_end, v_end, w_end);
+                    u_end, v_end, w_end,
+                    end_axis);
 
   settings->current_position[0] = end_x;
   settings->current_position[1] = end_y;
@@ -3489,7 +3490,8 @@ int Interp::convert_home(int move,       //!< G-code, must be G_28 or G_30
 
   STRAIGHT_TRAVERSE(block->line_number, end_x, end_y, end_z,
                     AA_end, BB_end, CC_end,
-                    u_end, v_end, w_end);
+                    u_end, v_end, w_end,
+                    end_axis);
   settings->current_position[0] = end_x;
   settings->current_position[1] = end_y;
   settings->current_position[2] = end_z;
@@ -5719,14 +5721,16 @@ int Interp::convert_straight(int move,   //!< either G_0 or G_1
   } else if (move == G_0) {
     STRAIGHT_TRAVERSE(block->line_number, end_x, end_y, end_z,
                       AA_end, BB_end, CC_end,
-                      u_end, v_end, w_end);
+                      u_end, v_end, w_end,
+                      end_extra_axis);
     settings->current_position[0] = end_x;
     settings->current_position[1] = end_y;
     settings->current_position[2] = end_z;
   } else if (move == G_1) {
     STRAIGHT_FEED(block->line_number, end_x, end_y, end_z,
                   AA_end, BB_end, CC_end,
-                  u_end, v_end, w_end);
+                  u_end, v_end, w_end,
+                  end_extra_axis);
     settings->current_position[0] = end_x;
     settings->current_position[1] = end_y;
     settings->current_position[2] = end_z;
@@ -5740,7 +5744,7 @@ int Interp::convert_straight(int move,   //!< either G_0 or G_1
            (settings->spindle_turning[settings->active_spindle] != CANON_COUNTERCLOCKWISE)),
           _("Spindle not turning in G33"));
     START_SPEED_FEED_SYNCH(settings->active_spindle, block->k_number, 0);
-    STRAIGHT_FEED(block->line_number, end_x, end_y, end_z, AA_end, BB_end, CC_end, u_end, v_end, w_end);
+    STRAIGHT_FEED(block->line_number, end_x, end_y, end_z, AA_end, BB_end, CC_end, u_end, v_end, w_end, end_extra_axis);
     STOP_SPEED_FEED_SYNCH();
     settings->current_position[0] = end_x;
     settings->current_position[1] = end_y;
@@ -5851,7 +5855,8 @@ int Interp::issue_straight_index(int axis, int jnum, double target, int lineno, 
     UNLOCK_ROTARY(lineno, jnum);
     STRAIGHT_TRAVERSE(lineno, settings->current_position[0], settings->current_position[1], settings->current_position[2],
                       AA_end, BB_end, CC_end,
-                      settings->current_position[6], settings->current_position[7], settings->current_position[8]);
+                      settings->current_position[6], settings->current_position[7], settings->current_position[8],
+                      settings->current_position);
     LOCK_ROTARY(lineno, jnum);
 
     // restore path mode
@@ -5868,7 +5873,7 @@ int Interp::issue_straight_index(int axis, int jnum, double target, int lineno, 
 
 
 #define AABBCC settings->current_position[3], settings->current_position[4], settings->current_position[5], settings->current_position[6], settings->current_position[7], settings->current_position[8]
-
+// 螺纹有关，不需要修改扩展
 // make one threading pass.  only called from convert_threading_cycle.
 static void
 threading_pass(setup_pointer settings, block_pointer block,
@@ -6768,7 +6773,8 @@ int Interp::convert_tool_change(setup_pointer settings)  //!< pointer to machine
 
       STRAIGHT_TRAVERSE(-1, end_x, end_y, end_z,
                         AA_end, BB_end, CC_end,
-                        u_end, v_end, w_end);
+                        u_end, v_end, w_end,
+                        axis_end);
       COMMENT("AXIS,show");
       settings->current_position[0] = end_x;
       settings->current_position[1] = end_y;

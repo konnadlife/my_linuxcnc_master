@@ -13,7 +13,7 @@ extern StandaloneInterpInternals _sai;
 extern InterpBase *pinterp;
 extern FILE *_outfile;
 extern char _parameter_file_name[PARAMETER_FILE_NAME_LENGTH];
-
+#define MAX_AXIS 32
 struct StandaloneInterpInternals
 {
   StandaloneInterpInternals();
@@ -55,6 +55,16 @@ struct StandaloneInterpInternals
   double _program_position_x;
   double _program_position_y;
   double _program_position_z;
+  // 新增
+  double _probe_position_extra[MAX_AXIS - 6];
+  double* _probe_position[MAX_AXIS];
+  double _g5x_extra[MAX_AXIS - 6];
+  double* _g5x[MAX_AXIS]; // 指针数组（别名）
+  double _g92_extra[MAX_AXIS - 6];
+  double* _g92[MAX_AXIS];
+  double _program_position_extra[MAX_AXIS - 6];
+  double* _program_position[MAX_AXIS];
+
   double _spindle_speed[EMCMOT_MAX_SPINDLES];
   CANON_DIRECTION _spindle_turning[EMCMOT_MAX_SPINDLES];
   int _pockets_max;

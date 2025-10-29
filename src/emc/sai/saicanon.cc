@@ -74,26 +74,28 @@ extern InterpBase *pinterp;
 
 void print_nc_line_number()
 {
-  char text[256];
+  // char text[256];
+  // 修改
+  char text[2048];
   int k;
   int m;
 
-  pinterp->line_text(text, 256);
+  pinterp->line_text(text, 2048);
   for (k = 0;
-       ((k < 256) &&
+       ((k < 2048) &&
         ((text[k] == '\t') || (text[k] == ' ') || (text[k] == '/')));
        k++);
-  if ((k < 256) && ((text[k] == 'n') || (text[k] == 'N')))
+  if ((k < 2048) && ((text[k] == 'n') || (text[k] == 'N')))
     {
       fputc('N', _outfile);
       for (k++, m = 0;
-           ((k < 256) && (text[k] >= '0') && (text[k] <= '9'));
+           ((k < 2048) && (text[k] >= '0') && (text[k] <= '9'));
            k++, m++)
         fputc(text[k], _outfile);
       for (; m < 6; m++)
         fputc(' ', _outfile);
     }
-  else if (k < 256)
+  else if (k < 2048)
     fprintf(_outfile, "N..... ");
 }
 
@@ -125,7 +127,7 @@ void SET_G5X_OFFSET(int index,
   _sai._program_position_a = _sai._program_position_a + _sai._g5x_a - a;/*AA*/
   _sai._program_position_b = _sai._program_position_b + _sai._g5x_b - b;/*BB*/
   _sai._program_position_c = _sai._program_position_c + _sai._g5x_c - c;/*CC*/
-
+  
   _sai._g5x_x = x;
   _sai._g5x_y = y;
   _sai._g5x_z = z;
@@ -133,7 +135,32 @@ void SET_G5X_OFFSET(int index,
   _sai._g5x_b = b;  /*BB*/
   _sai._g5x_c = c;  /*CC*/
 }
+// 重载
+void SET_G5X_OFFSET(int index,
+                    double x, double y, double z,
+                    double a, double b, double c,
+                    double /*u*/, double /*v*/, double /*w*/,double extra_axis[MAX_AXIS]) {
 
+  ECHO_WITH_ARGS("%d, %.4f, %.4f, %.4f, %.4f, %.4f, %.4f",
+          index, x, y, z, a, b, c);
+  _sai._program_position_x = _sai._program_position_x + _sai._g5x_x - x;
+  _sai._program_position_y = _sai._program_position_y + _sai._g5x_y - y;
+  _sai._program_position_z = _sai._program_position_z + _sai._g5x_z - z;
+  _sai._program_position_a = _sai._program_position_a + _sai._g5x_a - a;/*AA*/
+  _sai._program_position_b = _sai._program_position_b + _sai._g5x_b - b;/*BB*/
+  _sai._program_position_c = _sai._program_position_c + _sai._g5x_c - c;/*CC*/
+  
+  _sai._g5x_x = x;
+  _sai._g5x_y = y;
+  _sai._g5x_z = z;
+  _sai._g5x_a = a;  /*AA*/
+  _sai._g5x_b = b;  /*BB*/
+  _sai._g5x_c = c;  /*CC*/
+  for (int i = 6; i < MAX_AXIS; i++) {
+    *(_sai._program_position[i]) = *(_sai._program_position[i]) + *(_sai._g5x[i]) - extra_axis[i];
+    *(_sai._g5x[i]) = extra_axis[i];
+  }
+}
 void SET_G92_OFFSET(double x, double y, double z,
                     double a, double b, double c,
                     double /*u*/, double /*v*/, double /*w*/) {
@@ -153,7 +180,31 @@ void SET_G92_OFFSET(double x, double y, double z,
   _sai._g92_b = b;  /*BB*/
   _sai._g92_c = c;  /*CC*/
 }
+// 重载
+void SET_G92_OFFSET(double x, double y, double z,
+                    double a, double b, double c,
+                    double /*u*/, double /*v*/, double /*w*/,double extra_axis[MAX_AXIS]) {
+  ECHO_WITH_ARGS("%.4f, %.4f, %.4f, %.4f, %.4f, %.4f",
+                      x, y, z, a, b, c);
+  _sai._program_position_x = _sai._program_position_x + _sai._g92_x - x;
+  _sai._program_position_y = _sai._program_position_y + _sai._g92_y - y;
+  _sai._program_position_z = _sai._program_position_z + _sai._g92_z - z;
+  _sai._program_position_a = _sai._program_position_a + _sai._g92_a - a;/*AA*/
+  _sai._program_position_b = _sai._program_position_b + _sai._g92_b - b;/*BB*/
+  _sai._program_position_c = _sai._program_position_c + _sai._g92_c - c;/*CC*/
 
+  _sai._g92_x = x;
+  _sai._g92_y = y;
+  _sai._g92_z = z;
+  _sai._g92_a = a;  /*AA*/
+  _sai._g92_b = b;  /*BB*/
+  _sai._g92_c = c;  /*CC*/
+
+  for (int i = 6; i < MAX_AXIS; i++) {
+    *(_sai._program_position[i]) = *(_sai._program_position[i]) + *(_sai._g92[i]) - extra_axis[i];
+    *(_sai._g92[i]) = extra_axis[i];
+  }
+}
 void USE_LENGTH_UNITS(CANON_UNITS in_unit)
 {
   if (in_unit == CANON_UNITS_INCHES)
@@ -175,6 +226,11 @@ void USE_LENGTH_UNITS(CANON_UNITS in_unit)
           _sai._g92_x /= 25.4;
           _sai._g92_y /= 25.4;
           _sai._g92_z /= 25.4;
+          for (int i = 6; i < MAX_AXIS; i++) {
+            *(_sai._program_position[i]) /= 25.4;
+            *(_sai._g5x[i]) /= 25.4;
+            *(_sai._g92[i]) /= 25.4;
+          }
         }
     }
   else if (in_unit == CANON_UNITS_MM)
@@ -196,6 +252,11 @@ void USE_LENGTH_UNITS(CANON_UNITS in_unit)
           _sai._g92_x *= 25.4;
           _sai._g92_y *= 25.4;
           _sai._g92_z *= 25.4;
+          for (int i = 6; i < MAX_AXIS; i++) {
+            *(_sai._program_position[i]) *= 25.4;
+            *(_sai._g5x[i]) *= 25.4;
+            *(_sai._g92[i]) *= 25.4;
+          }
         }
     }
   else
@@ -233,7 +294,34 @@ void STRAIGHT_TRAVERSE( int /*line_number*/,
   _sai._program_position_b = b; /*BB*/
   _sai._program_position_c = c; /*CC*/
 }
-
+// 重载
+void STRAIGHT_TRAVERSE( int /*line_number*/,
+ double x, double y, double z
+ , double a /*AA*/
+ , double b /*BB*/
+ , double c /*CC*/
+ , double /*u*/, double /*v*/, double /*w*/,double extra_axis[MAX_AXIS]
+)
+{
+  ECHO_WITH_ARGS("%.4f, %.4f, %.4f"
+         ", %.4f" /*AA*/
+         ", %.4f" /*BB*/
+         ", %.4f" /*CC*/
+         , x, y, z
+         , a /*AA*/
+         , b /*BB*/
+         , c /*CC*/
+         );
+  _sai._program_position_x = x;
+  _sai._program_position_y = y;
+  _sai._program_position_z = z;
+  _sai._program_position_a = a; /*AA*/
+  _sai._program_position_b = b; /*BB*/
+  _sai._program_position_c = c; /*CC*/
+  for (int i = 6; i < MAX_AXIS; i++) {
+    *(_sai._program_position[i]) = extra_axis[i];
+  }
+}
 /* Machining Attributes */
 void SET_FEED_MODE(int spindle, int mode)
 {
@@ -369,7 +457,51 @@ void ARC_FEED(int /*line_number*/,
   _sai._program_position_b = b; /*BB*/
   _sai._program_position_c = c; /*CC*/
 }
-
+// 重载
+void ARC_FEED(int /*line_number*/,
+ double first_end, double second_end,
+ double first_axis, double second_axis, int rotation, double axis_end_point
+ , double a /*AA*/
+ , double b /*BB*/
+ , double c /*CC*/
+ , double /*u*/, double /*v*/, double /*w*/,double extra_axis[MAX_AXIS]
+)
+{
+  ECHO_WITH_ARGS("%.4f, %.4f, %.4f, %.4f, %d, %.4f"
+         ", %.4f" /*AA*/
+         ", %.4f" /*BB*/
+         ", %.4f" /*CC*/
+         , first_end, second_end, first_axis, second_axis,
+         rotation, axis_end_point
+         , a /*AA*/
+         , b /*BB*/
+         , c /*CC*/
+         );
+  if (_sai._active_plane == CANON_PLANE::XY)
+    {
+      _sai._program_position_x = first_end;
+      _sai._program_position_y = second_end;
+      _sai._program_position_z = axis_end_point;
+    }
+  else if (_sai._active_plane == CANON_PLANE::YZ)
+    {
+      _sai._program_position_x = axis_end_point;
+      _sai._program_position_y = first_end;
+      _sai._program_position_z = second_end;
+    }
+  else /* if (_active_plane == CANON_PLANE::XZ) */
+    {
+      _sai._program_position_x = second_end;
+      _sai._program_position_y = axis_end_point;
+      _sai._program_position_z = first_end;
+    }
+  _sai._program_position_a = a; /*AA*/
+  _sai._program_position_b = b; /*BB*/
+  _sai._program_position_c = c; /*CC*/
+  for (int i = 6; i < MAX_AXIS; i++) {
+    *(_sai._program_position[i]) = extra_axis[i];
+  }
+}
 void STRAIGHT_FEED(int /*line_number*/,
  double x, double y, double z
  , double a /*AA*/
@@ -394,7 +526,35 @@ void STRAIGHT_FEED(int /*line_number*/,
   _sai._program_position_b = b; /*BB*/
   _sai._program_position_c = c; /*CC*/
 }
-
+// 
+// 重载
+void STRAIGHT_FEED(int /*line_number*/,
+ double x, double y, double z
+ , double a /*AA*/
+ , double b /*BB*/
+ , double c /*CC*/
+ , double /*u*/, double /*v*/, double /*w*/,double extra_axis[MAX_AXIS]
+)
+{
+  ECHO_WITH_ARGS("%.4f, %.4f, %.4f"
+         ", %.4f" /*AA*/
+         ", %.4f" /*BB*/
+         ", %.4f" /*CC*/
+         , x, y, z
+         , a /*AA*/
+         , b /*BB*/
+         , c /*CC*/
+         );
+  _sai._program_position_x = x;
+  _sai._program_position_y = y;
+  _sai._program_position_z = z;
+  _sai._program_position_a = a; /*AA*/
+  _sai._program_position_b = b; /*BB*/
+  _sai._program_position_c = c; /*CC*/
+  for (int i = 6; i < MAX_AXIS; i++) {
+    *(_sai._program_position[i]) = extra_axis[i];
+  }
+}
 
 /* This models backing the probe off 0.01 inch or 0.254 mm from the probe
 point towards the previous location after the probing, if the probe
@@ -443,7 +603,54 @@ void STRAIGHT_PROBE(int /*line_number*/,
   _sai._program_position_b = b; /*BB*/
   _sai._program_position_c = c; /*CC*/
 }
+// 重载
+void STRAIGHT_PROBE(int /*line_number*/,
+ double x, double y, double z
+ , double a /*AA*/
+ , double b /*BB*/
+ , double c /*CC*/
+ , double /*u*/, double /*v*/, double /*w*/,double extra_axis[MAX_AXIS], unsigned char /*probe_type*/
+)
+{
+  double distance;
+  double dx, dy, dz;
+  double backoff;
 
+  dx = (_sai._program_position_x - x);
+  dy = (_sai._program_position_y - y);
+  dz = (_sai._program_position_z - z);
+  distance = sqrt((dx * dx) + (dy * dy) + (dz * dz));
+
+  ECHO_WITH_ARGS("%.4f, %.4f, %.4f"
+         ", %.4f" /*AA*/
+         ", %.4f" /*BB*/
+         ", %.4f" /*CC*/
+         , x, y, z
+         , a /*AA*/
+         , b /*BB*/
+         , c /*CC*/
+         );
+  _sai._probe_position_x = x;
+  _sai._probe_position_y = y;
+  _sai._probe_position_z = z;
+  _sai._probe_position_a = a; /*AA*/
+  _sai._probe_position_b = b; /*BB*/
+  _sai._probe_position_c = c; /*CC*/
+  if (distance != 0)
+    {
+      backoff = ((_sai._length_unit_type == CANON_UNITS_MM) ? 0.254 : 0.01);
+      _sai._program_position_x = (x + (backoff * (dx / distance)));
+      _sai._program_position_y = (y + (backoff * (dy / distance)));
+      _sai._program_position_z = (z + (backoff * (dz / distance)));
+    }
+  _sai._program_position_a = a; /*AA*/
+  _sai._program_position_b = b; /*BB*/
+  _sai._program_position_c = c; /*CC*/
+
+  for (int i = 6; i < MAX_AXIS; i++) {
+    *(_sai._program_position[i]) = extra_axis[i];
+  }
+}
 
 void RIGID_TAP(int /*line_number*/, double x, double y, double z, double /*scale*/)
 {
@@ -835,7 +1042,11 @@ double GET_EXTERNAL_POSITION_Z()
 {
   return _sai._program_position_z;
 }
-
+// 新增
+double GET_EXTERNAL_POSITION_32(int index)
+{
+  return *(_sai._program_position[index]);
+}
 // XXX fix sai for uvw
 double GET_EXTERNAL_POSITION_U()
 {
@@ -908,7 +1119,11 @@ double GET_EXTERNAL_PROBE_POSITION_Z()
 {
   return _sai._probe_position_z;
 }
-
+// 新增
+double GET_EXTERNAL_PROBE_POSITION_32(int index)
+{
+  return *(_sai._probe_position[index]);
+}
 /* Returns the value for any analog non-contact probing. */
 /* This is a dummy of a dummy, returning a useless value. */
 /* It is not expected this will ever be called. */
@@ -1100,6 +1315,9 @@ EmcPose GET_EXTERNAL_OFFSETS() {
     e.u      = 0;
     e.v      = 0;
     e.w      = 0;
+    for (int i = 0; i < MAX_AXIS; i++) {
+        e.extra_axis[i] = 0;
+    }
     return e;
 };
 
@@ -1168,6 +1386,11 @@ StandaloneInterpInternals::StandaloneInterpInternals() :
   _program_position_x(0),
   _program_position_y(0),
   _program_position_z(0),
+  // 新增
+  _probe_position_extra({0}),
+  _g5x_extra({0}),
+  _g92_extra({0}),
+  _program_position_extra({0}),
   _spindle_speed{0},
   _spindle_turning{CANON_STOPPED},
   _pockets_max(CANON_POCKETS_MAX),
@@ -1184,7 +1407,51 @@ StandaloneInterpInternals::StandaloneInterpInternals() :
   _tool_offset({}),
   _toolchanger_fault(false),
   _toolchanger_reason(0)
+  
 {
+  // 新增
+  // probe 映射
+  _probe_position[0] = &_probe_position_x;
+  _probe_position[1] = &_probe_position_y;
+  _probe_position[2] = &_probe_position_z;
+  _probe_position[3] = &_probe_position_a;
+  _probe_position[4] = &_probe_position_b;
+  _probe_position[5] = &_probe_position_c;
+  for (int i = 6; i < MAX_AXIS; i++) {
+    _probe_position[i] = &_probe_position_extra[i - 6];
+  }
+  // G5x 映射
+  _g5x[0] = &_g5x_x;
+  _g5x[1] = &_g5x_y;
+  _g5x[2] = &_g5x_z;
+  _g5x[3] = &_g5x_a;
+  _g5x[4] = &_g5x_b;
+  _g5x[5] = &_g5x_c;
+  for (int i = 6; i < MAX_AXIS; i++) {
+    _g5x[i] = &_g5x_extra[i - 6];
+  }
+
+  // G92 映射
+  _g92[0] = &_g92_x;
+  _g92[1] = &_g92_y;
+  _g92[2] = &_g92_z;
+  _g92[3] = &_g92_a;
+  _g92[4] = &_g92_b;
+  _g92[5] = &_g92_c;
+  for (int i = 6; i < MAX_AXIS; i++) {
+    _g92[i] = &_g92_extra[i - 6];
+  }
+
+  // 程序位置映射
+  _program_position[0] = &_program_position_x;
+  _program_position[1] = &_program_position_y;
+  _program_position[2] = &_program_position_z;
+  _program_position[3] = &_program_position_a;
+  _program_position[4] = &_program_position_b;
+  _program_position[5] = &_program_position_c;
+  for (int i = 6; i < MAX_AXIS; i++) {
+    _program_position[i] = &_program_position_extra[i - 6];
+  }
 }
 void UPDATE_TAG(const StateTag& /*tag*/){
     //Do nothing

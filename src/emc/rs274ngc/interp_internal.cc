@@ -427,7 +427,6 @@ int Interp::refresh_actual_position(setup_pointer settings)
   settings->current_position[6] = GET_EXTERNAL_POSITION_U();
   settings->current_position[7] = GET_EXTERNAL_POSITION_V();
   settings->current_position[8] = GET_EXTERNAL_POSITION_W();
-
   return INTERP_OK;
 }
 

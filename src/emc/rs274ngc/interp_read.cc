@@ -1211,7 +1211,7 @@ int Interp::read_one_item(
 
   letter = line[*counter];      /* check if in array range */
   CHKS(((letter < ' ') || (letter > 'z')),
-	_("Bad character '\\%03o' used"), (unsigned char)letter);
+	_("Bad character1 '\\%03o' used"), (unsigned char)letter);
   //新增：处理双字母轴的逻辑
   {
         // guard: 确保不会越界访问 line[*counter + 1]
@@ -1259,7 +1259,7 @@ int Interp::read_one_item(
   function_pointer = _readers[(int) letter]; /* Find the function pointer in the array */
   CHKS((function_pointer == 0),
 	(!isprint(letter) || isspace(letter)) ?
-	    _("Bad character '\\%03o' used") : _("Bad character '%c' used"), letter);
+	    _("Bad character2 '\\%03o' used") : _("Bad character2 '%c' used"), letter);
   CHP((*this.*function_pointer)(line, counter, block, parameters)); /* Call the function */ 
   return INTERP_OK;
 }

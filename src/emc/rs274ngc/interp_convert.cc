@@ -5716,6 +5716,9 @@ int Interp::convert_straight(int move,   //!< either G_0 or G_1
     } else ERS("BUG: Invalid plane for cutter compensation");
     CHP(status);
   } else if (move == G_0) {
+    end_extra_axis[6] = u_end;
+    end_extra_axis[7] = v_end;
+    end_extra_axis[8] = w_end;
     STRAIGHT_TRAVERSE(block->line_number, end_x, end_y, end_z,
                       AA_end, BB_end, CC_end,
                       u_end, v_end, w_end,
@@ -5724,6 +5727,9 @@ int Interp::convert_straight(int move,   //!< either G_0 or G_1
     settings->current_position[1] = end_y;
     settings->current_position[2] = end_z;
   } else if (move == G_1) {
+    end_extra_axis[6] = u_end;
+    end_extra_axis[7] = v_end;
+    end_extra_axis[8] = w_end;
     STRAIGHT_FEED(block->line_number, end_x, end_y, end_z,
                   AA_end, BB_end, CC_end,
                   u_end, v_end, w_end,
@@ -6768,7 +6774,9 @@ int Interp::convert_tool_change(setup_pointer settings)  //!< pointer to machine
           issue_straight_index(4,settings->b_indexer_jnum, BB_end, -1, settings);
       if (CC_end != settings->current_position[5] && (-1 != settings->c_indexer_jnum) )
           issue_straight_index(5,settings->c_indexer_jnum, CC_end, -1, settings);
-
+      axis_end[6] = u_end;
+      axis_end[7] = v_end;
+      axis_end[8] = w_end;
       STRAIGHT_TRAVERSE(-1, end_x, end_y, end_z,
                         AA_end, BB_end, CC_end,
                         u_end, v_end, w_end,axis_end);

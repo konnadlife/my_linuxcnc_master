@@ -42,6 +42,9 @@ CANON_POSITION::CANON_POSITION(const EmcPose &_pos) {
     this->u = _pos.u;
     this->v = _pos.v;
     this->w = _pos.w;
+    for (int i = 0; i < MAX_AXIS; i++) {
+        this->extra_axis[i] = _pos.extra_axis[i];
+    }
 }
 
 CANON_POSITION::CANON_POSITION(PM_CARTESIAN const &xyz) :
@@ -71,6 +74,13 @@ CANON_POSITION::CANON_POSITION(PM_CARTESIAN const &xyz, PM_CARTESIAN const &abc)
 }
 
 bool CANON_POSITION::operator==(const CANON_POSITION &o) const {
+    bool temp_flag_for32 = true;
+    for (int i = 9; i < MAX_AXIS; i++) {
+        if (this->extra_axis[i] != o.extra_axis[i]) {
+            temp_flag_for32 = false;
+            break;
+        }
+    }
     return(this->x == o.x &&
             this->y == o.y &&
             this->z == o.z &&
@@ -79,9 +89,17 @@ bool CANON_POSITION::operator==(const CANON_POSITION &o) const {
             this->c == o.c &&
             this->u == o.u &&
             this->v == o.v &&
-            this->w == o.w);
+            this->w == o.w &&
+            temp_flag_for32);
 }
 bool CANON_POSITION::operator!=(const CANON_POSITION &o) const {
+    bool temp_flag_for32 = false;
+    for (int i = 9; i < MAX_AXIS; i++) {
+        if (this->extra_axis[i] != o.extra_axis[i]) {
+            temp_flag_for32 = true;
+            break;
+        }
+    }
     return(this->x != o.x ||
             this->y != o.y ||
             this->z != o.z ||
@@ -90,7 +108,8 @@ bool CANON_POSITION::operator!=(const CANON_POSITION &o) const {
             this->c != o.c ||
             this->u != o.u ||
             this->v != o.v ||
-            this->w != o.w);
+            this->w != o.w ||
+            temp_flag_for32);
 }
 CANON_POSITION & CANON_POSITION::operator+=(const CANON_POSITION &o) {
     this->x += o.x;
@@ -102,6 +121,9 @@ CANON_POSITION & CANON_POSITION::operator+=(const CANON_POSITION &o) {
     this->u += o.u;
     this->v += o.v;
     this->w += o.w;
+    for (int i = 0; i < MAX_AXIS; i++) {
+        this->extra_axis[i] += o.extra_axis[i];
+    }
     return *this;
 }
 CANON_POSITION & CANON_POSITION::operator+=(const EmcPose &o) {
@@ -114,6 +136,9 @@ CANON_POSITION & CANON_POSITION::operator+=(const EmcPose &o) {
     this->u += o.u;
     this->v += o.v;
     this->w += o.w;
+    for (int i = 0; i < MAX_AXIS; i++) {
+        this->extra_axis[i] += o.extra_axis[i];
+    }
     return *this;
 }
 
@@ -138,6 +163,9 @@ CANON_POSITION & CANON_POSITION::operator-=(const CANON_POSITION &o) {
     this->u -= o.u;
     this->v -= o.v;
     this->w -= o.w;
+    for (int i = 0; i < MAX_AXIS; i++) {
+        this->extra_axis[i] -= o.extra_axis[i];
+    }
     return *this;
 }
 
@@ -151,6 +179,9 @@ CANON_POSITION & CANON_POSITION::operator-=(const EmcPose &o) {
     this->u -= o.u;
     this->v -= o.v;
     this->w -= o.w;
+    for (int i = 0; i < MAX_AXIS; i++) {
+        this->extra_axis[i] -= o.extra_axis[i];
+    }
     return *this;
 }
 
@@ -175,6 +206,9 @@ double CANON_POSITION::max() const{
     res = fmax(res, this->u);
     res = fmax(res, this->v);
     res = fmax(res, this->w);
+    for (int i = 9; i < MAX_AXIS; i++) {
+        res = fmax(res, this->extra_axis[i]);
+    }
     return res;
 }
 
@@ -189,6 +223,9 @@ const CANON_POSITION CANON_POSITION::abs() const{
     result.u = fabs(this->u);
     result.v = fabs(this->v);
     result.w = fabs(this->w);
+    for (int i = 9; i < MAX_AXIS; i++) {
+        result.extra_axis[i] = fabs(this->extra_axis[i]);
+    }
     return result;
 }
 
@@ -209,6 +246,9 @@ const EmcPose CANON_POSITION::toEmcPose() const {
     out.u = this->u;
     out.v = this->v;
     out.w = this->w;
+    for (int i = 0; i < MAX_AXIS; i++) {
+        out.extra_axis[i] = this->extra_axis[i];
+    }
     return out;
 }
 

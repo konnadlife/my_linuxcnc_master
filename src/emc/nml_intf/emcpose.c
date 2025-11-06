@@ -110,7 +110,37 @@ int emcPoseToPmCartesian(EmcPose const * const pose,
     uvw->z = pose->w;
     return EMCPOSE_ERR_OK;
 }
+// 新增
+int emcPoseToPmCartesian_extraaxis(
+        EmcPose const * const pose,
+        PmCartesian * const xyz,
+        PmCartesian * const abc,
+        PmCartesian * const uvw,
+        PmCartesian * const extra,
+        int *extraCount)
+{
+#ifdef EMCPOSE_PEDANTIC
+    if (!pose || !xyz || !abc || !uvw || !extra || !extraCount)
+        return EMCPOSE_ERR_INPUT_MISSING;
+#endif
 
+    // 原有部分
+    *xyz = pose->tran;
+    abc->x = pose->a; abc->y = pose->b; abc->z = pose->c;
+    uvw->x = pose->u; uvw->y = pose->v; uvw->z = pose->w;
+
+    // 新增部分
+    int n = sizeof(pose->extra_axis)-9;
+    *extraCount = n;
+
+    for (int i = 0; i < n; i += 3) {
+        extra[i/3].x = pose->extra[i];
+        extra[i/3].y = (i+1 < n) ? pose->extra[i+1] : 0.0;
+        extra[i/3].z = (i+2 < n) ? pose->extra[i+2] : 0.0;
+    }
+
+    return EMCPOSE_ERR_OK;
+}
 
 /**
  * Collect PmCartesian elements into 9D EmcPose structure.

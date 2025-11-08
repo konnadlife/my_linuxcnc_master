@@ -75,7 +75,7 @@ typedef struct {
     PmCartLine abc;
     PmCartLine uvw;
     PmCartLine extra[8]; // 支持最多 32轴（9+8*3=33）
-    int extraCount=23;      // 实际使用的额外组数
+    int extraCount;      // 实际使用的额外组数
 } PmLine9;
 
 typedef struct {

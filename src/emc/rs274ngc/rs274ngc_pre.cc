@@ -133,6 +133,15 @@ Interp::Interp()
     _setup.init_once = 1;  
   //新增：双字母轴映射
   axis_name_to_index.clear();
+  axis_name_to_index["x"] = 0;    // AXIS_INDEX_X
+  axis_name_to_index["y"] = 1;    // AXIS_INDEX_Y 
+  axis_name_to_index["z"] = 2;    // AXIS_INDEX_Z
+  axis_name_to_index["a"] = 3;    // AXIS_INDEX_A
+  axis_name_to_index["b"] = 4;    // AXIS_INDEX_B
+  axis_name_to_index["c"] = 5;    // AXIS_INDEX_C
+  axis_name_to_index["u"] = 6;    // AXIS_INDEX_U
+  axis_name_to_index["v"] = 7;    // AXIS_INDEX_V
+  axis_name_to_index["w"] = 8;    // AXIS_INDEX_W
   axis_name_to_index["aa"] = 9;   // AXIS_INDEX_AA
   axis_name_to_index["bb"] = 10;  // AXIS_INDEX_BB
   axis_name_to_index["cc"] = 11;  // AXIS_INDEX_CC

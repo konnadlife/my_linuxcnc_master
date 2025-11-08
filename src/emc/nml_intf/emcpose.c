@@ -134,9 +134,9 @@ int emcPoseToPmCartesian_extraaxis(
     *extraCount = n;
 
     for (int i = 0; i < n; i += 3) {
-        extra[i/3].x = pose->extra[i];
-        extra[i/3].y = (i+1 < n) ? pose->extra[i+1] : 0.0;
-        extra[i/3].z = (i+2 < n) ? pose->extra[i+2] : 0.0;
+        extra[i/3].x = pose->extra_axis[i+9];
+        extra[i/3].y = (i+1 < n) ? pose->extra_axis[i+1+9] : 0.0;
+        extra[i/3].z = (i+2 < n) ? pose->extra_axis[i+2+9] : 0.0;
     }
 
     return EMCPOSE_ERR_OK;

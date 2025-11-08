@@ -412,95 +412,95 @@ void SET_G92_OFFSET(double x, double y, double z,
     if(result == NULL) interp_error ++;
     Py_XDECREF(result);
 }
-// 新增 函数重载
-// void ARC_FEED(int line_number,
-//               double first_end, double second_end, double first_axis,
-//               double second_axis, int rotation, double axis_end_point,
-//               double a_position, double b_position, double c_position,
-//               double u_position, double v_position, double w_position,double axis32_position[MAX_AXIS]) {
-//     // XXX: set _pos_*
-//     if(metric) {
-//         first_end /= 25.4;
-//         second_end /= 25.4;
-//         first_axis /= 25.4;
-//         second_axis /= 25.4;
-//         axis_end_point /= 25.4;
-//         u_position /= 25.4;
-//         v_position /= 25.4;
-//         w_position /= 25.4;
-//     }
-//     maybe_new_line(line_number);
-//     if(interp_error) return;
-//     PyObject *result =
-//         callmethod(callback, "arc_feed", "ffffifffffff",
-//                             first_end, second_end, first_axis, second_axis,
-//                             rotation, axis_end_point, 
-//                             a_position, b_position, c_position,
-//                             u_position, v_position, w_position);
-//     if(result == NULL) interp_error ++;
-//     Py_XDECREF(result);
-// }
+//新增 函数重载
+void ARC_FEED(int line_number,
+              double first_end, double second_end, double first_axis,
+              double second_axis, int rotation, double axis_end_point,
+              double a_position, double b_position, double c_position,
+              double u_position, double v_position, double w_position,double axis32_position[MAX_AXIS]) {
+    // XXX: set _pos_*
+    if(metric) {
+        first_end /= 25.4;
+        second_end /= 25.4;
+        first_axis /= 25.4;
+        second_axis /= 25.4;
+        axis_end_point /= 25.4;
+        u_position /= 25.4;
+        v_position /= 25.4;
+        w_position /= 25.4;
+    }
+    maybe_new_line(line_number);
+    if(interp_error) return;
+    PyObject *result =
+        callmethod(callback, "arc_feed", "ffffifffffff",
+                            first_end, second_end, first_axis, second_axis,
+                            rotation, axis_end_point, 
+                            a_position, b_position, c_position,
+                            u_position, v_position, w_position);
+    if(result == NULL) interp_error ++;
+    Py_XDECREF(result);
+}
 
-// void STRAIGHT_FEED(int line_number,
-//                    double x, double y, double z,
-//                    double a, double b, double c,
-//                    double u, double v, double w,double axis32_position[MAX_AXIS]) {
-//     _pos_x=x; _pos_y=y; _pos_z=z; 
-//     _pos_a=a; _pos_b=b; _pos_c=c;
-//     _pos_u=u; _pos_v=v; _pos_w=w;
-//     if(metric) { x /= 25.4; y /= 25.4; z /= 25.4; u /= 25.4; v /= 25.4; w /= 25.4; }
-//     maybe_new_line(line_number);
-//     if(interp_error) return;
-//     PyObject *result =
-//         callmethod(callback, "straight_feed", "fffffffff",
-//                             x, y, z, a, b, c, u, v, w);
-//     if(result == NULL) interp_error ++;
-//     Py_XDECREF(result);
-// }
+void STRAIGHT_FEED(int line_number,
+                   double x, double y, double z,
+                   double a, double b, double c,
+                   double u, double v, double w,double axis32_position[MAX_AXIS]) {
+    _pos_x=x; _pos_y=y; _pos_z=z; 
+    _pos_a=a; _pos_b=b; _pos_c=c;
+    _pos_u=u; _pos_v=v; _pos_w=w;
+    if(metric) { x /= 25.4; y /= 25.4; z /= 25.4; u /= 25.4; v /= 25.4; w /= 25.4; }
+    maybe_new_line(line_number);
+    if(interp_error) return;
+    PyObject *result =
+        callmethod(callback, "straight_feed", "fffffffff",
+                            x, y, z, a, b, c, u, v, w);
+    if(result == NULL) interp_error ++;
+    Py_XDECREF(result);
+}
 
-// void STRAIGHT_TRAVERSE(int line_number,
-//                        double x, double y, double z,
-//                        double a, double b, double c,
-//                        double u, double v, double w,double axis32_position[MAX_AXIS]) {
-//     _pos_x=x; _pos_y=y; _pos_z=z; 
-//     _pos_a=a; _pos_b=b; _pos_c=c;
-//     _pos_u=u; _pos_v=v; _pos_w=w;
-//     if(metric) { x /= 25.4; y /= 25.4; z /= 25.4; u /= 25.4; v /= 25.4; w /= 25.4; }
-//     maybe_new_line(line_number);
-//     if(interp_error) return;
-//     PyObject *result =
-//         callmethod(callback, "straight_traverse", "fffffffff",
-//                             x, y, z, a, b, c, u, v, w);
-//     if(result == NULL) interp_error ++;
-//     Py_XDECREF(result);
-// }
+void STRAIGHT_TRAVERSE(int line_number,
+                       double x, double y, double z,
+                       double a, double b, double c,
+                       double u, double v, double w,double axis32_position[MAX_AXIS]) {
+    _pos_x=x; _pos_y=y; _pos_z=z; 
+    _pos_a=a; _pos_b=b; _pos_c=c;
+    _pos_u=u; _pos_v=v; _pos_w=w;
+    if(metric) { x /= 25.4; y /= 25.4; z /= 25.4; u /= 25.4; v /= 25.4; w /= 25.4; }
+    maybe_new_line(line_number);
+    if(interp_error) return;
+    PyObject *result =
+        callmethod(callback, "straight_traverse", "fffffffff",
+                            x, y, z, a, b, c, u, v, w);
+    if(result == NULL) interp_error ++;
+    Py_XDECREF(result);
+}
 
-// void SET_G5X_OFFSET(int g5x_index,
-//                     double x, double y, double z,
-//                     double a, double b, double c,
-//                     double u, double v, double w,double axis32_position[MAX_AXIS]) {
-//     if(metric) { x /= 25.4; y /= 25.4; z /= 25.4; u /= 25.4; v /= 25.4; w /= 25.4; }
-//     maybe_new_line();
-//     if(interp_error) return;
-//     PyObject *result =
-//         callmethod(callback, "set_g5x_offset", "ifffffffff",
-//                             g5x_index, x, y, z, a, b, c, u, v, w);
-//     if(result == NULL) interp_error ++;
-//     Py_XDECREF(result);
-// }
+void SET_G5X_OFFSET(int g5x_index,
+                    double x, double y, double z,
+                    double a, double b, double c,
+                    double u, double v, double w,double axis32_position[MAX_AXIS]) {
+    if(metric) { x /= 25.4; y /= 25.4; z /= 25.4; u /= 25.4; v /= 25.4; w /= 25.4; }
+    maybe_new_line();
+    if(interp_error) return;
+    PyObject *result =
+        callmethod(callback, "set_g5x_offset", "ifffffffff",
+                            g5x_index, x, y, z, a, b, c, u, v, w);
+    if(result == NULL) interp_error ++;
+    Py_XDECREF(result);
+}
 
-// void SET_G92_OFFSET(double x, double y, double z,
-//                     double a, double b, double c,
-//                     double u, double v, double w,double axis32_position[MAX_AXIS]) {
-//     if(metric) { x /= 25.4; y /= 25.4; z /= 25.4; u /= 25.4; v /= 25.4; w /= 25.4; }
-//     maybe_new_line();
-//     if(interp_error) return;
-//     PyObject *result =
-//         callmethod(callback, "set_g92_offset", "fffffffff",
-//                             x, y, z, a, b, c, u, v, w);
-//     if(result == NULL) interp_error ++;
-//     Py_XDECREF(result);
-// }
+void SET_G92_OFFSET(double x, double y, double z,
+                    double a, double b, double c,
+                    double u, double v, double w,double axis32_position[MAX_AXIS]) {
+    if(metric) { x /= 25.4; y /= 25.4; z /= 25.4; u /= 25.4; v /= 25.4; w /= 25.4; }
+    maybe_new_line();
+    if(interp_error) return;
+    PyObject *result =
+        callmethod(callback, "set_g92_offset", "fffffffff",
+                            x, y, z, a, b, c, u, v, w);
+    if(result == NULL) interp_error ++;
+    Py_XDECREF(result);
+}
 void SET_XY_ROTATION(double t) {
     maybe_new_line();
     if(interp_error) return;

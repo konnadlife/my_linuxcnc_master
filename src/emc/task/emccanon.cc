@@ -49,6 +49,7 @@
   */
 
 #include "config.h"
+#include <iterator>
 #include <stdio.h>
 #include <stdarg.h>
 #include <math.h>
@@ -153,6 +154,21 @@ static void flush_segments(void);
  */
 static inline void tag_and_send(std::unique_ptr<EMC_TRAJ_CMD_MSG> &&msg, StateTag const &tag) {
     msg->tag = tag;
+    // 判断是否是 EMC_TRAJ_LINEAR_MOVE
+    // if (msg->_type == EMC_TRAJ_LINEAR_MOVE_TYPE) {
+    //     auto linearMove = static_cast<EMC_TRAJ_LINEAR_MOVE*>(msg.get());
+    //     printf("EMC_TRAJ_LINEAR_MOVE end:\n");
+    //     printf("  x: %f, y: %f, z: %f\n", linearMove->end.tran.x, linearMove->end.tran.y, linearMove->end.tran.z);
+    //     printf("  a: %f, b: %f, c: %f\n", linearMove->end.a, linearMove->end.b, linearMove->end.c);
+    //     printf("  u: %f, v: %f, w: %f\n", linearMove->end.u, linearMove->end.v, linearMove->end.w);
+
+    //     printf("  extra_axis: ");
+    //     for (int i = 0; i < MAX_AXIS; i++) {
+    //         printf("%f ", linearMove->end.extra_axis[i]);
+    //     }
+    //     printf("\n");
+    // }
+
     interp_list.append(std::move(msg));
 }
 
@@ -277,6 +293,7 @@ static void rotate_and_offset_pos(double &x, double &y, double &z, double &a, do
     for (int i = 0; i < MAX_AXIS; i++) {
         extra_axis[i] += canon.g92Offset.extra_axis[i];
     }
+
     rotate(x, y, canon.xy_rotation);
 
     x += canon.g5xOffset.x;
@@ -291,7 +308,6 @@ static void rotate_and_offset_pos(double &x, double &y, double &z, double &a, do
     for (int i = 0; i < MAX_AXIS; i++) {
         extra_axis[i] += canon.g5xOffset.extra_axis[i];
     }
-
     x += canon.toolOffset.tran.x;
     y += canon.toolOffset.tran.y;
     z += canon.toolOffset.tran.z;
@@ -611,7 +627,11 @@ void SET_G5X_OFFSET(int index,
                     double a, double b, double c,
                     double u, double v, double w, double extra_axis[MAX_AXIS])
 {
-    CANON_POSITION pos(x,y,z,a,b,c,u,v,w,extra_axis);
+    // 在函数内部创建 extra_axis 副本
+    double extra_axis_copy[MAX_AXIS];
+    for (int i = 0; i < MAX_AXIS; ++i)
+        extra_axis_copy[i] = extra_axis[i];
+    CANON_POSITION pos(x,y,z,a,b,c,u,v,w,extra_axis_copy);
     from_prog(pos);
     /* convert to mm units */
     canon.g5xOffset = pos;
@@ -1451,7 +1471,8 @@ linkable(double x, double y, double z,
     if(canon.motionMode != CANON_CONTINUOUS || canon.naivecamTolerance == 0)
         return false;
     //FIXME make this length controlled elsewhere?
-    if(chained_points.size() > 100) return false;
+    // 修改 100改成500
+    if(chained_points.size() > 500) return false;
 
     //If ABCUVW motion, then the tangent calculation fails?
     // TODO is there a fundamental reason that we can't handle 9D motion here?
@@ -1478,7 +1499,45 @@ linkable(double x, double y, double z,
     }
     return true;
 }
+static bool
+linkable(double x, double y, double z, 
+         double a, double b, double c, 
+         double u, double v, double w,double extra_axis[MAX_AXIS]) {
+    struct pt &pos = chained_points.back();
+    if(canon.motionMode != CANON_CONTINUOUS || canon.naivecamTolerance == 0)
+        return false;
+    //FIXME make this length controlled elsewhere?
+    // 修改 100改成500
+    if(chained_points.size() > 500) return false;
 
+    //If ABCUVW motion, then the tangent calculation fails?
+    // TODO is there a fundamental reason that we can't handle 9D motion here?
+    if(a != pos.a) return false;
+    if(b != pos.b) return false;
+    if(c != pos.c) return false;
+    if(u != pos.u) return false;
+    if(v != pos.v) return false;
+    if(w != pos.w) return false;
+    
+    bool temp32 = true;
+    for (int i = 0; i < MAX_AXIS; i++) {
+        if (extra_axis[i] != pos.extra_axis[i]) temp32 = false;
+    }
+    if(x==canon.endPoint.x && y==canon.endPoint.y && z==canon.endPoint.z && temp32) return false;
+    for(std::vector<struct pt>::iterator it = chained_points.begin();
+            it != chained_points.end(); ++it) {
+        PM_CARTESIAN M(x-canon.endPoint.x, y-canon.endPoint.y, z-canon.endPoint.z),
+                     B(canon.endPoint.x, canon.endPoint.y, canon.endPoint.z),
+                     P(it->x, it->y, it->z);
+        double t0 = dot(M, P-B) / dot(M, M);
+        if(t0 < 0) t0 = 0;
+        if(t0 > 1) t0 = 1;
+
+        double D = mag(P - (B + t0 * M));
+        if(D > canon.naivecamTolerance) return false;
+    }
+    return true;
+}
 static void
 see_segment(int line_number,
 	    const StateTag& tag,
@@ -1502,7 +1561,33 @@ see_segment(int line_number,
         flush_segments();
     }
 }
+static void
+see_segment(int line_number,
+	    const StateTag& tag,
+	    double x, double y, double z, 
+            double a, double b, double c,
+            double u, double v, double w,
+            double extra_axis[MAX_AXIS]) {
+    bool changed_abc = (a != canon.endPoint.a)
+        || (b != canon.endPoint.b)
+        || (c != canon.endPoint.c);
 
+    bool changed_uvw = (u != canon.endPoint.u)
+        || (v != canon.endPoint.v)
+        || (w != canon.endPoint.w);
+
+    if(!chained_points.empty() && !linkable(x, y, z, a, b, c, u, v, w, extra_axis)) {
+        flush_segments();
+    }
+    pt pos = {x, y, z, a, b, c, u, v, w, line_number, tag};
+    for(int i = 0; i < MAX_AXIS; i++) {
+        pos.extra_axis[i] = extra_axis[i];  // 逐个复制数组元素
+    }
+    chained_points.push_back(pos);
+    if(changed_abc || changed_uvw) {
+        flush_segments();
+    }
+}
 void FINISH() {
     flush_segments();
 }
@@ -1544,7 +1629,6 @@ void STRAIGHT_TRAVERSE(int line_number,
     int old_feed_mode = canon.feed_mode;
     if(canon.feed_mode)
 	STOP_SPEED_FEED_SYNCH();
-
     if(vel && acc)  {
         interp_list.set_line_number(line_number);
         tag_and_send(std::move(linearMoveMsg), _tag);
@@ -1573,9 +1657,12 @@ void STRAIGHT_TRAVERSE(int line_number,
         linearMoveMsg->type = EMC_MOTION_TYPE_INDEXROTARY;
     else
         linearMoveMsg->type = EMC_MOTION_TYPE_TRAVERSE;
-
-    from_prog(x,y,z,a,b,c,u,v,w,extra_axis);
-    rotate_and_offset_pos(x,y,z,a,b,c,u,v,w,extra_axis);
+    // 在函数内部创建 extra_axis 副本
+    double extra_axis_copy[MAX_AXIS];
+    for (int i = 0; i < MAX_AXIS; ++i)
+        extra_axis_copy[i] = extra_axis[i];
+    from_prog(x,y,z,a,b,c,u,v,w,extra_axis_copy);
+    rotate_and_offset_pos(x,y,z,a,b,c,u,v,w,extra_axis_copy);
 
     VelData veldata = getStraightVelocity(x, y, z, a, b, c, u, v, w, extra_axis);
     AccelData accdata = getStraightAcceleration(x, y, z, a, b, c, u, v, w, extra_axis);
@@ -1616,11 +1703,13 @@ void STRAIGHT_FEED(int line_number, double x, double y, double z, double a, doub
 {
     //EMC_TRAJ_LINEAR_MOVE linearMoveMsg;
     //linearMoveMsg.feed_mode = canon.feed_mode;
-
-    from_prog(x,y,z,a,b,c,u,v,w,extra_axis);
-    rotate_and_offset_pos(x,y,z,a,b,c,u,v,w,extra_axis);
-    // 只是可视化，因此不重载
-    see_segment(line_number, _tag, x, y, z, a, b, c, u, v, w);
+    // 在函数内部创建 extra_axis 副本
+    double extra_axis_copy[MAX_AXIS];
+    for (int i = 0; i < MAX_AXIS; ++i)
+        extra_axis_copy[i] = extra_axis[i];
+    from_prog(x,y,z,a,b,c,u,v,w,extra_axis_copy);
+    rotate_and_offset_pos(x,y,z,a,b,c,u,v,w,extra_axis_copy);
+    see_segment(line_number, _tag, x, y, z, a, b, c, u, v, w, extra_axis_copy);
 }
 
 void RIGID_TAP(int line_number, double x, double y, double z, double scale)
@@ -3872,6 +3961,7 @@ void INIT_CANON()
     canon.g5xOffset.u = 0.0;
     canon.g5xOffset.v = 0.0;
     canon.g5xOffset.w = 0.0;
+    for (int i = 0; i < static_cast<int>(std::size(canon.g5xOffset.extra_axis)); i++) canon.g5xOffset.extra_axis[i] = 0.0;
     canon.g92Offset.x = 0.0;
     canon.g92Offset.y = 0.0;
     canon.g92Offset.z = 0.0;
@@ -3881,6 +3971,7 @@ void INIT_CANON()
     canon.g92Offset.u = 0.0;
     canon.g92Offset.v = 0.0;
     canon.g92Offset.w = 0.0;
+    for (int i = 0; i < static_cast<int>(std::size(canon.g5xOffset.extra_axis)); i++) canon.g5xOffset.extra_axis[i] = 0.0;
     SELECT_PLANE(CANON_PLANE::XY);
     canonUpdateEndPoint(0, 0, 0, 0, 0, 0, 0, 0, 0);
     SET_NAIVECAM_TOLERANCE(0);

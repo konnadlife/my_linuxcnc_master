@@ -1392,7 +1392,7 @@ int emcTrajLinearMove(const EmcPose& end, int type, double vel, double ini_maxve
     emcmotCommand.command = EMCMOT_SET_LINE;
 
     emcmotCommand.pos = end;
-
+    // printf("x: %f, a: %d, AA: %d\n", end.tran.x, end.a, end.extra_axis[9]);
     emcmotCommand.id = TrajConfig.MotionId;
     emcmotCommand.tag = localEmcTrajTag;
     emcmotCommand.motion_type = type;

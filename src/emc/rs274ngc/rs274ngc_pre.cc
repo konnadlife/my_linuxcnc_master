@@ -1170,7 +1170,8 @@ int Interp::init()
                  _setup.origin_offset[5] ,
                  _setup.origin_offset[6] ,
                  _setup.origin_offset[7] ,
-                 _setup.origin_offset[8] );
+                 _setup.origin_offset[8] ,
+                 _setup.origin_offset);
 
   // Restore G92 offset if DISABLE_G92_PERSISTENCE not set in INI file.
   // This can't be done with the static _required_parameters[], where

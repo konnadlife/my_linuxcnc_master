@@ -555,7 +555,6 @@ void qc_scale(double scale) {
 }
 
 void dequeue_canons(setup_pointer settings) {
-
     if(debug_qc) printf("dequeueing: endpoint is now invalid\n");
     endpoint_valid = 0;
 
@@ -584,7 +583,8 @@ void dequeue_canons(setup_pointer settings) {
                           q.data.straight_feed.y, 
                           latheorigin_z(settings, q.data.straight_feed.z),
                           q.data.straight_feed.a, q.data.straight_feed.b, q.data.straight_feed.c, 
-                          q.data.straight_feed.u, q.data.straight_feed.v, q.data.straight_feed.w);
+                          q.data.straight_feed.u, q.data.straight_feed.v, q.data.straight_feed.w,
+                          q.data.straight_feed.extra_axis);
             break;
         case QSTRAIGHT_TRAVERSE:
             if(debug_qc) printf("issuing straight traverse lineno %d\n", q.data.straight_traverse.line_number);
@@ -593,7 +593,8 @@ void dequeue_canons(setup_pointer settings) {
                               q.data.straight_traverse.y,
                               latheorigin_z(settings, q.data.straight_traverse.z),
                               q.data.straight_traverse.a, q.data.straight_traverse.b, q.data.straight_traverse.c, 
-                              q.data.straight_traverse.u, q.data.straight_traverse.v, q.data.straight_traverse.w);
+                              q.data.straight_traverse.u, q.data.straight_traverse.v, q.data.straight_traverse.w,
+                              q.data.straight_traverse.extra_axis);
             break;
         case QSET_FEED_RATE:
             if(debug_qc) printf("issuing set feed rate\n");

@@ -619,6 +619,15 @@ int Interp::find_ends(block_pointer block,       //!< pointer to a block of RS27
 
     // 新增，处理扩展轴
     if(axis_end) {
+        axis_end[0] = *px;
+        axis_end[1] = *py;
+        axis_end[2] = *pz;
+        axis_end[3] = *AA_p;
+        axis_end[4] = *BB_p;
+        axis_end[5] = *CC_p;
+        axis_end[6] = *u_p;
+        axis_end[7] = *v_p;
+        axis_end[8] = *w_p;
         for (int i = 9; i < MAX_AXIS; ++i) {
             if (block->axis_flag[i]) {
                 if (block->g_modes[GM_MODAL_0] == G_53) {

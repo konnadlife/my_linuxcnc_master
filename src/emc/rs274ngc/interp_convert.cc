@@ -1927,7 +1927,8 @@ int Interp::convert_axis_offsets(int g_code,     //!< g_code being executed (mus
                    settings->offset[5],
                    settings->offset[6],
                    settings->offset[7],
-                   settings->offset[8]);
+                   settings->offset[8],
+                   settings->offset);
 
     pars[5211] = PROGRAM_TO_USER_LEN(settings->offset[0]);
     pars[5212] = PROGRAM_TO_USER_LEN(settings->offset[1]);
@@ -1956,8 +1957,11 @@ int Interp::convert_axis_offsets(int g_code,     //!< g_code being executed (mus
     for (int i = 9; i < MAX_AXIS; i++) {
       settings->current_position[i] = (settings->current_position[i] + settings->offset[i]);
     }
-
-    SET_G92_OFFSET(0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0);
+    double zero_extra[MAX_AXIS] = {0.0}; // 所有元素初始化为 0
+    SET_G92_OFFSET(0.0, 0.0, 0.0,
+                  0.0, 0.0, 0.0,
+                  0.0, 0.0, 0.0,
+                  zero_extra); // 传数组
 
     settings->offset[0] = 0.0;
     settings->offset[1] = 0.0;
@@ -2050,7 +2054,8 @@ int Interp::convert_axis_offsets(int g_code,     //!< g_code being executed (mus
                    settings->offset[5],
                    settings->offset[6],
                    settings->offset[7],
-                   settings->offset[8]);
+                   settings->offset[8],
+                   settings->offset);
   } else
     ERS(NCE_BUG_CODE_NOT_IN_G52_G92_SERIES);
 
@@ -2626,7 +2631,8 @@ int Interp::convert_coordinate_system(int g_code,        //!< g_code called (mus
                  settings->origin_offset[5],
                  settings->origin_offset[6],
                  settings->origin_offset[7],
-                 settings->origin_offset[8]);
+                 settings->origin_offset[8],
+                 settings->origin_offset);
 
   SET_G92_OFFSET(settings->offset[0],
                  settings->offset[1],
@@ -2636,7 +2642,8 @@ int Interp::convert_coordinate_system(int g_code,        //!< g_code called (mus
                  settings->offset[5],
                  settings->offset[6],
                  settings->offset[7],
-                 settings->offset[8]);
+                 settings->offset[8],
+                 settings->offset);
 
   SET_XY_ROTATION(settings->rotation_xy);
   return INTERP_OK;
@@ -5231,7 +5238,7 @@ int Interp::convert_setup(block_pointer block,   //!< pointer to a block of RS27
         settings->origin_offset[i] = extra_axis[i];
         settings->current_position[i] -= extra_axis[i];
     }
-    SET_G5X_OFFSET(p_int, x, y, z, a, b, c, u, v, w);
+    SET_G5X_OFFSET(p_int, x, y, z, a, b, c, u, v, w,extra_axis);
 
     rotate(&settings->current_position[0], &settings->current_position[1], - r);
     settings->rotation_xy = r;
@@ -5511,7 +5518,8 @@ int Interp::convert_stop(block_pointer block,    //!< pointer to a block of RS27
                    settings->origin_offset[5],
                    settings->origin_offset[6],
                    settings->origin_offset[7],
-                   settings->origin_offset[8]);
+                   settings->origin_offset[8],
+                   settings->origin_offset);
     SET_XY_ROTATION(settings->rotation_xy);
 
 /*2*/ if (settings->plane != CANON_PLANE::XY) {
@@ -5659,7 +5667,6 @@ int Interp::convert_straight(int move,   //!< either G_0 or G_1
   int status;
 
   settings->arc_not_allowed = false;
-
   if (move == G_1) {
     if (settings->feed_mode == FEED_MODE::UNITS_PER_MINUTE) {
       CHKS((settings->feed_rate == 0.0), NCE_CANNOT_DO_G1_WITH_ZERO_FEED_RATE);
@@ -5677,7 +5684,6 @@ int Interp::convert_straight(int move,   //!< either G_0 or G_1
   CHP(find_ends(block, settings, &end_x, &end_y, &end_z,
                 &AA_end, &BB_end, &CC_end, &u_end, &v_end, &w_end,
                 end_extra_axis));
-
   if (move == G_1) {
       inverse_time_rate_straight(end_x, end_y, end_z,
                                  AA_end, BB_end, CC_end,
@@ -5691,7 +5697,6 @@ int Interp::convert_straight(int move,   //!< either G_0 or G_1
 
   if ((settings->cutter_comp_side != CUTTER_COMP::OFF) &&    /* ! "== true" */
       (settings->cutter_comp_radius > 0.0)) {   /* radius always is >= 0 */
-
     CHKS((block->g_modes[GM_MODAL_0] == G_53),
         NCE_CANNOT_USE_G53_WITH_CUTTER_RADIUS_COMP);
 
@@ -5730,14 +5735,17 @@ int Interp::convert_straight(int move,   //!< either G_0 or G_1
     end_extra_axis[6] = u_end;
     end_extra_axis[7] = v_end;
     end_extra_axis[8] = w_end;
+    
     STRAIGHT_FEED(block->line_number, end_x, end_y, end_z,
                   AA_end, BB_end, CC_end,
                   u_end, v_end, w_end,
                   end_extra_axis);
+    // printf("end_x: %f end_AA: %f \n", end_x,  end_extra_axis[9]);
     settings->current_position[0] = end_x;
     settings->current_position[1] = end_y;
     settings->current_position[2] = end_z;
   } else if (move == G_33) {
+    
 	if (block->dollar_flag){
 		CHKS((block->dollar_number < 0 || block->dollar_number >= settings->num_spindles),
 				(_("Invalid spindle ($) number in G33 move")));

@@ -715,6 +715,7 @@ int pmLine9Init(PmLine9 * const line9,
                 xyz_fail,abc_fail,uvw_fail);
         return TP_ERR_FAIL;
     }
+    
     return TP_ERR_OK;
 }
 

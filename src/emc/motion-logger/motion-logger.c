@@ -327,8 +327,6 @@ int main(int argc, char* argv[]) {
         //
 
         emcmotStatus->head++;
-        printf("head3:%hhu", emcmotStatus->head);
-        fflush(stdout);
         switch (c->command) {
             case EMCMOT_ABORT:
                 log_print("ABORT\n");
@@ -702,8 +700,6 @@ int main(int argc, char* argv[]) {
         emcmotStatus->commandNumEcho = c->commandNum;
         emcmotStatus->commandStatus = EMCMOT_COMMAND_OK;
         emcmotStatus->tail = emcmotStatus->head;
-        printf("tail3:%hhu", emcmotStatus->tail);
-        fflush(stdout);
         rtapi_mutex_give(&emcmotStruct->command_mutex);
     }
 

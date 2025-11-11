@@ -33,8 +33,7 @@ int emcPoseToPmCartesian(EmcPose const * const pose,
         PmCartesian * const xyz, PmCartesian * const abc, PmCartesian * const uvw);
 // 新增
 int emcPoseToPmCartesian_extraaxis(EmcPose const * const pose,
-        PmCartesian * const xyz, PmCartesian * const abc, PmCartesian * const uvw,PmCartesian * const extra,
-        int *extraCount);
+        PmCartesian * const xyz, PmCartesian * const abc, PmCartesian * const uvw,PmCartesian * const extra);
 int pmCartesianToEmcPose(PmCartesian const * const xyz,
         PmCartesian const * const abc, PmCartesian const * const uvw, EmcPose * const pose);
 

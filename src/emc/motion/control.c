@@ -13,6 +13,7 @@
 * Copyright (c) 2004 All rights reserved.
 ********************************************************************/
 
+#include "emcmotcfg.h"
 #define SWITCHKINS_DEBUG
 #undef  SWITCHKINS_DEBUG
 
@@ -2135,7 +2136,11 @@ static void update_status(void)
     emcmotStatus->eoffset_pose.u      = axis_get_ext_offset_curr_pos(6);
     emcmotStatus->eoffset_pose.v      = axis_get_ext_offset_curr_pos(7);
     emcmotStatus->eoffset_pose.w      = axis_get_ext_offset_curr_pos(8);
-
+    if (EMCMOT_MAX_AXIS > 9) {
+        for (int i = 9; i < EMCMOT_MAX_AXIS; i++) {
+            emcmotStatus->eoffset_pose.extra_axis[i] += axis_get_ext_offset_curr_pos(i);
+        }
+    }
     emcmotStatus->external_offsets_applied = *(emcmot_hal_data->eoffset_active);
 
     for (dio = 0; dio < emcmotConfig->numDIO; dio++) {

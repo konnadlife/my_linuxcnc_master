@@ -21,6 +21,9 @@
 #include "spherical_arc.h"
 #include "blendmath.h"
 #include "axis.h"
+// 这个是C++的库，而这是C
+// #include <cstdio>
+#include <stdio.h>
 //KLUDGE Don't include all of emc.hh here, just hand-copy the TERM COND
 //definitions until we can break the emc constants out into a separate file.
 //#include "emc.hh"
@@ -2059,9 +2062,9 @@ int tpAddLine(TP_STRUCT * const tp, EmcPose end, int canon_motion_type,
         return TP_ERR_FAIL;
     }
     tp_info_print("== AddLine ==\n");
-
     // Initialize new tc struct for the line segment
     TC_STRUCT tc = {0};
+
     tcInit(&tc,
             TC_LINEAR,
             canon_motion_type,
@@ -2077,19 +2080,24 @@ int tpAddLine(TP_STRUCT * const tp, EmcPose end, int canon_motion_type,
     tcSetupState(&tc, tp);
 
     // Copy in motion parameters
+
     tcSetupMotion(&tc,
             vel,
             ini_maxvel,
             acc);
     // Setup line geometry
+
     pmLine9Init(&tc.coords.line,
             &tp->goalPos,
             &end);
+
     tc.target = pmLine9Target(&tc.coords.line);
+
     if (tc.target < TP_POS_EPSILON) {
         rtapi_print_msg(RTAPI_MSG_DBG,"failed to create line id %d, zero-length segment\n",tp->nextId);
         return TP_ERR_ZERO_LENGTH;
     }
+
     tc.nominal_length = tc.target;
     tcClampVelocityByLength(&tc);
 
@@ -2103,10 +2111,14 @@ int tpAddLine(TP_STRUCT * const tp, EmcPose end, int canon_motion_type,
     if (emcmotConfig->arcBlendEnable){
         tpHandleBlendArc(tp, &tc);
     }
+        printf("here3\n");
+    fflush(stdout);
     tcFinalizeLength(prev_tc);
     tcFlagEarlyStop(prev_tc, &tc);
 
     int retval = tpAddSegmentToQueue(tp, &tc, true);
+        printf("here4\n");
+    fflush(stdout);
     //Run speed optimization (will abort safely if there are no tangent segments)
     tpRunOptimization(tp);
 

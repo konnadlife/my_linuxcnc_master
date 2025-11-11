@@ -118,6 +118,7 @@ int usrmotWriteEmcmotCommand(emcmot_command_t * c)
 	esleep(25e-6);
     }
     rcs_print("USRMOT: ERROR: command %u timeout (seq: %d)\n", c->command, commandNum);
+	printf("headis:%hhu,tailis:%hhu\n",s.head,s.tail);
     return EMCMOT_COMM_ERROR_TIMEOUT;
 }
 

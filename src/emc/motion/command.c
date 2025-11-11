@@ -67,7 +67,7 @@
 #include "motion_types.h"
 #include "homing.h"
 #include "axis.h"
-
+#include <stdio.h>
 #include "tp_debug.h"
 
 #define ABS(x) (((x) < 0) ? -(x) : (x))
@@ -198,7 +198,7 @@ STATIC int inRange(EmcPose pos, int id, char *move_type)
     double targets[EMCMOT_MAX_AXIS];
     const char axis_letters[] = "XYZABCUVW";
 
-    if (EMCMOT_MAX_AXIS != 9) {
+    if (EMCMOT_MAX_AXIS != 9 && EMCMOT_MAX_JOINTS != 32) {
         rtapi_print_msg(RTAPI_MSG_ERR, "BUG: %s(): invalid number of axes defined", __func__);
     } else {
         targets[0] = pos.tran.x;
@@ -399,6 +399,8 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
     if (emcmotCommand->commandNum != emcmotStatus->commandNumEcho) {
 	/* increment head count-- we'll be modifying emcmotStatus */
 	emcmotStatus->head++;
+	// printf("head1:%hhu", emcmotStatus->head);
+    // fflush(stdout);
 	emcmotInternal->head++;
 
 	/* got a new command-- echo command and number... */
@@ -1023,7 +1025,6 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
 				emcmotStatus->spindle_status[emcmotCommand->spindle].css_factor) {
 			emcmotStatus->atspeed_next_feed = 1;
 		}
-
 	    /* append it to the emcmotInternal->coord_tp */
 	    tpSetId(&emcmotInternal->coord_tp, emcmotCommand->id);
 	    int res_addline = tpAddLine(&emcmotInternal->coord_tp,
@@ -1036,6 +1037,7 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
 					issue_atspeed,
 					emcmotCommand->turn,
 					emcmotCommand->tag);
+					
         //KLUDGE ignore zero length line
         if (res_addline < 0) {
             reportError(_("can't add linear move at line %d, error code %d"),
@@ -1898,12 +1900,13 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
 	rtapi_print_msg(RTAPI_MSG_DBG, "\n");
 	/* synch tail count */
 	emcmotStatus->tail = emcmotStatus->head;
+	// printf("tail1:%hhu", emcmotStatus->tail);
+    // fflush(stdout);
 	emcmotConfig->tail = emcmotConfig->head;
 	emcmotInternal->tail = emcmotInternal->head;
 
     }
     /* end of: if-new-command */
-
     return;
 }
 

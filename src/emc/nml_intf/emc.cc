@@ -1812,6 +1812,11 @@ void EmcPose_update(CMS * cms, EmcPose * x)
     cms->update(x->u);
     cms->update(x->v);
     cms->update(x->w);
+    for (int i = 9; i < MAX_AXIS; i++){
+        cms->update(x->extra_axis[i]);
+    }
+
+        
 }
 
 /*

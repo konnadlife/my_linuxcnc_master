@@ -42,7 +42,7 @@ int emcmotErrorPutfv(emcmot_error_t * errlog, const char *fmt, va_list ap)
     }
 
     errlog->head++;
-
+    
     dbuf_init(&errbuf, (unsigned char*)errlog->error[errlog->end], EMCMOT_ERROR_LEN);
     dbuf_iter_init(&it, &errbuf);
     vstashf(&it, fmt, ap);

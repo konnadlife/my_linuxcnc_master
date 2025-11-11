@@ -26,6 +26,10 @@
 
 //Debug output
 #include "tp_debug.h"
+// 这个是C++的库，而这是C
+// #include <cstdio>
+#include <stdio.h>
+
 
 
 double tcGetMaxTargetVel(TC_STRUCT const * const tc,
@@ -689,22 +693,23 @@ int pmLine9Init(PmLine9 * const line9,
     PmCartesian start_xyz, end_xyz;
     PmCartesian start_uvw, end_uvw;
     PmCartesian start_abc, end_abc;
-    PmCartesian start_extra[line9->extraCount], end_extra[line9->extraCount];
-    int extraCount = 0;
+    PmCartesian start_extra[8], end_extra[8];
+
     // Convert endpoint to cartesian representation
     // 修改
-    emcPoseToPmCartesian_extraaxis(start, &start_xyz, &start_abc, &start_uvw, start_extra, &extraCount);
-    emcPoseToPmCartesian_extraaxis(end, &end_xyz, &end_abc, &end_uvw, end_extra, &extraCount);
+    emcPoseToPmCartesian_extraaxis(start, &start_xyz, &start_abc, &start_uvw, start_extra);
+    emcPoseToPmCartesian_extraaxis(end, &end_xyz, &end_abc, &end_uvw, end_extra);
 
     // Initialize cartesian line members
     int xyz_fail = pmCartLineInit(&line9->xyz, &start_xyz, &end_xyz);
     int abc_fail = pmCartLineInit(&line9->abc, &start_abc, &end_abc);
     int uvw_fail = pmCartLineInit(&line9->uvw, &start_uvw, &end_uvw);
+
     // 新增
-    for (int i=0; i<extraCount; i++) {
+    for (int i=0; i<8; i++) {
         pmCartLineInit(&line9->extra[i], &start_extra[i], &end_extra[i]);
     }
-    line9->extraCount = extraCount;
+
     if (xyz_fail || abc_fail || uvw_fail) {
         rtapi_print_msg(RTAPI_MSG_ERR,"Failed to initialize Line9, err codes %d, %d, %d\n",
                 xyz_fail,abc_fail,uvw_fail);

@@ -1664,13 +1664,13 @@ void STRAIGHT_TRAVERSE(int line_number,
     from_prog(x,y,z,a,b,c,u,v,w,extra_axis_copy);
     rotate_and_offset_pos(x,y,z,a,b,c,u,v,w,extra_axis_copy);
 
-    VelData veldata = getStraightVelocity(x, y, z, a, b, c, u, v, w, extra_axis);
-    AccelData accdata = getStraightAcceleration(x, y, z, a, b, c, u, v, w, extra_axis);
+    VelData veldata = getStraightVelocity(x, y, z, a, b, c, u, v, w, extra_axis_copy);
+    AccelData accdata = getStraightAcceleration(x, y, z, a, b, c, u, v, w, extra_axis_copy);
 
     vel = veldata.vel;
     acc = accdata.acc;
 
-    linearMoveMsg->end = to_ext_pose(x,y,z,a,b,c,u,v,w,extra_axis);
+    linearMoveMsg->end = to_ext_pose(x,y,z,a,b,c,u,v,w,extra_axis_copy);
     linearMoveMsg->vel = linearMoveMsg->ini_maxvel = toExtVel(vel);
     linearMoveMsg->acc = toExtAcc(acc);
     linearMoveMsg->indexer_jnum = canon.rotary_unlock_for_traverse;
@@ -1687,7 +1687,7 @@ void STRAIGHT_TRAVERSE(int line_number,
     if(old_feed_mode)
 	START_SPEED_FEED_SYNCH(canon.spindle_num, canon.linearFeedRate, 1);
 
-    canonUpdateEndPoint(x, y, z, a, b, c, u, v, w, extra_axis);
+    canonUpdateEndPoint(x, y, z, a, b, c, u, v, w, extra_axis_copy);
 }
 void STRAIGHT_FEED(int line_number, double x, double y, double z, double a, double b, double c, double u, double v, double w)
 {

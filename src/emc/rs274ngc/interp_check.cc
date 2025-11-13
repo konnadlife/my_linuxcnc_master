@@ -99,6 +99,7 @@ int Interp::check_g_codes(block_pointer block,   //!< pointer to a block to be c
       CHKS(((mode1 != G_5_2) && (mode1 != -1)), _("Between G5.2 and G5.3 codes, only additional G5.2 codes are allowed."));
   } else if (mode1 == G_5_2){
   } else if (mode1 == G_6_2){
+  } else if (mode1 == G_1_5){
   } else if (mode0 == G_28_1 || mode0 == G_30_1) {
   } else if (mode0 == G_52) {
   } else if (mode0 == G_53) {
@@ -284,9 +285,9 @@ int Interp::check_other_codes(block_pointer block)       //!< pointer to a block
       _("H word with no G43 or G76 to use it"));
   }
 
-  if (block->i_flag) {    /* could still be useless if yz_plane arc */
+  if (block->i_flag) {    /* could still be useless if yz_plane arc (新增用于G1.5)*/
     CHKS(((motion != G_2) && (motion != G_3) && (motion != G_5) && (motion != G_5_1) &&
-					(motion != G_6) && (motion != G_6_1) &&
+					(motion != G_6) && (motion != G_6_1) && (motion != G_1_5) &&
           (motion != G_71) && (motion != G_71_1) && (motion != G_71_2) &&
           (motion != G_72) && (motion != G_72_1) && (motion != G_72_2) &&
           (motion != G_76) && (motion != G_87) && (motion != G_33_1) && (block->g_modes[GM_MODAL_0] != G_10)),
@@ -295,13 +296,13 @@ int Interp::check_other_codes(block_pointer block)       //!< pointer to a block
 
   if (block->j_flag) {    /* could still be useless if xz_plane arc */
     CHKS(((motion != G_2) && (motion != G_3) && (motion != G_5) && (motion != G_5_1) &&
-					(motion != G_6) && (motion != G_6_1) &&
+					(motion != G_6) && (motion != G_6_1) && (motion != G_1_5) &&
           (motion != G_76) && (motion != G_87) && (block->g_modes[GM_MODAL_0] != G_10)),
         _("J word with no G2, G3, G5, G5.1, G6, G6.1, G10, G76 or G87 to use it"));
   }
 
   if (block->k_flag) {    /* could still be useless if xy_plane arc */
-    CHKS(((motion != G_2) && (motion != G_3) && (motion != G_6_2) && (motion != G_33) && (motion != G_33_1) && (motion != G_76) && (motion != G_87)),
+    CHKS(((motion != G_2) && (motion != G_3) && (motion != G_6_2) && (motion != G_33) && (motion != G_33_1) && (motion != G_76) && (motion != G_87) && (motion != G_1_5)),
         _("K word with no G2, G3, G6.2, G33, G33.1, G76, or G87 to use it"));
   }
 

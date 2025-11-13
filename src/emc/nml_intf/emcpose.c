@@ -129,7 +129,7 @@ int emcPoseToPmCartesian_extraaxis(
     uvw->x = pose->u; uvw->y = pose->v; uvw->z = pose->w;
 
     // 新增部分
-    int n = 8;
+    int n = ((MAX_AXIS-9)+3-1)/3;
 
     for (int i = 0; i < n; i += 1) {
         extra[i].x = pose->extra_axis[3*i+9];

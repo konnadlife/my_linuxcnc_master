@@ -693,8 +693,8 @@ int pmLine9Init(PmLine9 * const line9,
     PmCartesian start_xyz, end_xyz;
     PmCartesian start_uvw, end_uvw;
     PmCartesian start_abc, end_abc;
-    PmCartesian start_extra[8], end_extra[8];
-
+    int num_extra = ((32-9)+3-1)/3;
+    PmCartesian start_extra[num_extra], end_extra[num_extra];
     // Convert endpoint to cartesian representation
     // 修改
     emcPoseToPmCartesian_extraaxis(start, &start_xyz, &start_abc, &start_uvw, start_extra);
@@ -706,7 +706,7 @@ int pmLine9Init(PmLine9 * const line9,
     int uvw_fail = pmCartLineInit(&line9->uvw, &start_uvw, &end_uvw);
 
     // 新增
-    for (int i=0; i<8; i++) {
+    for (int i=0; i<num_extra; i++) {
         pmCartLineInit(&line9->extra[i], &start_extra[i], &end_extra[i]);
     }
 

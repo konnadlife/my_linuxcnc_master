@@ -23,11 +23,11 @@
 #include "tp_types.h"
 #include "spherical_arc.h"
 #include "motion_types.h"
-
 //Debug output
 #include "tp_debug.h"
 // 这个是C++的库，而这是C
 // #include <cstdio>
+// #include <ostream>
 #include <stdio.h>
 
 
@@ -690,6 +690,9 @@ int pmLine9Init(PmLine9 * const line9,
         EmcPose const * const end)
 {
     // Scratch variables
+    // printf("pose.xx = %f\n", end->tran.x);
+    // printf("pose.aa = %f\n", end->aa);   
+    // fflush(stdout);
     PmCartesian start_xyz, end_xyz;
     PmCartesian start_uvw, end_uvw;
     PmCartesian start_abc, end_abc;

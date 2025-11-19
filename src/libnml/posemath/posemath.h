@@ -622,7 +622,22 @@ extern "C" {
         double tmag;
         int tmag_zero;
     } PmCartLine;
-
+// 新增 四元数
+    typedef struct {
+        PmQuaternion start;
+        PmQuaternion end;
+        PmQuaternion qVec;
+        double tmag;
+        int tmag_zero;
+    } PmQuatLine;
+// 新增 单个维度
+    typedef struct {
+        double start;
+        double end;
+        double uVal;
+        double tmag;
+        int tmag_zero;
+    } PmSingleLine;
 /* Homogeneous transform PmHomogeneous */
 
     typedef struct {
@@ -733,7 +748,8 @@ __attribute__((always_inline)) static inline double pmSq(double x) { return x*x;
 #define CART_FUZZ (1.0e-8)
 /* how close a cartesian vector's magnitude must be for it to be considered
    a zero vector */
-
+// 新增
+#define QUAT_FUZZ (1.0e-04)
 #define Q_FUZZ (1.0e-06)
 /* how close elements of a Q must be to be equal */
 
@@ -957,7 +973,13 @@ __attribute__((always_inline)) static inline double pmSq(double x) { return x*x;
     extern int pmCartLineInit(PmCartLine * const line, PmCartesian const * const start, PmCartesian const * const end);
     extern int pmCartLinePoint(PmCartLine const * const line, double len, PmCartesian * const point);
     extern int pmCartLineStretch(PmCartLine * const line, double new_len, int from_end);
-
+// 新增
+extern int pmQuatLineInit(PmQuatLine * const line,
+                   PmQuaternion const * const start,
+                   PmQuaternion const * const end);
+extern int pmSingleLineInit(PmSingleLine * const line,
+                     double const * const start,
+                     double const * const end);
 /* circle functions */
 
     extern int pmCircleInit(PmCircle * const circle,

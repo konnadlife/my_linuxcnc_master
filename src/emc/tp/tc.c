@@ -696,12 +696,21 @@ int pmLine9Init(PmLine9 * const line9,
     PmCartesian start_xyz, end_xyz;
     PmCartesian start_uvw, end_uvw;
     PmCartesian start_abc, end_abc;
-    int num_extra = ((32-9)+3-1)/3;
-    PmCartesian start_extra[num_extra], end_extra[num_extra];
+
+    // 新增，分别是第二个机器人位置、第一个机器人姿态、第二个机器人姿态、单轴回转位置、小车1位置、小车2位置
+    PmCartesian start_XXYYZZ, end_XXYYZZ;
+    PmQuaternion start_AABBCCDD, end_AABBCCDD;
+    PmQuaternion start_EEFFGGHH, end_EEFFGGHH;
+    double start_OO, end_OO;
+    double start_MM, end_MM;
+    double start_NN, end_NN;
+    // int num_extra = ((32-9)+3-1)/3;
+    // PmCartesian start_extra[num_extra], end_extra[num_extra];
+
     // Convert endpoint to cartesian representation
     // 修改
-    emcPoseToPmCartesian_extraaxis(start, &start_xyz, &start_abc, &start_uvw, start_extra);
-    emcPoseToPmCartesian_extraaxis(end, &end_xyz, &end_abc, &end_uvw, end_extra);
+    emcPoseToPmCartesian_extraaxis(start, &start_xyz, &start_abc, &start_uvw, &start_XXYYZZ, &start_AABBCCDD, &start_EEFFGGHH, &start_OO, &start_MM, &start_NN);
+    emcPoseToPmCartesian_extraaxis(end, &end_xyz, &end_abc, &end_uvw, &end_XXYYZZ, &end_AABBCCDD, &end_EEFFGGHH, &end_OO, &end_MM, &end_NN);
 
     // Initialize cartesian line members
     int xyz_fail = pmCartLineInit(&line9->xyz, &start_xyz, &end_xyz);
@@ -709,11 +718,14 @@ int pmLine9Init(PmLine9 * const line9,
     int uvw_fail = pmCartLineInit(&line9->uvw, &start_uvw, &end_uvw);
 
     // 新增
-    for (int i=0; i<num_extra; i++) {
-        pmCartLineInit(&line9->extra[i], &start_extra[i], &end_extra[i]);
-    }
+    int XXYYZZ_fail = pmCartLineInit(&line9->XXYYZZ, &start_XXYYZZ, &end_XXYYZZ);
+    int AABBCCDD_fail = pmQuatLineInit(&line9->AABBCCDD, &start_AABBCCDD, &end_AABBCCDD);
+    int EEFFGGHH_fail = pmQuatLineInit(&line9->EEFFGGHH, &start_EEFFGGHH, &end_EEFFGGHH);
+    int OO_fail = pmSingleLineInit(&line9->OO, &start_OO, &end_OO);
+    int MM_fail = pmSingleLineInit(&line9->MM, &start_MM, &end_MM);
+    int NN_fail = pmSingleLineInit(&line9->NN, &start_NN, &end_NN);
 
-    if (xyz_fail || abc_fail || uvw_fail) {
+    if (xyz_fail || abc_fail || uvw_fail || XXYYZZ_fail || AABBCCDD_fail || EEFFGGHH_fail || OO_fail || MM_fail || NN_fail) {
         rtapi_print_msg(RTAPI_MSG_ERR,"Failed to initialize Line9, err codes %d, %d, %d\n",
                 xyz_fail,abc_fail,uvw_fail);
         return TP_ERR_FAIL;

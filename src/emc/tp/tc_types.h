@@ -71,10 +71,16 @@ typedef struct {
 /* structure for individual trajectory elements */
 // 修改
 typedef struct {
-    PmCartLine xyz;
+    PmCartLine xyz; // 第一个机器人位置
     PmCartLine abc;
     PmCartLine uvw;
-    PmCartLine extra[((32-9)+3-1)/3]; // 支持最多 32轴（9+8*3=33）
+    PmCartLine XXYYZZ; // 第二个机器人位置
+    PmQuatLine AABBCCDD; // 第一个机器人姿态,四元数表示，结构体是新增的
+    PmQuatLine EEFFGGHH; // 第二个机器人姿态,四元数表示，结构体是新增的
+    PmSingleLine OO; // 单轴表示回转角度，结构体是新增的
+    PmSingleLine MM; // 单轴表示小车1位置
+    PmSingleLine NN; // 单轴表示小车2位置
+    // PmCartLine extra[((32-9)+3-1)/3]; // 支持最多 32轴（9+8*3=33）
     // int extraCount;      // 实际使用的额外组数
 } PmLine9;
 

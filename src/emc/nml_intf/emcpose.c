@@ -116,7 +116,12 @@ int emcPoseToPmCartesian_extraaxis(
         PmCartesian * const xyz,
         PmCartesian * const abc,
         PmCartesian * const uvw,
-        PmCartesian * const extra)
+        PmCartesian * const XXYYZZ,
+        PmQuaternion * const AABBCCDD,
+        PmQuaternion * const EEFFGGHH,
+        double * const OO,
+        double * const MM,
+        double * const NN)
 {
 #ifdef EMCPOSE_PEDANTIC
     if (!pose || !xyz || !abc || !uvw || !extra || !extraCount)
@@ -128,14 +133,12 @@ int emcPoseToPmCartesian_extraaxis(
     abc->x = pose->a; abc->y = pose->b; abc->z = pose->c;
     uvw->x = pose->u; uvw->y = pose->v; uvw->z = pose->w;
 
-    // 新增部分
-    int n = ((MAX_AXIS-9)+3-1)/3;
-
-    for (int i = 0; i < n; i += 1) {
-        extra[i].x = pose->extra_axis[3*i+9];
-        extra[i].y = (i+1 <= n) ? pose->extra_axis[3*i+1+9] : 0.0;
-        extra[i].z = (i+2 <= n) ? pose->extra_axis[3*i+2+9] : 0.0;
-    }
+    *XXYYZZ = pose->tran2;
+    AABBCCDD->s = pose->aa; AABBCCDD->x = pose->bb; AABBCCDD->y = pose->cc; AABBCCDD->z = pose->dd;
+    EEFFGGHH->s = pose->ee; EEFFGGHH->x = pose->ff; EEFFGGHH->y = pose->gg; EEFFGGHH->z = pose->hh;
+    *OO = pose->oo;
+    *MM = pose->mm;
+    *NN = pose->nn;
 
     return EMCPOSE_ERR_OK;
 }

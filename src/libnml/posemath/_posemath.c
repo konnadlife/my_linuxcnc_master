@@ -1726,7 +1726,92 @@ int pmCartLineInit(PmCartLine * const line, PmCartesian const * const start, PmC
     /* return PM_NORM_ERR if uVec has been set to 1, 0, 0 */
     return pmErrno = (r1 || r2) ? PM_NORM_ERR : PM_OK;
 }
+// 新增
+int pmQuatLineInit(PmQuatLine * const line,
+                   PmQuaternion const * const start,
+                   PmQuaternion const * const end)
+{
+    if (!line) {
+        return PM_ERR;
+    }
 
+    line->start = *start;
+    line->end   = *end;
+
+    // 1. 计算相对旋转： q_delta = end * inverse(start)
+    PmQuaternion inv_start;
+    pmQuatInv(start, &inv_start);
+
+    PmQuaternion q_delta;
+    pmQuatQuatMult(end, &inv_start, &q_delta);
+
+    // 2. 归一化四元数（避免累积误差）
+    PmQuaternion q_delta_norm;
+    pmQuatNorm(&q_delta, &q_delta_norm);
+    if (q_delta_norm.s < 0.0) {
+        q_delta_norm.s = -q_delta_norm.s;
+        q_delta_norm.x = -q_delta_norm.x;
+        q_delta_norm.y = -q_delta_norm.y;
+        q_delta_norm.z = -q_delta_norm.z;
+    }
+    // 3. 提取旋转幅角 angle 和旋转轴 axis
+    double angle = 2.0 * acos(q_delta_norm.s);
+
+    // 4. 判断 angle 是否近似 0
+    if (fabs(angle) < QUAT_FUZZ) {
+        line->tmag = 0.0;
+        line->tmag_zero = 1;
+
+        line->qVec.x = 1.0;
+        line->qVec.y = 0.0;
+        line->qVec.z = 0.0;
+        return PM_OK;
+    }
+
+    line->tmag = angle;
+    line->tmag_zero = 0;
+
+    // 5. 轴 = 归一化的（x,y,z）
+    double sin_half = sqrt(1.0 - q_delta_norm.s*q_delta_norm.s);
+
+    line->qVec.x = q_delta_norm.x / sin_half;
+    line->qVec.y = q_delta_norm.y / sin_half;
+    line->qVec.z = q_delta_norm.z / sin_half;
+
+    return PM_OK;
+}
+// 新增
+int pmSingleLineInit(PmSingleLine * const line,
+                     double const * const start,
+                     double const * const end)
+{
+    if (line == NULL) {
+        return pmErrno = PM_ERR;
+    }
+
+    line->start = *start;
+    line->end = *end;
+
+    /* 数值差值 */
+    double diff = *end - *start;
+    line->uVal = diff;
+
+    /* 长度（绝对值） */
+    line->tmag = fabs(diff);
+
+    /* 判断是否为零长度 */
+    if (IS_FUZZ(line->tmag, CART_FUZZ)) {
+        line->uVal = 1.0;   // 任意给一个方向
+        line->tmag_zero = 1;
+        return pmErrno = PM_OK;
+    }
+
+    /* 归一化得到单位方向 */
+    line->uVal = diff / line->tmag;
+    line->tmag_zero = 0;
+
+    return pmErrno = PM_OK;
+}
 int pmCartLinePoint(PmCartLine const * const line, double len, PmCartesian * const point)
 {
     int r1 = PM_OK, r2 = PM_OK;

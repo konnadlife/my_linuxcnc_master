@@ -980,6 +980,8 @@ extern int pmQuatLineInit(PmQuatLine * const line,
 extern int pmSingleLineInit(PmSingleLine * const line,
                      double const * const start,
                      double const * const end);
+extern int pmQuatLinePoint(PmQuatLine const * const line, double angle, PmQuaternion * const quat);
+extern int pmSingleLinePoint(PmSingleLine const * const line, double val, double * const point);
 /* circle functions */
 
     extern int pmCircleInit(PmCircle * const circle,

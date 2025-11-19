@@ -38,7 +38,12 @@ int emcPoseToPmCartesian_extraaxis(EmcPose const * const pose,
         double  * const OO, double * const MM, double * const NN);
 int pmCartesianToEmcPose(PmCartesian const * const xyz,
         PmCartesian const * const abc, PmCartesian const * const uvw, EmcPose * const pose);
-
+int pmCartesianToEmcPose_extra(PmCartesian const * const xyz,
+        PmCartesian const * const abc, PmCartesian const * const uvw,
+        PmCartesian const * const XXYYZZ,
+        PmQuaternion const * const AABBCCDD, PmQuaternion const * const EEFFGGHH,
+        double const OO, double const MM, double const NN,
+        EmcPose * const pose);
 int emcPoseSelfAdd(EmcPose * const self, EmcPose const * const p2);
 int emcPoseSelfSub(EmcPose * const self, EmcPose const * const p2);
 

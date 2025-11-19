@@ -1826,8 +1826,87 @@ int pmCartLinePoint(PmCartLine const * const line, double len, PmCartesian * con
 
     return pmErrno = (r1 || r2) ? PM_NORM_ERR : PM_OK;
 }
+// 新增
+int pmQuatLinePoint(PmQuatLine const * const line, double angle, PmQuaternion * const quat)
+{
+     // t 为插值比例，0~1
+    // 若你希望用 angle，则 t = angle / line->rmag
 
+    // 1. 特殊情况：零旋转（start ≈ end）
+    if (line->tmag_zero) {
+        *quat = line->end;
+        return pmErrno = PM_OK;
+    }
 
+    // 2. 赋值局部变量
+    double t = angle / line->tmag;
+    if (t > 1.0) t = 1.0;
+    if (t < 0.0) t = 0.0;
+    PmQuaternion q1 = line->start;
+    PmQuaternion q2 = line->end;
+
+    // 3. 半球修正（避免绕长弧）
+    double dot = q1.s*q2.s + q1.x*q2.x + q1.y*q2.y + q1.z*q2.z;
+
+    if (dot < 0.0) {
+        // q2 = -q2
+        q2.s = -q2.s;
+        q2.x = -q2.x;
+        q2.y = -q2.y;
+        q2.z = -q2.z;
+        dot = -dot;
+    }
+
+    // 4. 若两个四元数几乎重合，退化为线性插值 + 归一化
+    if (dot > 0.9995) {
+        quat->s = q1.s + t*(q2.s - q1.s);
+        quat->x = q1.x + t*(q2.x - q1.x);
+        quat->y = q1.y + t*(q2.y - q1.y);
+        quat->z = q1.z + t*(q2.z - q1.z);
+        pmQuatNorm(quat, quat);
+        return pmErrno = PM_OK;
+    }
+
+    // 5. 标准 SLERP
+    double theta = acos(dot);         // 总角度
+    double s = sin(theta);
+
+    double w1 = sin((1.0 - t) * theta) / s;
+    double w2 = sin(t * theta) / s;
+
+    quat->s = w1*q1.s + w2*q2.s;
+    quat->x = w1*q1.x + w2*q2.x;
+    quat->y = w1*q1.y + w2*q2.y;
+    quat->z = w1*q1.z + w2*q2.z;
+
+    // 6. 正规化（非常重要）
+    pmQuatNorm(quat, quat);
+
+    return pmErrno = PM_OK;
+}
+int pmSingleLinePoint(PmSingleLine const * const line,
+                      double val,
+                      double * const point)
+{
+    // 1. 零长度特判：start == end
+    if (line->tmag_zero) {
+        *point = line->start;
+        return pmErrno = PM_OK;
+    }
+
+    // 2. 限制 val 在 [0, tmag] 区间（防止插补误差）
+    double t = val;
+    if (t < 0.0) t = 0.0;
+    if (t > line->tmag) t = line->tmag;
+
+    // 3. 归一化 u ∈ [0, 1]
+    double u = t / line->tmag;
+
+    // 4. 线性插值：start + u * (end - start)
+    *point = line->start + u * line->uVal;
+
+    return pmErrno = PM_OK;
+}
 int pmCartLineStretch(PmCartLine * const line, double new_len, int from_end)
 {
     int r1 = PM_OK, r2 = PM_OK;

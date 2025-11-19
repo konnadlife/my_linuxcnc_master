@@ -169,7 +169,33 @@ int pmCartesianToEmcPose(PmCartesian const * const xyz,
     pose->w = uvw->z;
     return EMCPOSE_ERR_OK;
 }
+// 新增
+int pmCartesianToEmcPose_extra(PmCartesian const * const xyz,
+        PmCartesian const * const abc, PmCartesian const * const uvw,
+        PmCartesian const * const XXYYZZ,
+        PmQuaternion const * const AABBCCDD, PmQuaternion const * const EEFFGGHH,
+        double const OO, double const MM, double const NN,
+        EmcPose * const pose)
+{
+#ifdef EMCPOSE_PEDANTIC
+    if (!pose || !xyz || !abc || !uvw || !XXYYZZ || !AABBCCDD || !EEFFGGHH)
+        return EMCPOSE_ERR_INPUT_MISSING;
+#endif
 
+    // 原有部分
+    pose->tran = *xyz;
+    pose->a = abc->x; pose->b = abc->y; pose->c = abc->z;
+    pose->u = uvw->x; pose->v = uvw->y; pose->w = uvw->z;
+
+    pose->tran2 = *XXYYZZ;
+    pose->aa = AABBCCDD->s; pose->bb = AABBCCDD->x; pose->cc = AABBCCDD->y; pose->dd = AABBCCDD->z;
+    pose->ee = EEFFGGHH->s; pose->ff = EEFFGGHH->x; pose->gg = EEFFGGHH->y; pose->hh = EEFFGGHH->z;
+    pose->oo = OO;
+    pose->mm = MM;
+    pose->nn = NN;
+
+    return EMCPOSE_ERR_OK;
+}
 
 int emcPoseSetXYZ(PmCartesian const * const xyz, EmcPose * const pose)
 {

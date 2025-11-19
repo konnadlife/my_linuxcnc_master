@@ -378,6 +378,9 @@ int tcGetPosReal(TC_STRUCT const * const tc, int of_point, EmcPose * const pos)
     PmCartesian xyz;
     PmCartesian abc;
     PmCartesian uvw;
+    PmCartesian XXYYZZ;
+    PmQuaternion quat1, quat2;
+    double OO, MM, NN;
     double progress=0.0;
 
     switch (of_point) {
@@ -418,6 +421,17 @@ int tcGetPosReal(TC_STRUCT const * const tc, int of_point, EmcPose * const pos)
             pmCartLinePoint(&tc->coords.line.abc,
                     progress * tc->coords.line.abc.tmag / tc->target,
                     &abc);
+            if (tc->coords.line.is_extra_on == 1) {
+                pmCartLinePoint(&tc->coords.line.XXYYZZ,
+                        progress * tc->coords.line.XXYYZZ.tmag / tc->target,
+                        &XXYYZZ);
+                // TODO handle extra axes
+                pmQuatLinePoint(&tc->coords.line.AABBCCDD, progress * tc->coords.line.AABBCCDD.tmag / tc->target, &quat1);
+                pmQuatLinePoint(&tc->coords.line.EEFFGGHH, progress * tc->coords.line.EEFFGGHH.tmag / tc->target, &quat2);
+                pmSingleLinePoint(&tc->coords.line.OO, progress * tc->coords.line.OO.tmag / tc->target, &OO);
+                pmSingleLinePoint(&tc->coords.line.MM, progress * tc->coords.line.MM.tmag / tc->target, &MM);
+                pmSingleLinePoint(&tc->coords.line.NN, progress * tc->coords.line.NN.tmag / tc->target, &NN);
+            }
             break;
         case TC_CIRCULAR:
             res_fit = pmCircleAngleFromProgress(&tc->coords.circle.xyz,
@@ -444,6 +458,13 @@ int tcGetPosReal(TC_STRUCT const * const tc, int of_point, EmcPose * const pos)
 
     if (res_fit == TP_ERR_OK) {
         // Don't touch pos unless we know the value is good
+        if (tc->coords.line.is_extra_on == 1) {
+            pmCartesianToEmcPose_extra(&xyz, &abc, &uvw,
+                &XXYYZZ,
+                &quat1, &quat2,
+                OO, MM, NN,
+                pos);
+        }
         pmCartesianToEmcPose(&xyz, &abc, &uvw, pos);
     }
     return res_fit;
@@ -614,7 +635,39 @@ double pmLine9Target(PmLine9 * const line9)
         return 0.0;
     }
 }
-
+double pmLine9ExtraTarget(PmLine9 * const line9)
+{
+    // 1. OO（单轴旋转）
+    if (!line9->OO.tmag_zero) {
+        return line9->OO.tmag;
+    }
+    // 2. xyz（原有最高优先级）
+    if (!line9->xyz.tmag_zero) {
+        return line9->xyz.tmag;
+    }
+    // 3. XXYYZZ（第二机器人位置）
+    if (!line9->XXYYZZ.tmag_zero) {
+        return line9->XXYYZZ.tmag;
+    }
+    // 4. AABBCCDD（第一机器人姿态 - 四元数）
+    if (!line9->AABBCCDD.tmag_zero) {
+        return line9->AABBCCDD.tmag;
+    }
+    // 5. EEFFGGHH（第二机器人姿态 - 四元数）
+    if (!line9->EEFFGGHH.tmag_zero) {
+        return line9->EEFFGGHH.tmag;
+    }
+    // 6. MM（小车1）
+    if (!line9->MM.tmag_zero) {
+        return line9->MM.tmag;
+    }
+    // 7. NN（小车2）
+    if (!line9->NN.tmag_zero) {
+        return line9->NN.tmag;
+    }
+    // 8. 全都不动
+    return 0.0;
+}
 
 /**
  * Initialize a new trajectory segment with common parameters.
@@ -730,7 +783,29 @@ int pmLine9Init(PmLine9 * const line9,
                 xyz_fail,abc_fail,uvw_fail);
         return TP_ERR_FAIL;
     }
-    
+    line9->is_extra_on = 0;
+
+    // ---姿态 (四元数) 是否有变化-------------------------------
+    if (!line9->AABBCCDD.tmag_zero && line9->AABBCCDD.tmag > 1e-6)
+        line9->is_extra_on = 1;
+
+    if (!line9->EEFFGGHH.tmag_zero && line9->EEFFGGHH.tmag > 1e-6)
+        line9->is_extra_on = 1;
+
+    // ---位置是否变化（第二机器人、小车等）----------------------
+    if (fabs(start_XXYYZZ.x - end_XXYYZZ.x) > 1e-9 ||
+        fabs(start_XXYYZZ.y - end_XXYYZZ.y) > 1e-9 ||
+        fabs(start_XXYYZZ.z - end_XXYYZZ.z) > 1e-9)
+        line9->is_extra_on = 1;
+
+    if (fabs(start_OO - end_OO) > 1e-9)
+        line9->is_extra_on = 1;
+
+    if (fabs(start_MM - end_MM) > 1e-9)
+        line9->is_extra_on = 1;
+
+    if (fabs(start_NN - end_NN) > 1e-9)
+        line9->is_extra_on = 1;
     return TP_ERR_OK;
 }
 

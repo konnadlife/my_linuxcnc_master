@@ -80,6 +80,7 @@ typedef struct {
     PmSingleLine OO; // 单轴表示回转角度，结构体是新增的
     PmSingleLine MM; // 单轴表示小车1位置
     PmSingleLine NN; // 单轴表示小车2位置
+    int is_extra_on; // 是否启用额外轴
     // PmCartLine extra[((32-9)+3-1)/3]; // 支持最多 32轴（9+8*3=33）
     // int extraCount;      // 实际使用的额外组数
 } PmLine9;

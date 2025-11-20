@@ -129,17 +129,81 @@ int emcPoseToPmCartesian_extraaxis(
 #endif
 
     // 原有部分
-    *xyz = pose->tran;
+    // *xyz = pose->tran;
     abc->x = pose->a; abc->y = pose->b; abc->z = pose->c;
     uvw->x = pose->u; uvw->y = pose->v; uvw->z = pose->w;
-
-    *XXYYZZ = pose->tran2;
+    // 新增部分 SS代表第一个悬丝的长度和角度；TT代表第二个悬丝的长度
+    // *XXYYZZ = pose->tran2;
     AABBCCDD->s = pose->aa; AABBCCDD->x = pose->bb; AABBCCDD->y = pose->cc; AABBCCDD->z = pose->dd;
     EEFFGGHH->s = pose->ee; EEFFGGHH->x = pose->ff; EEFFGGHH->y = pose->gg; EEFFGGHH->z = pose->hh;
     *OO = pose->oo;
-    *MM = pose->mm;
-    *NN = pose->nn;
+    // *MM = pose->mm;
+    // *NN = pose->nn;
+    // root pos
+    if (pose->ss == 0 && pose->tt == 0) {
+        *xyz = pose->tran;
+        *XXYYZZ = pose->tran2;
+    } else {
+    PmCartesian root1 = pose->tran;
+    PmCartesian root2 = pose->tran2;
 
+    // direction quat
+    PmQuaternion q1;
+    PmQuaternion q2;
+    q1.s = pose->aa;
+    q1.x = pose->bb;
+    q1.y = pose->cc;
+    q1.z = pose->dd;
+    q2.s = pose->ee;
+    q2.x = pose->ff;
+    q2.y = pose->gg;
+    q2.z = pose->hh;
+    // length (PP)
+    double L1 = pose->ss;
+    double L2 = pose->tt;
+    // twist angle (QQ)
+    // double th1 = pose->qq;
+    // double th2 = pose->tt;
+
+    // 默认方向 Z 轴
+    PmCartesian zaxis = {0,0,1};
+
+    // D = q1 * z * q1_conj
+    PmCartesian D1;
+    pmQuatCartMult(&q1, &zaxis, &D1); // 你已有这个函数
+    // 归一化
+    pmCartUnitEq(&D1);
+    PmCartesian D2;
+    pmQuatCartMult(&q2, &zaxis, &D2); // 你已有这个函数
+    // 归一化
+    pmCartUnitEq(&D2);
+
+    // 末端位置
+    xyz->x = root1.x - D1.x * L1;
+    xyz->y = root1.y - D1.y * L1;
+    xyz->z = root1.z - D1.z * L1;
+    XXYYZZ->x = root2.x - D2.x * L2;
+    XXYYZZ->y = root2.y - D2.y * L2;
+    XXYYZZ->z = root2.z - D2.z * L2;
+    // PmQuaternion twist1;
+    // PmRotationVector rv1;
+    // PmQuaternion twist2;
+    // PmRotationVector rv2;
+    // rv1.s = th1;
+    // rv1.x = D1.x;
+    // rv1.y = D1.y;
+    // rv1.z = D1.z;
+    // // pmRotQuatConvert 会自动归一化轴方向（debug 模式下会检查）
+    // pmRotQuatConvert(&rv1, &twist1);
+    // pmQuatQuatMult(&q1, &twist1, AABBCCDD);
+    // rv2.s = th2;
+    // rv2.x = D2.x;
+    // rv2.y = D2.y;
+    // rv2.z = D2.z;
+    // // pmRotQuatConvert 会自动归一化轴方向（debug 模式下会检查）
+    // pmRotQuatConvert(&rv2, &twist2);
+    // pmQuatQuatMult(&q2, &twist2, EEFFGGHH);
+    }
     return EMCPOSE_ERR_OK;
 }
 

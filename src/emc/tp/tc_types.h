@@ -71,12 +71,12 @@ typedef struct {
 /* structure for individual trajectory elements */
 // 修改
 typedef struct {
-    PmCartLine xyz; // 第一个机器人位置
+    PmCartLine xyz; // 第一个落纱点位置
     PmCartLine abc;
     PmCartLine uvw;
-    PmCartLine XXYYZZ; // 第二个机器人位置
-    PmQuatLine AABBCCDD; // 第一个机器人姿态,四元数表示，结构体是新增的
-    PmQuatLine EEFFGGHH; // 第二个机器人姿态,四元数表示，结构体是新增的
+    PmCartLine XXYYZZ; // 第二个落纱点位置
+    PmQuatLine AABBCCDD; // 第一个落纱点姿态,四元数表示，结构体是新增的
+    PmQuatLine EEFFGGHH; // 第二个落纱点姿态,四元数表示，结构体是新增的
     PmSingleLine OO; // 单轴表示回转角度，结构体是新增的
     PmSingleLine MM; // 单轴表示小车1位置
     PmSingleLine NN; // 单轴表示小车2位置

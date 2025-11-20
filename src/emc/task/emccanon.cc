@@ -1032,14 +1032,12 @@ static AccelData getStraightAcceleration(double x, double y, double z,
         else if (du || dv || dw)
             out.dtot = sqrt(du * du + dv * dv + dw * dw);
         // 新增
-        else{
-            const int axis_linear[3] = {17, 26, 29};
-            for (int i = 0; i <3; i++) {
-                if (dextra[axis_linear[i]] || dextra[axis_linear[i]+1] || dextra[axis_linear[i]+2]) {
-                    out.dtot = sqrt(dextra[axis_linear[i]] * dextra[axis_linear[i]] + dextra[axis_linear[i]+1] * dextra[axis_linear[i]+1] + dextra[axis_linear[i]+2] * dextra[axis_linear[i]+2]);
-                    break;
-                }
-            }
+        else if (dextra[20]) /*OO*/ 
+        {
+            out.dtot = sqrt(dextra[20] * dextra[20]);
+        }
+        else if (dextra[29] || dextra[29+1] || dextra[29+2]) /*XXYYZZ*/{
+            out.dtot = sqrt(dextra[29] * dextra[29] + dextra[29+1] * dextra[29+1] + dextra[29+2] * dextra[29+2]);
         }
 
 	if (out.tmax > 0.0) {
@@ -1329,14 +1327,13 @@ static VelData getStraightVelocity(double x, double y, double z,
         else if(du || dv || dw)
             out.dtot = sqrt(du * du + dv * dv + dw * dw);
         // 新增
-        else{
-            const int axis_linear[3] = {17, 26, 29};
-            for (int i = 0; i <3; i++) {
-                if (dextra[axis_linear[i]] || dextra[axis_linear[i]+1] || dextra[axis_linear[i]+2]) {
-                    out.dtot = sqrt(dextra[axis_linear[i]] * dextra[axis_linear[i]] + dextra[axis_linear[i]+1] * dextra[axis_linear[i]+1] + dextra[axis_linear[i]+2] * dextra[axis_linear[i]+2]);
-                    break;
-                }
-            }
+        // 新增
+        else if (dextra[20]) /*OO*/ 
+        {
+            out.dtot = sqrt(dextra[20] * dextra[20]);
+        }
+        else if (dextra[29] || dextra[29+1] || dextra[29+2]) /*XXYYZZ*/{
+            out.dtot = sqrt(dextra[29] * dextra[29] + dextra[29+1] * dextra[29+1] + dextra[29+2] * dextra[29+2]);
         }
 
         if (out.tmax <= 0.0) {

@@ -1036,7 +1036,7 @@ static AccelData getStraightAcceleration(double x, double y, double z,
         {
             out.dtot = sqrt(dextra[20] * dextra[20]);
         }
-        else if (dextra[29] || dextra[29+1] || dextra[29+2]) /*XXYYZZ*/{
+        else if (dextra[29] || dextra[29+1] || dextra[29+2]) /*xyz1*/{
             out.dtot = sqrt(dextra[29] * dextra[29] + dextra[29+1] * dextra[29+1] + dextra[29+2] * dextra[29+2]);
         }
 
@@ -1332,7 +1332,7 @@ static VelData getStraightVelocity(double x, double y, double z,
         {
             out.dtot = sqrt(dextra[20] * dextra[20]);
         }
-        else if (dextra[29] || dextra[29+1] || dextra[29+2]) /*XXYYZZ*/{
+        else if (dextra[29] || dextra[29+1] || dextra[29+2]) /*xyz1*/{
             out.dtot = sqrt(dextra[29] * dextra[29] + dextra[29+1] * dextra[29+1] + dextra[29+2] * dextra[29+2]);
         }
 

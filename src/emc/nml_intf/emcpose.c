@@ -116,12 +116,14 @@ int emcPoseToPmCartesian_extraaxis(
         PmCartesian * const xyz,
         PmCartesian * const abc,
         PmCartesian * const uvw,
-        PmCartesian * const XXYYZZ,
+        PmCartesian * const xyz1,
         PmQuaternion * const AABBCCDD,
         PmQuaternion * const EEFFGGHH,
         double * const OO,
         double * const MM,
-        double * const NN)
+        double * const NN, PmCartesian * const abc1, PmCartesian * const uvw1,
+        double * const LL, double * const PP, double * const QQ, 
+        double * const RR, double * const SS, double * const TT)
 {
 #ifdef EMCPOSE_PEDANTIC
     if (!pose || !xyz || !abc || !uvw || !extra || !extraCount)
@@ -132,35 +134,44 @@ int emcPoseToPmCartesian_extraaxis(
     // *xyz = pose->tran;
     abc->x = pose->a; abc->y = pose->b; abc->z = pose->c;
     uvw->x = pose->u; uvw->y = pose->v; uvw->z = pose->w;
+    // 暂时无用部分
+    abc1->x = pose->aa; abc1->y = pose->bb; abc1->z = pose->cc;
+    uvw1->x = pose->ee; uvw1->y = pose->ff; uvw1->z = pose->gg;
+    *LL = pose->ll;
+    *PP = pose->pp;
+    *QQ = pose->qq;
+    *RR = pose->rr;
+    *SS = pose->ss;
+    *TT = pose->tt;
     // 新增部分 SS代表第一个悬丝的长度和角度；TT代表第二个悬丝的长度
-    // *XXYYZZ = pose->tran2;
+    *xyz1 = pose->tran2;
     AABBCCDD->s = pose->aa; AABBCCDD->x = pose->bb; AABBCCDD->y = pose->cc; AABBCCDD->z = pose->dd;
     EEFFGGHH->s = pose->ee; EEFFGGHH->x = pose->ff; EEFFGGHH->y = pose->gg; EEFFGGHH->z = pose->hh;
     *OO = pose->oo;
-    // *MM = pose->mm;
-    // *NN = pose->nn;
-    // root pos
-    if (pose->ss == 0 && pose->tt == 0) {
-        *xyz = pose->tran;
-        *XXYYZZ = pose->tran2;
+    *MM = pose->mm;
+    *NN = pose->nn;
+    return EMCPOSE_ERR_OK;
+}
+int MyXYZCorrect(PmCartesian * const xyz, PmCartesian * const xyz1, double SS, double TT, PmQuaternion * const AABBCCDD, PmQuaternion * const EEFFGGHH)
+{
+    if (SS == 0 && TT == 0) {
+        return EMCPOSE_ERR_OK;
     } else {
-    PmCartesian root1 = pose->tran;
-    PmCartesian root2 = pose->tran2;
 
     // direction quat
     PmQuaternion q1;
     PmQuaternion q2;
-    q1.s = pose->aa;
-    q1.x = pose->bb;
-    q1.y = pose->cc;
-    q1.z = pose->dd;
-    q2.s = pose->ee;
-    q2.x = pose->ff;
-    q2.y = pose->gg;
-    q2.z = pose->hh;
+    q1.s = AABBCCDD->s;
+    q1.x = AABBCCDD->x;
+    q1.y = AABBCCDD->y;
+    q1.z = AABBCCDD->z;
+    q2.s = EEFFGGHH->s;
+    q2.x = EEFFGGHH->x;
+    q2.y = EEFFGGHH->y;
+    q2.z = EEFFGGHH->z;
     // length (PP)
-    double L1 = pose->ss;
-    double L2 = pose->tt;
+    double L1 = SS;
+    double L2 = TT;
     // twist angle (QQ)
     // double th1 = pose->qq;
     // double th2 = pose->tt;
@@ -179,34 +190,15 @@ int emcPoseToPmCartesian_extraaxis(
     pmCartUnitEq(&D2);
 
     // 末端位置
-    xyz->x = root1.x - D1.x * L1;
-    xyz->y = root1.y - D1.y * L1;
-    xyz->z = root1.z - D1.z * L1;
-    XXYYZZ->x = root2.x - D2.x * L2;
-    XXYYZZ->y = root2.y - D2.y * L2;
-    XXYYZZ->z = root2.z - D2.z * L2;
-    // PmQuaternion twist1;
-    // PmRotationVector rv1;
-    // PmQuaternion twist2;
-    // PmRotationVector rv2;
-    // rv1.s = th1;
-    // rv1.x = D1.x;
-    // rv1.y = D1.y;
-    // rv1.z = D1.z;
-    // // pmRotQuatConvert 会自动归一化轴方向（debug 模式下会检查）
-    // pmRotQuatConvert(&rv1, &twist1);
-    // pmQuatQuatMult(&q1, &twist1, AABBCCDD);
-    // rv2.s = th2;
-    // rv2.x = D2.x;
-    // rv2.y = D2.y;
-    // rv2.z = D2.z;
-    // // pmRotQuatConvert 会自动归一化轴方向（debug 模式下会检查）
-    // pmRotQuatConvert(&rv2, &twist2);
-    // pmQuatQuatMult(&q2, &twist2, EEFFGGHH);
+    xyz->x -= D1.x * L1;
+    xyz->y -= D1.y * L1;
+    xyz->z -= D1.z * L1;
+    xyz1->x -= D2.x * L2;
+    xyz1->y -= D2.y * L2;
+    xyz1->z -= D2.z * L2;
     }
     return EMCPOSE_ERR_OK;
 }
-
 /**
  * Collect PmCartesian elements into 9D EmcPose structure.
  */
@@ -236,13 +228,13 @@ int pmCartesianToEmcPose(PmCartesian const * const xyz,
 // 新增
 int pmCartesianToEmcPose_extra(PmCartesian const * const xyz,
         PmCartesian const * const abc, PmCartesian const * const uvw,
-        PmCartesian const * const XXYYZZ,
+        PmCartesian const * const xyz1,
         PmQuaternion const * const AABBCCDD, PmQuaternion const * const EEFFGGHH,
         double const OO, double const MM, double const NN,
         EmcPose * const pose)
 {
 #ifdef EMCPOSE_PEDANTIC
-    if (!pose || !xyz || !abc || !uvw || !XXYYZZ || !AABBCCDD || !EEFFGGHH)
+    if (!pose || !xyz || !abc || !uvw || !xyz1 || !AABBCCDD || !EEFFGGHH)
         return EMCPOSE_ERR_INPUT_MISSING;
 #endif
 
@@ -251,7 +243,7 @@ int pmCartesianToEmcPose_extra(PmCartesian const * const xyz,
     pose->a = abc->x; pose->b = abc->y; pose->c = abc->z;
     pose->u = uvw->x; pose->v = uvw->y; pose->w = uvw->z;
 
-    pose->tran2 = *XXYYZZ;
+    pose->tran2 = *xyz1;
     pose->aa = AABBCCDD->s; pose->bb = AABBCCDD->x; pose->cc = AABBCCDD->y; pose->dd = AABBCCDD->z;
     pose->ee = EEFFGGHH->s; pose->ff = EEFFGGHH->x; pose->gg = EEFFGGHH->y; pose->hh = EEFFGGHH->z;
     pose->oo = OO;

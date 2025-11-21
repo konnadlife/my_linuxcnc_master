@@ -378,7 +378,7 @@ int tcGetPosReal(TC_STRUCT const * const tc, int of_point, EmcPose * const pos)
     PmCartesian xyz;
     PmCartesian abc;
     PmCartesian uvw;
-    PmCartesian XXYYZZ;
+    PmCartesian xyz1;
     PmQuaternion quat1, quat2;
     double OO, MM, NN;
     double progress=0.0;
@@ -422,9 +422,9 @@ int tcGetPosReal(TC_STRUCT const * const tc, int of_point, EmcPose * const pos)
                     progress * tc->coords.line.abc.tmag / tc->target,
                     &abc);
             if (tc->coords.line.is_extra_on == 1) {
-                pmCartLinePoint(&tc->coords.line.XXYYZZ,
-                        progress * tc->coords.line.XXYYZZ.tmag / tc->target,
-                        &XXYYZZ);
+                pmCartLinePoint(&tc->coords.line.xyz1,
+                        progress * tc->coords.line.xyz1.tmag / tc->target,
+                        &xyz1);
                 // TODO handle extra axes
                 pmQuatLinePoint(&tc->coords.line.AABBCCDD, progress * tc->coords.line.AABBCCDD.tmag / tc->target, &quat1);
                 pmQuatLinePoint(&tc->coords.line.EEFFGGHH, progress * tc->coords.line.EEFFGGHH.tmag / tc->target, &quat2);
@@ -460,7 +460,7 @@ int tcGetPosReal(TC_STRUCT const * const tc, int of_point, EmcPose * const pos)
         // Don't touch pos unless we know the value is good
         if (tc->coords.line.is_extra_on == 1) {
             pmCartesianToEmcPose_extra(&xyz, &abc, &uvw,
-                &XXYYZZ,
+                &xyz1,
                 &quat1, &quat2,
                 OO, MM, NN,
                 pos);
@@ -637,35 +637,89 @@ double pmLine9Target(PmLine9 * const line9)
 }
 double pmLine9ExtraTarget(PmLine9 * const line9)
 {
-    // 1. OO（单轴旋转）
+    /* 1. OO（最高优先级） */
     if (!line9->OO.tmag_zero) {
         return line9->OO.tmag;
     }
-    // 2. xyz（原有最高优先级）
-    if (!line9->xyz.tmag_zero) {
+
+    /* 2. xyz vs xyz1 */
+    if (!line9->xyz.tmag_zero && !line9->xyz1.tmag_zero) {
+        return (line9->xyz.tmag > line9->xyz1.tmag)
+               ? line9->xyz.tmag
+               : line9->xyz1.tmag;
+    } else if (!line9->xyz.tmag_zero) {
         return line9->xyz.tmag;
+    } else if (!line9->xyz1.tmag_zero) {
+        return line9->xyz1.tmag;
     }
-    // 3. XXYYZZ（第二机器人位置）
-    if (!line9->XXYYZZ.tmag_zero) {
-        return line9->XXYYZZ.tmag;
+    /* 3. uvw vs uvw1 */
+    if (!line9->uvw.tmag_zero && !line9->uvw1.tmag_zero) {
+        return (line9->uvw.tmag > line9->uvw1.tmag)
+               ? line9->uvw.tmag
+               : line9->uvw1.tmag;
+    } else if (!line9->uvw.tmag_zero) {
+        return line9->uvw.tmag;
+    } else if (!line9->uvw1.tmag_zero) {
+        return line9->uvw1.tmag;
     }
-    // 4. AABBCCDD（第一机器人姿态 - 四元数）
-    if (!line9->AABBCCDD.tmag_zero) {
+    /* 4. abc vs abc1 */
+    if (!line9->abc.tmag_zero && !line9->abc1.tmag_zero) {
+        return (line9->abc.tmag > line9->abc1.tmag)
+               ? line9->abc.tmag
+               : line9->abc1.tmag;
+    } else if (!line9->abc.tmag_zero) {
+        return line9->abc.tmag;
+    } else if (!line9->abc1.tmag_zero) {
+        return line9->abc1.tmag;
+    }
+    /* 5. AABBCCDD vs EEFFGGHH */
+    if (!line9->AABBCCDD.tmag_zero && !line9->EEFFGGHH.tmag_zero) {
+        return (line9->AABBCCDD.tmag > line9->EEFFGGHH.tmag)
+               ? line9->AABBCCDD.tmag
+               : line9->EEFFGGHH.tmag;
+    } else if (!line9->AABBCCDD.tmag_zero) {
         return line9->AABBCCDD.tmag;
-    }
-    // 5. EEFFGGHH（第二机器人姿态 - 四元数）
-    if (!line9->EEFFGGHH.tmag_zero) {
+    } else if (!line9->EEFFGGHH.tmag_zero) {
         return line9->EEFFGGHH.tmag;
     }
-    // 6. MM（小车1）
+
+    /* --------------------------- */
+    /* 从此处开始按字母序：LL → MM → NN → PP → QQ → RR → SS → TT */
+    /* --------------------------- */
+
+    /* LL */
+    if (!line9->LL.tmag_zero) {
+        return line9->LL.tmag;
+    }
+    /* MM */
     if (!line9->MM.tmag_zero) {
         return line9->MM.tmag;
     }
-    // 7. NN（小车2）
+    /* NN */
     if (!line9->NN.tmag_zero) {
         return line9->NN.tmag;
     }
-    // 8. 全都不动
+    /* PP */
+    if (!line9->PP.tmag_zero) {
+        return line9->PP.tmag;
+    }
+    /* QQ */
+    if (!line9->QQ.tmag_zero) {
+        return line9->QQ.tmag;
+    }
+    /* RR */
+    if (!line9->RR.tmag_zero) {
+        return line9->RR.tmag;
+    }
+    /* SS */
+    if (!line9->SS.tmag_zero) {
+        return line9->SS.tmag;
+    }
+    /* TT */
+    if (!line9->TT.tmag_zero) {
+        return line9->TT.tmag;
+    }
+    /* 都不动 */
     return 0.0;
 }
 
@@ -751,34 +805,43 @@ int pmLine9Init(PmLine9 * const line9,
     PmCartesian start_abc, end_abc;
 
     // 新增，分别是第二个机器人位置、第一个机器人姿态、第二个机器人姿态、单轴回转位置、小车1位置、小车2位置
-    PmCartesian start_XXYYZZ, end_XXYYZZ;
+    PmCartesian start_xyz1, end_xyz1;
     PmQuaternion start_AABBCCDD, end_AABBCCDD;
     PmQuaternion start_EEFFGGHH, end_EEFFGGHH;
     double start_OO, end_OO;
     double start_MM, end_MM;
-    double start_NN, end_NN;
+    double start_NN, end_NN;// 暂时有用
+    PmCartesian start_abc1, end_abc1;
+    PmCartesian start_uvw1, end_uvw1;
+    double start_LL, end_LL;
+    double start_PP, end_PP;
+    double start_QQ, end_QQ;
+    double start_RR, end_RR;
+    double start_SS, end_SS;
+    double start_TT, end_TT;// SS、TT代表悬丝长度
     // int num_extra = ((32-9)+3-1)/3;
     // PmCartesian start_extra[num_extra], end_extra[num_extra];
 
     // Convert endpoint to cartesian representation
     // 修改
-    emcPoseToPmCartesian_extraaxis(start, &start_xyz, &start_abc, &start_uvw, &start_XXYYZZ, &start_AABBCCDD, &start_EEFFGGHH, &start_OO, &start_MM, &start_NN);
-    emcPoseToPmCartesian_extraaxis(end, &end_xyz, &end_abc, &end_uvw, &end_XXYYZZ, &end_AABBCCDD, &end_EEFFGGHH, &end_OO, &end_MM, &end_NN);
-
+    emcPoseToPmCartesian_extraaxis(start, &start_xyz, &start_abc, &start_uvw, &start_xyz1, &start_AABBCCDD, &start_EEFFGGHH, &start_OO, &start_MM, &start_NN, &start_abc1, &start_uvw1, &start_LL, &start_PP, &start_QQ, &start_RR, &start_SS, &start_TT);
+    emcPoseToPmCartesian_extraaxis(end, &end_xyz, &end_abc, &end_uvw, &end_xyz1, &end_AABBCCDD, &end_EEFFGGHH, &end_OO, &end_MM, &end_NN, &end_abc1, &end_uvw1, &end_LL, &end_PP, &end_QQ, &end_RR, &end_SS, &end_TT);
+    MyXYZCorrect(&start_xyz, &start_xyz1, start_SS, start_TT, &start_AABBCCDD, &start_EEFFGGHH);
+    MyXYZCorrect(&end_xyz, &end_xyz1, end_SS, end_TT, &end_AABBCCDD, &end_EEFFGGHH);
     // Initialize cartesian line members
     int xyz_fail = pmCartLineInit(&line9->xyz, &start_xyz, &end_xyz);
     int abc_fail = pmCartLineInit(&line9->abc, &start_abc, &end_abc);
     int uvw_fail = pmCartLineInit(&line9->uvw, &start_uvw, &end_uvw);
 
     // 新增
-    int XXYYZZ_fail = pmCartLineInit(&line9->XXYYZZ, &start_XXYYZZ, &end_XXYYZZ);
+    int xyz1_fail = pmCartLineInit(&line9->xyz1, &start_xyz1, &end_xyz1);
     int AABBCCDD_fail = pmQuatLineInit(&line9->AABBCCDD, &start_AABBCCDD, &end_AABBCCDD);
     int EEFFGGHH_fail = pmQuatLineInit(&line9->EEFFGGHH, &start_EEFFGGHH, &end_EEFFGGHH);
     int OO_fail = pmSingleLineInit(&line9->OO, &start_OO, &end_OO);
     int MM_fail = pmSingleLineInit(&line9->MM, &start_MM, &end_MM);
     int NN_fail = pmSingleLineInit(&line9->NN, &start_NN, &end_NN);
 
-    if (xyz_fail || abc_fail || uvw_fail || XXYYZZ_fail || AABBCCDD_fail || EEFFGGHH_fail || OO_fail || MM_fail || NN_fail) {
+    if (xyz_fail || abc_fail || uvw_fail || xyz1_fail || AABBCCDD_fail || EEFFGGHH_fail || OO_fail || MM_fail || NN_fail) {
         rtapi_print_msg(RTAPI_MSG_ERR,"Failed to initialize Line9, err codes %d, %d, %d\n",
                 xyz_fail,abc_fail,uvw_fail);
         return TP_ERR_FAIL;
@@ -793,9 +856,9 @@ int pmLine9Init(PmLine9 * const line9,
         line9->is_extra_on = 1;
 
     // ---位置是否变化（第二机器人、小车等）----------------------
-    if (fabs(start_XXYYZZ.x - end_XXYYZZ.x) > 1e-9 ||
-        fabs(start_XXYYZZ.y - end_XXYYZZ.y) > 1e-9 ||
-        fabs(start_XXYYZZ.z - end_XXYYZZ.z) > 1e-9)
+    if (fabs(start_xyz1.x - end_xyz1.x) > 1e-9 ||
+        fabs(start_xyz1.y - end_xyz1.y) > 1e-9 ||
+        fabs(start_xyz1.z - end_xyz1.z) > 1e-9)
         line9->is_extra_on = 1;
 
     if (fabs(start_OO - end_OO) > 1e-9)

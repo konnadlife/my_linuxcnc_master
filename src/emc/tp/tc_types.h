@@ -74,13 +74,21 @@ typedef struct {
     PmCartLine xyz; // 第一个落纱点位置
     PmCartLine abc;
     PmCartLine uvw;
-    PmCartLine XXYYZZ; // 第二个落纱点位置
+    PmCartLine xyz1; // 第二个落纱点位置,即XXYYZZ
+    PmCartLine abc1; //AABBCC
+    PmCartLine uvw1; // UUVVWW
     PmQuatLine AABBCCDD; // 第一个落纱点姿态,四元数表示，结构体是新增的
     PmQuatLine EEFFGGHH; // 第二个落纱点姿态,四元数表示，结构体是新增的
     PmSingleLine OO; // 单轴表示回转角度，结构体是新增的
     PmSingleLine MM; // 单轴表示小车1位置
     PmSingleLine NN; // 单轴表示小车2位置
     int is_extra_on; // 是否启用额外轴
+    PmSingleLine LL;
+    PmSingleLine PP;
+    PmSingleLine QQ;
+    PmSingleLine RR;
+    PmSingleLine SS;
+    PmSingleLine TT;
     // PmCartLine extra[((32-9)+3-1)/3]; // 支持最多 32轴（9+8*3=33）
     // int extraCount;      // 实际使用的额外组数
 } PmLine9;

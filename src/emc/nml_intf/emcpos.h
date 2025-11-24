@@ -31,7 +31,8 @@ typedef struct EmcPose {
     union {
         double extra_axis[MAX_AXIS];
         struct {
-            double _reserved[9];  // extra_axis[0-8] 保留
+            double _reserved[9];  // extra_axis[0-8] 保留,把xyzabcuvw映射过来
+            // &a = extra_axis[3];
             double aa;  // extra_axis[9]  - AXIS_MASK_AA
             double bb;  // extra_axis[10] - AXIS_MASK_BB
             double cc;  // extra_axis[11] - AXIS_MASK_CC

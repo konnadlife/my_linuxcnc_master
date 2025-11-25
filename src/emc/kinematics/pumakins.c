@@ -416,10 +416,10 @@ static int pumaKinematicsInverse(const EmcPose * world,
 
    /* Joint 2 */
    double X_prime = c1 * px + s1 * py - PUMA_A1;
-   t1 = (AbsA3 - PUMA_A2 * c3) * pz +
+   t1 = (-PUMA_A3 - PUMA_A2 * c3) * pz +
         X_prime * (PUMA_A2 * s3 - PUMA_D4);
    t2 = (PUMA_A2 * s3 - PUMA_D4) * pz +
-        (-1.0 * AbsA3 + PUMA_A2 * c3) * X_prime;
+        (PUMA_A3 + PUMA_A2 * c3) * X_prime;
    t3 = pz * pz + X_prime * X_prime;
 
    th23 = atan2(t1, t2);

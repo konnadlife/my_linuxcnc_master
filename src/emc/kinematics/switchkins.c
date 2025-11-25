@@ -43,7 +43,6 @@ static KF kfwd2 = 0; // 2
 static KI kinv0 = 0; // 0==switchkins_type kinematics inverse
 static KI kinv1 = 0; // 1
 static KI kinv2 = 0; // 2
-
 static hal_u32_t switchkins_type;
 static struct swdata {
     hal_bit_t   *kinstype_is_0;
@@ -213,6 +212,7 @@ int kinematicsInverse(const EmcPose * pos,
        case 0: r = kinv0(pos, joint, iflags, fflags); break;
        case 1: r = kinv1(pos, joint, iflags, fflags); break;
        case 2: r = kinv2(pos, joint, iflags, fflags); break;
+       case 3: r = kinv3(pos, joint, iflags, fflags); break;
        default: rtapi_print_msg(RTAPI_MSG_ERR,
                      "switchkins: Inverse BAD switchkins_type </%d>\n",
                      switchkins_type);

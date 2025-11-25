@@ -26,7 +26,7 @@
 #include "switchkins.h"
 
 struct haldata {
-    hal_float_t *a2, *a3, *d3, *d4, *d6;
+    hal_float_t *a2, *a3, *d3, *d4, *d6, *a1, *d1;
 } *haldata = 0;
 
 #define PUMA_A2 (*(haldata->a2))
@@ -34,6 +34,8 @@ struct haldata {
 #define PUMA_D3 (*(haldata->d3))
 #define PUMA_D4 (*(haldata->d4))
 #define PUMA_D6 (*(haldata->d6))
+#define PUMA_A1 (*(haldata->a1))
+#define PUMA_D1 (*(haldata->d1))
 
 static int pumaKinematicsForward(const double * joint,
                                  EmcPose * world,
@@ -173,7 +175,7 @@ static int pumaKinematicsForward(const double * joint,
    /* return 0 and exit */
    return 0;
 }
-
+// 原始
 static int pumaKinematicsInverse(const EmcPose * world,
                                  double * joint,
                                  const KINEMATICS_INVERSE_FLAGS * iflags,
@@ -324,7 +326,162 @@ static int pumaKinematicsInverse(const EmcPose * world,
 
    return 0;
 }
+// 修改
+static int pumaKinematicsInverse(const EmcPose * world,
+                                 double * joint,
+                                 const KINEMATICS_INVERSE_FLAGS * iflags,
+                                 KINEMATICS_FORWARD_FLAGS * fflags)
+{
+   PmHomogeneous hom;
+   PmPose worldPose;
+   PmRpy rpy;
 
+   double t1, t2, t3;
+   double k;
+   double sumSq;
+
+   double th1;
+   double th3;
+   double th23;
+   double th2;
+   double th4;
+   double th5;
+   double th6;
+
+   double s1, c1;
+   double s3, c3;
+   double s23, c23;
+   double s4, c4;
+   double s5, c5;
+   double s6, c6;
+   double px, py, pz;
+
+   /* reset flags */
+   *fflags = 0;
+
+   /* convert pose to hom */
+   worldPose.tran = world->tran;
+  //  rpy.r = world->a*PM_PI/180.0;
+  //  rpy.p = world->b*PM_PI/180.0;
+  //  rpy.y = world->c*PM_PI/180.0;
+  //  pmRpyQuatConvert(&rpy,&worldPose.rot);
+   worldPose.rot.s = world->AA;
+   worldPose.rot.x = world->BB;
+   worldPose.rot.y = world->CC;
+   worldPose.rot.z = world->DD;
+
+   pmPoseHomConvert(&worldPose, &hom);
+
+  /* remove effect of d6 parameter */
+   px = hom.tran.x - PUMA_D6*hom.rot.z.x;
+   py = hom.tran.y - PUMA_D6*hom.rot.z.y;
+   pz = hom.tran.z - PUMA_D6*hom.rot.z.z;
+   // 处理原点偏置即d1
+   pz = pz - PUMA_D1;
+
+   /* Joint 1 (2 independent solutions) */
+
+   /* save sum of squares for this and subsequent calcs */
+   sumSq = px * px + py * py -
+           PUMA_D3 * PUMA_D3;
+
+   /* FIXME-- is use of + sqrt shoulder right or left? */
+   if (*iflags & PUMA_SHOULDER_RIGHT){
+     th1 = atan2(py, px) - atan2(PUMA_D3, -sqrt(sumSq));
+   }
+   else{
+     th1 = atan2(py, px) - atan2(PUMA_D3, sqrt(sumSq));
+   }
+
+   /* save sin, cos for later calcs */
+   s1 = sin(th1);
+   c1 = cos(th1);
+  double AbsA3 = fabs(PUMA_A3);
+   /* Joint 3 (2 independent solutions) */
+   double k_forJ3 = sqrt(sumSq)-PUMA_A1;
+   k = (k_forJ3 * k_forJ3 + pz * pz - PUMA_A2 * PUMA_A2 -
+       PUMA_A3 * PUMA_A3 - PUMA_D4 * PUMA_D4) / (2.0 * PUMA_A2);
+
+   /* FIXME-- is use of + sqrt elbow up or down? */
+   if (*iflags & PUMA_ELBOW_DOWN){
+     th3 = atan2(AbsA3,PUMA_D4) + atan2(k, -sqrt(PUMA_A3 * PUMA_A3 + PUMA_D4 * PUMA_D4 - k * k));
+   }
+   else{
+     th3 = atan2(AbsA3,PUMA_D4) + atan2(k, sqrt(PUMA_A3 * PUMA_A3 + PUMA_D4 * PUMA_D4 - k * k));
+   }
+   th3 = -1.0 * th3;
+   /* compute sin, cos for later calcs */
+   s3 = sin(th3);
+   c3 = cos(th3);
+
+   /* Joint 2 */
+   double X_prime = c1 * px + s1 * py - PUMA_A1;
+   t1 = (AbsA3 - PUMA_A2 * c3) * pz +
+        X_prime * (PUMA_A2 * s3 - PUMA_D4);
+   t2 = (PUMA_A2 * s3 - PUMA_D4) * pz +
+        (-1.0 * AbsA3 + PUMA_A2 * c3) * X_prime;
+   t3 = pz * pz + X_prime * X_prime;
+
+   th23 = atan2(t1, t2);
+   th2 = th23 - th3;
+
+   /* compute sin, cos for later calcs */
+   s23 = t1 / t3;
+   c23 = t2 / t3;
+
+   /* Joint 4 */
+
+   t1 = -hom.rot.z.x * s1 + hom.rot.z.y * c1;
+   t2 = -hom.rot.z.x * c1 * c23 - hom.rot.z.y * s1 * c23 + hom.rot.z.z * s23;
+   if (fabs(t1) < SINGULAR_FUZZ && fabs(t2) < SINGULAR_FUZZ){
+     *fflags |= PUMA_REACH;
+     th4 = joint[3]*PM_PI/180;            /* use current value */
+   }
+   else{
+     th4 = atan2(t1, t2);
+   }
+
+   /* compute sin, cos for later calcs */
+   s4 = sin(th4);
+   c4 = cos(th4);
+
+   /* Joint 5 */
+
+   s5 = hom.rot.z.z * (s23 * c4) -
+        hom.rot.z.x * (c1 * c23 * c4 + s1 * s4) -
+        hom.rot.z.y * (s1 * c23 * c4 - c1 * s4);
+   c5 =-hom.rot.z.x * (c1 * s23) - hom.rot.z.y *
+        (s1 * s23) - hom.rot.z.z * c23;
+   th5 = atan2(s5, c5);
+
+   /* Joint 6 */
+
+   s6 = hom.rot.x.z * (s23 * s4) - hom.rot.x.x *
+        (c1 * c23 * s4 - s1 * c4) - hom.rot.x.y *
+        (s1 * c23 * s4 + c1 * c4);
+   c6 = hom.rot.x.x * ((c1 * c23 * c4 + s1 * s4) *
+        c5 - c1 * s23 * s5) + hom.rot.x.y *
+        ((s1 * c23 * c4 - c1 * s4) * c5 - s1 * s23 * s5) -
+        hom.rot.x.z * (s23 * c4 * c5 + c23 * s5);
+   th6 = atan2(s6, c6);
+
+   /* FIXME-- is wrist flip the normal or offset results? */
+   if (*iflags & PUMA_WRIST_FLIP){
+     th4 = th4 + PM_PI;
+     th5 = -th5;
+     th6 = th6 + PM_PI;
+   }
+
+   /* copy out */
+   joint[0] = th1*180/PM_PI;
+   joint[1] = th2*180/PM_PI;
+   joint[2] = th3*180/PM_PI;
+   joint[3] = th4*180/PM_PI;
+   joint[4] = th5*180/PM_PI;
+   joint[5] = th6*180/PM_PI;
+
+   return 0;
+}
 int pumaKinematicsSetup(const  int   comp_id,
                         const  char* coordinates,
                         kparms*      kp)
@@ -341,14 +498,24 @@ int pumaKinematicsSetup(const  int   comp_id,
     res += hal_pin_float_newf(HAL_IN, &(haldata->d3), comp_id,"%s.D3",kp->halprefix);
     res += hal_pin_float_newf(HAL_IN, &(haldata->d4), comp_id,"%s.D4",kp->halprefix);
     res += hal_pin_float_newf(HAL_IN, &(haldata->d6), comp_id,"%s.D6",kp->halprefix);
+    res += hal_pin_float_newf(HAL_IN, &(haldata->a1), comp_id,"%s.A1",kp->halprefix);
+    res += hal_pin_float_newf(HAL_IN, &(haldata->d1), comp_id,"%s.D1",kp->halprefix);
     if (res) { goto error; }
 
-    PUMA_A2 = DEFAULT_PUMA560_A2;
-    PUMA_A3 = DEFAULT_PUMA560_A3;
-    PUMA_D3 = DEFAULT_PUMA560_D3;
-    PUMA_D4 = DEFAULT_PUMA560_D4;
-    PUMA_D6 = DEFAULT_PUMA560_D6;
-
+    // PUMA_A2 = DEFAULT_PUMA560_A2;
+    // PUMA_A3 = DEFAULT_PUMA560_A3;
+    // PUMA_D3 = DEFAULT_PUMA560_D3;
+    // PUMA_D4 = DEFAULT_PUMA560_D4;
+    // PUMA_D6 = DEFAULT_PUMA560_D6;
+    PUMA_A1 = 350.0;  // <--- NEW: Default from your table
+    PUMA_D1 = 765.5; // <--- NEW: Default from your table
+    
+    PUMA_A2 = 1200.0;  // Updated value
+    PUMA_A3 = -200.0; // Updated value (Note: code handles squares properly, but signs matter for atan2)
+    PUMA_D3 = 0.0;    // Updated: Your table has d3=0
+    PUMA_D4 = 1170.0;  // Updated value
+    PUMA_D6 = 274.9; // Updated value
+  
     return 0;
 
 error:

@@ -39,10 +39,11 @@ static kparms kp; // kinematics parms (common all types)
 static KF kfwd0 = 0; // 0==switchkins_type kinematics forward
 static KF kfwd1 = 0; // 1
 static KF kfwd2 = 0; // 2
-
+static KF kfwd3 = 0; // 3
 static KI kinv0 = 0; // 0==switchkins_type kinematics inverse
 static KI kinv1 = 0; // 1
 static KI kinv2 = 0; // 2
+static KI kinv3 = 0; // 3
 static hal_u32_t switchkins_type;
 static struct swdata {
     hal_bit_t   *kinstype_is_0;
@@ -260,10 +261,10 @@ int rtapi_app_main(void)
     KS ksetup0 = 0;
     KS ksetup1 = 0;
     KS ksetup2 = 0;
-
+    KS ksetup3 = 0;
     res = switchkinsSetup(&kp,
                           &ksetup0, &ksetup1, &ksetup2,
-                          &kfwd0,   &kfwd1,   &kfwd2,
+                          &kfwd0,   &kfwd1,   &kfwd2,   
                           &kinv0,   &kinv1,   &kinv2);
     if (res) {emsg="switchkinsSetp FAIL"; goto error;}
 

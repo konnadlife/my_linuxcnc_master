@@ -79,6 +79,5 @@ int userkKinematicsInverse(const EmcPose * pos,
                            KINEMATICS_FORWARD_FLAGS * fflags)
 {
     (*udata->ict)++;
-    // return identityKinematicsInverse(pos,joint,iflags,fflags);
-    return MypumaKinematicsInverse(pos,joint,iflags,fflags);
+    return identityKinematicsInverse(pos,joint,iflags,fflags);
 }

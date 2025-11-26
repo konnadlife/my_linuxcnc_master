@@ -30,7 +30,7 @@ typedef int (*KS)(const int   comp_id,     // halpins
 //*********************************************************************
 extern int switchkinsSetup(kparms* ksetup_parms,
                            KS* kset0, KS* kset1, KS* kset2,
-                           KF* kfwd0, KF* kfwd1, KF* kfwd2,
+                           KF* kfwd0, KF* kfwd1, KF* kfwd2, 
                            KI* kinv0, KI* kinv1, KI* kinv2
                           );
 #endif // }

@@ -213,7 +213,6 @@ int kinematicsInverse(const EmcPose * pos,
        case 0: r = kinv0(pos, joint, iflags, fflags); break;
        case 1: r = kinv1(pos, joint, iflags, fflags); break;
        case 2: r = kinv2(pos, joint, iflags, fflags); break;
-       case 3: r = kinv3(pos, joint, iflags, fflags); break;
        default: rtapi_print_msg(RTAPI_MSG_ERR,
                      "switchkins: Inverse BAD switchkins_type </%d>\n",
                      switchkins_type);

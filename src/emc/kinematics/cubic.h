@@ -27,19 +27,21 @@ typedef struct {
 } CUBIC_COEFF;
 
 typedef struct {
-    int configured;
-    double segmentTime;
-    int interpolationRate;
-    double interpolationTime;
-    double interpolationIncrement;
-    double x0, x1, x2, x3;
-    double wp0, wp1;
-    double velp0, velp1;
-    int filled;
-    int needNextPoint;
-    CUBIC_COEFF coeff;
-} CUBIC_STRUCT;
+    int configured;                // 是否初始化完毕
+    double segmentTime;            // 当前段插值时间长度（T）
+    int interpolationRate;         // 插值频率（如 1000Hz）
+    double interpolationTime;      // 一次插值步对应的时间 dt
+    double interpolationIncrement; // 每步 t 的增量，如 dt = 1/rate
 
+    double x0, x1, x2, x3;         // 历史和当前点（缓冲区用途）
+    double wp0, wp1;               // 上一段、当前段的目标位置
+    double velp0, velp1;           // 上一段、当前段的目标速度
+
+    int filled;                    // 插值器是否已填满足够点
+    int needNextPoint;             // 是否需要上层提供新目标点
+
+    CUBIC_COEFF coeff;             // 计算出来的多项式系数
+} CUBIC_STRUCT;
 extern int cubicInit(CUBIC_STRUCT * ci);
 extern int cubicSetSegmentTime(CUBIC_STRUCT * ci, double time);
 extern double cubicGetSegmentTime(CUBIC_STRUCT * ci);

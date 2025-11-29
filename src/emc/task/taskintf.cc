@@ -1689,13 +1689,15 @@ int emcMotionInit()
 	}
     }
 
-    for (axis = 0; axis < EMCMOT_MAX_AXIS; axis++) {
+    for (axis = 0; axis < EMCMOT_MAX_AXIS; axis++) 
+    {
         if (TrajConfig.AxisMask & (1<<axis)) {
-	    if (0 != emcAxisInit(axis)) {
-                rcs_print("%s: emcAxisInit(%d) failed\n", __FUNCTION__, axis);
-                return -1;
-	    }
-	}
+            if (0 != emcAxisInit(axis)) 
+            {
+                    rcs_print("%s: emcAxisInit(%d) failed\n", __FUNCTION__, axis);
+                    return -1;
+            }
+        }
 	}
 
     for (spindle = 0; spindle < TrajConfig.Spindles; spindle++) {

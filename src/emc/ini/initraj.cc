@@ -107,6 +107,7 @@ static int loadTraj(EmcIniFile *trajInifile)
 
     try{
 	int axismask = 0;
+    // COORDINATES = X Y Z A B C U V W AA BB CC DD EE FF GG HH LL MM NN OO PP QQ RR SS TT UU VV WW XX YY ZZ
 	const char *coord = trajInifile->Find("COORDINATES", "TRAJ");
 	if(coord) {
 	    if(strchr(coord, 'x') || strchr(coord, 'X')) {

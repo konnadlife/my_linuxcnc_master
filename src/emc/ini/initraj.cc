@@ -106,40 +106,93 @@ static int loadTraj(EmcIniFile *trajInifile)
     }
 
     try{
-	int axismask = 0;
+	unsigned int axismask = 0;
     // COORDINATES = X Y Z A B C U V W AA BB CC DD EE FF GG HH LL MM NN OO PP QQ RR SS TT UU VV WW XX YY ZZ
 	const char *coord = trajInifile->Find("COORDINATES", "TRAJ");
-	if(coord) {
-	    if(strchr(coord, 'x') || strchr(coord, 'X')) {
-	         axismask |= 1;
-            }
-	    if(strchr(coord, 'y') || strchr(coord, 'Y')) {
-	         axismask |= 2;
-            }
-	    if(strchr(coord, 'z') || strchr(coord, 'Z')) {
-	         axismask |= 4;
-            }
-	    if(strchr(coord, 'a') || strchr(coord, 'A')) {
-	         axismask |= 8;
-            }
-	    if(strchr(coord, 'b') || strchr(coord, 'B')) {
-	         axismask |= 16;
-            }
-	    if(strchr(coord, 'c') || strchr(coord, 'C')) {
-	         axismask |= 32;
-            }
-	    if(strchr(coord, 'u') || strchr(coord, 'U')) {
-	         axismask |= 64;
-            }
-	    if(strchr(coord, 'v') || strchr(coord, 'V')) {
-	         axismask |= 128;
-            }
-	    if(strchr(coord, 'w') || strchr(coord, 'W')) {
-	         axismask |= 256;
-            }
-	} else {
-	    axismask = 1 | 2 | 4;		// default: XYZ machine
-	}
+    
+	// if(coord) {
+	//     if(strchr(coord, 'x') || strchr(coord, 'X')) {
+	//          axismask |= 1;
+    //         }
+	//     if(strchr(coord, 'y') || strchr(coord, 'Y')) {
+	//          axismask |= 2;
+    //         }
+	//     if(strchr(coord, 'z') || strchr(coord, 'Z')) {
+	//          axismask |= 4;
+    //         }
+	//     if(strchr(coord, 'a') || strchr(coord, 'A')) {
+	//          axismask |= 8;
+    //         }
+	//     if(strchr(coord, 'b') || strchr(coord, 'B')) {
+	//          axismask |= 16;
+    //         }
+	//     if(strchr(coord, 'c') || strchr(coord, 'C')) {
+	//          axismask |= 32;
+    //         }
+	//     if(strchr(coord, 'u') || strchr(coord, 'U')) {
+	//          axismask |= 64;
+    //         }
+	//     if(strchr(coord, 'v') || strchr(coord, 'V')) {
+	//          axismask |= 128;
+    //         }
+	//     if(strchr(coord, 'w') || strchr(coord, 'W')) {
+	//          axismask |= 256;
+    //         }
+	// } else {
+	//     axismask = 1 | 2 | 4;		// default: XYZ machine
+	// }
+    // 修改
+    if (coord) {
+
+    char buf[512];
+    strncpy(buf, coord, sizeof(buf));
+    buf[sizeof(buf)-1] = 0;
+
+    char *token = strtok(buf, " \t");
+
+    while (token) {
+        // 1-letter axes
+        if (!strcasecmp(token, "X"))  axismask |= (1u << 0);
+        else if (!strcasecmp(token, "Y")) axismask |= (1u << 1);
+        else if (!strcasecmp(token, "Z")) axismask |= (1u << 2);
+        else if (!strcasecmp(token, "A")) axismask |= (1u << 3);
+        else if (!strcasecmp(token, "B")) axismask |= (1u << 4);
+        else if (!strcasecmp(token, "C")) axismask |= (1u << 5);
+        else if (!strcasecmp(token, "U")) axismask |= (1u << 6);
+        else if (!strcasecmp(token, "V")) axismask |= (1u << 7);
+        else if (!strcasecmp(token, "W")) axismask |= (1u << 8);
+
+        // 2-letter extended axes
+        else if (!strcasecmp(token, "AA")) axismask |= (1u << 9);
+        else if (!strcasecmp(token, "BB")) axismask |= (1u << 10);
+        else if (!strcasecmp(token, "CC")) axismask |= (1u << 11);
+        else if (!strcasecmp(token, "DD")) axismask |= (1u << 12);
+        else if (!strcasecmp(token, "EE")) axismask |= (1u << 13);
+        else if (!strcasecmp(token, "FF")) axismask |= (1u << 14);
+        else if (!strcasecmp(token, "GG")) axismask |= (1u << 15);
+        else if (!strcasecmp(token, "HH")) axismask |= (1u << 16);
+        else if (!strcasecmp(token, "LL")) axismask |= (1u << 17);
+        else if (!strcasecmp(token, "MM")) axismask |= (1u << 18);
+        else if (!strcasecmp(token, "NN")) axismask |= (1u << 19);
+        else if (!strcasecmp(token, "OO")) axismask |= (1u << 20);
+        else if (!strcasecmp(token, "PP")) axismask |= (1u << 21);
+        else if (!strcasecmp(token, "QQ")) axismask |= (1u << 22);
+        else if (!strcasecmp(token, "RR")) axismask |= (1u << 23);
+        else if (!strcasecmp(token, "SS")) axismask |= (1u << 24);
+        else if (!strcasecmp(token, "TT")) axismask |= (1u << 25);
+        else if (!strcasecmp(token, "UU")) axismask |= (1u << 26);
+        else if (!strcasecmp(token, "VV")) axismask |= (1u << 27);
+        else if (!strcasecmp(token, "WW")) axismask |= (1u << 28);
+        else if (!strcasecmp(token, "XX")) axismask |= (1u << 29);
+        else if (!strcasecmp(token, "YY")) axismask |= (1u << 30);
+        else if (!strcasecmp(token, "ZZ")) axismask |= (1u << 31);
+
+        token = strtok(NULL, " \t");
+    }
+
+    } else {
+        axismask = 1 | 2 | 4; // default XYZ
+    }
         if (0 != emcTrajSetAxes(axismask)) {
             if (emc_debug & EMC_DEBUG_CONFIG) {
                 rcs_print("bad return value from emcTrajSetAxes\n");

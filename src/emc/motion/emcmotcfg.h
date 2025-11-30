@@ -22,15 +22,15 @@
    since it sets array sizes, etc. */
 
 // total number of joints available (kinematics_joints + extra_joints)
-#define EMCMOT_MAX_JOINTS 16
+#define EMCMOT_MAX_JOINTS 64
 
 // number of extra joints (NOT used in kinematics calculations):
 #define EMCMOT_MAX_EXTRAJOINTS EMCMOT_MAX_JOINTS
 
 /* number of axes defined by the interp */ //FIXME: shouldn't be here..
-#define EMCMOT_MAX_AXIS 9
+// #define EMCMOT_MAX_AXIS 9
 // 新增 修改最大axis
-// #define EMCMOT_MAX_AXIS 32
+#define EMCMOT_MAX_AXIS 32
 
 #define EMCMOT_MAX_SPINDLES 8
 #define EMCMOT_MAX_DIO 64

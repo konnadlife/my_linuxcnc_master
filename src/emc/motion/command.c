@@ -198,7 +198,7 @@ STATIC int inRange(EmcPose pos, int id, char *move_type)
     double targets[EMCMOT_MAX_AXIS];
     const char axis_letters[] = "XYZABCUVW";
 
-    if (EMCMOT_MAX_AXIS != 9 && EMCMOT_MAX_JOINTS != 32) {
+    if (EMCMOT_MAX_AXIS != 9 && EMCMOT_MAX_AXIS != 32) {
         rtapi_print_msg(RTAPI_MSG_ERR, "BUG: %s(): invalid number of axes defined", __func__);
     } else {
         targets[0] = pos.tran.x;
@@ -210,6 +210,11 @@ STATIC int inRange(EmcPose pos, int id, char *move_type)
         targets[6] = pos.u;
         targets[7] = pos.v;
         targets[8] = pos.w;
+		if (EMCMOT_MAX_AXIS > 9){
+			for (int i = 9; i < EMCMOT_MAX_AXIS; i++) {
+				targets[i] = pos.extra_axis[i];
+			}
+		}
         axis_check_constraints(targets, failing_axes);
         for (axis_num = 0; axis_num < EMCMOT_MAX_AXIS; axis_num += 1) {
             if (failing_axes[axis_num] == -1) {

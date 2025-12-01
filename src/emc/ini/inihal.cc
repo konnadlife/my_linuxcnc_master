@@ -160,12 +160,32 @@ int ini_hal_init(int numjoints)
         MAKE_FLOAT_PIN_IDX(joint_home_offset,home_offset,HAL_IN,idx);
         MAKE_S32_PIN_IDX(  joint_home_sequence,home_sequence,HAL_IN,idx);
     }
+    // for (int idx = 0; idx < EMCMOT_MAX_AXIS; idx++) {
+    //     char letter = "xyzabcuvw"[idx];
+    //     MAKE_FLOAT_PIN_LETTER(axis_min_limit,min_limit,HAL_IN,idx,letter);
+    //     MAKE_FLOAT_PIN_LETTER(axis_max_limit,max_limit,HAL_IN,idx,letter);
+    //     MAKE_FLOAT_PIN_LETTER(axis_max_velocity,max_velocity,HAL_IN,idx,letter);
+    //     MAKE_FLOAT_PIN_LETTER(axis_max_acceleration,max_acceleration,HAL_IN,idx,letter);
+    // }
+    // MAX_AXIS有关改动
     for (int idx = 0; idx < EMCMOT_MAX_AXIS; idx++) {
-        char letter = "xyzabcuvw"[idx];
-        MAKE_FLOAT_PIN_LETTER(axis_min_limit,min_limit,HAL_IN,idx,letter);
-        MAKE_FLOAT_PIN_LETTER(axis_max_limit,max_limit,HAL_IN,idx,letter);
-        MAKE_FLOAT_PIN_LETTER(axis_max_velocity,max_velocity,HAL_IN,idx,letter);
-        MAKE_FLOAT_PIN_LETTER(axis_max_acceleration,max_acceleration,HAL_IN,idx,letter);
+        char name[32];
+
+        snprintf(name, sizeof(name), "AXIS%d.min_limit", idx);
+        retval = hal_pin_float_newf(HAL_IN, &the_inihal_data->axis_min_limit[idx], comp_id, "%s", name);
+        if (retval < 0) return retval;
+
+        snprintf(name, sizeof(name), "AXIS%d.max_limit", idx);
+        retval = hal_pin_float_newf(HAL_IN, &the_inihal_data->axis_max_limit[idx], comp_id, "%s", name);
+        if (retval < 0) return retval;
+
+        snprintf(name, sizeof(name), "AXIS%d.max_velocity", idx);
+        retval = hal_pin_float_newf(HAL_IN, &the_inihal_data->axis_max_velocity[idx], comp_id, "%s", name);
+        if (retval < 0) return retval;
+
+        snprintf(name, sizeof(name), "AXIS%d.max_acceleration", idx);
+        retval = hal_pin_float_newf(HAL_IN, &the_inihal_data->axis_max_acceleration[idx], comp_id, "%s", name);
+        if (retval < 0) return retval;
     }
 
     MAKE_FLOAT_PIN(traj_default_velocity,HAL_IN);

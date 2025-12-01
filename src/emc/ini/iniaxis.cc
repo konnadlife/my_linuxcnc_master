@@ -35,7 +35,38 @@ double ext_offset_a_or_v_ratio[EMCMOT_MAX_AXIS]; // all zero
 
 // default ratio or external offset velocity,acceleration
 #define DEFAULT_A_OR_V_RATIO 0
+static void axisNameFromIndex(int axis, char *out, size_t outSize)
+{
+    // 最终生成 "AXIS_X" 这种
+    if (axis < 0 || axis >= 32) {
+        snprintf(out, outSize, "AXIS_%d", axis);
+        return;
+    }
 
+    char name[8] = {0};
+
+    if (axis < 9) {
+        // 0~8: X Y Z A B C U V W
+        static const char *map1[9] = {
+            "X", "Y", "Z", "A", "B", "C", "U", "V", "W"
+        };
+        snprintf(name, sizeof(name), "%s", map1[axis]);
+    } else {
+        // 9~31: AA BB CC ... ZZ   共 23 个
+        int i = axis - 9;
+        if (i < 26) {
+            // 'A'+i
+            char c = 'A' + i;
+            name[0] = c;
+            name[1] = c;
+            name[2] = '\0';
+        } else {
+            snprintf(name, sizeof(name), "%d", axis);
+        }
+    }
+
+    snprintf(out, outSize, "AXIS_%s", name);
+}
 /*
   loadAxis(int axis)
 
@@ -64,18 +95,19 @@ static int loadAxis(int axis, EmcIniFile *axisIniFile)
     int    lockingjnum = -1; // -1 ==> locking joint not used
 
     // compose string to match, axis = 0 -> AXIS_X etc.
-    switch (axis) {
-	case 0: snprintf(axisString, sizeof(axisString), "AXIS_X"); break;
-	case 1: snprintf(axisString, sizeof(axisString), "AXIS_Y"); break;
-	case 2: snprintf(axisString, sizeof(axisString), "AXIS_Z"); break;
-	case 3: snprintf(axisString, sizeof(axisString), "AXIS_A"); break;
-	case 4: snprintf(axisString, sizeof(axisString), "AXIS_B"); break;
-	case 5: snprintf(axisString, sizeof(axisString), "AXIS_C"); break;
-	case 6: snprintf(axisString, sizeof(axisString), "AXIS_U"); break;
-	case 7: snprintf(axisString, sizeof(axisString), "AXIS_V"); break;
-	case 8: snprintf(axisString, sizeof(axisString), "AXIS_W"); break;
-    }
-
+    // switch (axis) {
+	// case 0: snprintf(axisString, sizeof(axisString), "AXIS_X"); break;
+	// case 1: snprintf(axisString, sizeof(axisString), "AXIS_Y"); break;
+	// case 2: snprintf(axisString, sizeof(axisString), "AXIS_Z"); break;
+	// case 3: snprintf(axisString, sizeof(axisString), "AXIS_A"); break;
+	// case 4: snprintf(axisString, sizeof(axisString), "AXIS_B"); break;
+	// case 5: snprintf(axisString, sizeof(axisString), "AXIS_C"); break;
+	// case 6: snprintf(axisString, sizeof(axisString), "AXIS_U"); break;
+	// case 7: snprintf(axisString, sizeof(axisString), "AXIS_V"); break;
+	// case 8: snprintf(axisString, sizeof(axisString), "AXIS_W"); break;
+    // }
+    // 修改成32轴通用版本
+    axisNameFromIndex(axis, axisString, sizeof(axisString));
     axisIniFile->EnableExceptions(EmcIniFile::ERR_CONVERSION);
     
     try {

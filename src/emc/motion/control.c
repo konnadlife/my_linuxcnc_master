@@ -219,10 +219,13 @@ void emcmotController(void *arg, long period)
         pcmd_p[6] = &(emcmotStatus->carte_pos_cmd.u);
         pcmd_p[7] = &(emcmotStatus->carte_pos_cmd.v);
         pcmd_p[8] = &(emcmotStatus->carte_pos_cmd.w);
-        // 新增
-        for (int i = 9; i <32; i++) {
+        // MAX_AXIS有关改动
+        if (EMCMOT_MAX_AXIS > 9) {
+            for (int i = 9; i <EMCMOT_MAX_AXIS; i++) {
             pcmd_p[i] = &(emcmotStatus->carte_pos_cmd.extra_axis[i]);
         }
+        }
+        
         do_once = 0;
     }
 

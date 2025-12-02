@@ -147,7 +147,8 @@ static int default_num_chan = 3;
 RTAPI_MP_INT(num_chan, "number of channels");
 
 static int howmany;
-#define MAX_CHAN 16
+// #define MAX_CHAN 16
+#define MAX_CHAN 64
 char *names[MAX_CHAN] ={0,};
 RTAPI_MP_ARRAY_STRING(names, MAX_CHAN,"pid names");
 

@@ -802,7 +802,8 @@ int switchkinsSetup(kparms* kp,
     kp->halprefix   = "pumakins"; // hal pin names
     kp->required_coordinates = "xyzabc";
     kp->allow_duplicates     = 0;
-    kp->max_joints = strlen(kp->required_coordinates);
+    // kp->max_joints = strlen(kp->required_coordinates);
+    kp->max_joints = 64;
 
     rtapi_print("\n!!! switchkins-type 0 is %s\n",kp->kinsname);
     // *kset0 = pumaKinematicsSetup;

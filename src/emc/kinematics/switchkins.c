@@ -208,7 +208,6 @@ int kinematicsInverse(const EmcPose * pos,
                       KINEMATICS_FORWARD_FLAGS * fflags)
 {
     int r;
-
     switch (switchkins_type) {
        case 0: r = kinv0(pos, joint, iflags, fflags); break;
        case 1: r = kinv1(pos, joint, iflags, fflags); break;

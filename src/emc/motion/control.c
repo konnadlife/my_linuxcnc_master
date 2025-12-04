@@ -322,7 +322,6 @@ static void handle_kinematicsSwitch(void) {
         /* copy feedback */
         joint_posKinsSwitch[joint_num] = jointKinsSwitch->pos_cmd;
     }
-
     if (kinematicsSwitch(switchkins_type)) {
         rtapi_print_msg(RTAPI_MSG_ERR,"kinematicsSwitch() FAIL<%f>\n",
                         *emcmot_hal_data->switchkins_type);
@@ -1345,7 +1344,6 @@ static void get_pos_cmds(long period)
 	while (cubicNeedNextPoint(&(joints[0].cubic))) {
 	    /* they're empty, pull next point(s) off Cartesian planner */
 	    /* run coordinated trajectory planning cycle */
-
 	    tpRunCycle(&emcmotInternal->coord_tp, period);
             /* get new commanded traj pos */
             tpGetPos(&emcmotInternal->coord_tp, &emcmotStatus->carte_pos_cmd);

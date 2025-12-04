@@ -218,14 +218,19 @@ STATIC int inRange(EmcPose pos, int id, char *move_type)
         axis_check_constraints(targets, failing_axes);
         for (axis_num = 0; axis_num < EMCMOT_MAX_AXIS; axis_num += 1) {
             if (failing_axes[axis_num] == -1) {
-                reportError(_("%s move on line %d would exceed %c's %s limit"),
-                                move_type, id, axis_letters[axis_num], _("negative"));
-                in_range = 0;
-            }
-            if (failing_axes[axis_num] == 1) {
-                reportError(_("%s move on line %d would exceed %c's %s limit"),
-                                move_type, id, axis_letters[axis_num], _("positive"));
-                in_range = 0;
+				reportError(
+					_("%s move on line %d would exceed axis %d's negative limit (pos=%f)"),
+					move_type, id, axis_num, targets[axis_num]
+				);
+				in_range = 0;
+			}
+
+			if (failing_axes[axis_num] == 1) {
+				reportError(
+					_("%s move on line %d would exceed axis %d's positive limit (pos=%f)"),
+					move_type, id, axis_num, targets[axis_num]
+				);
+				in_range = 0;
             }
         }
     }

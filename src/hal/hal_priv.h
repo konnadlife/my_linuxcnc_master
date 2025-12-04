@@ -121,7 +121,7 @@
 #define HAL_VER   0x00000010	/* version code */
 // #define HAL_SIZE  (256*4096)
 // 修改
-#define HAL_SIZE (4096 * 4096)   // 16MB
+#define HAL_SIZE (8192 * 4096)   // 32MB
 #define HAL_PSEUDO_COMP_PREFIX "__" /* prefix to identify a pseudo component */
 
 /* These pointers are set by hal_init() to point to the shmem block

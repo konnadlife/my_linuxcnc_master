@@ -131,7 +131,7 @@ int emcPoseToPmCartesian_extraaxis(
 #endif
 
     // 原有部分
-    // *xyz = pose->tran;
+    *xyz = pose->tran;
     abc->x = pose->a; abc->y = pose->b; abc->z = pose->c;
     uvw->x = pose->u; uvw->y = pose->v; uvw->z = pose->w;
     // 暂时无用部分

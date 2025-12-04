@@ -542,9 +542,9 @@ static int MypumaKinematicsForward(const double *joint,
     
     KINEMATICS_INVERSE_FLAGS if1, if2;
     /* 转轴和小车*/
-    world->oo = joint[12];
-    world->mm = joint[16];
-    world->nn = joint[17];
+    world->oo = joint[20];
+    world->mm = joint[21];
+    world->nn = joint[22];
     /* 第一机械臂：输入 joint[0..5]，输出 world->tran + (AA,BB,CC,DD) */
      solveSinglePumaForward(&joint[0],
                           &world->tran,
@@ -732,9 +732,9 @@ static int MypumaKinematicsInverse(const EmcPose *world,
 {
     KINEMATICS_FORWARD_FLAGS ff1, ff2;
     /* 转轴和小车 */
-    joint[12] = world->oo;
-    joint[16] = world->mm;
-    joint[17] = world->nn;
+    joint[20] = world->oo;
+    joint[21] = world->mm;
+    joint[22] = world->nn;
     /* 第一机械臂：输入 world->tran + (AA,BB,CC,DD) 输出 joint[0..5] */
     solveSinglePumaInverse(&world->tran,
                     world->aa, world->bb, world->cc, world->dd,

@@ -2086,17 +2086,15 @@ int tpAddLine(TP_STRUCT * const tp, EmcPose end, int canon_motion_type,
             ini_maxvel,
             acc);
     // Setup line geometry
-
     pmLine9Init(&tc.coords.line,
             &tp->goalPos,
-            &end);
+            &end); 
     if (tc.coords.line.is_extra_on == 1)
     {
         tc.target = pmLine9ExtraTarget(&tc.coords.line);
     } else {
         tc.target = pmLine9Target(&tc.coords.line);
     }
-    
 
     if (tc.target < TP_POS_EPSILON) {
         rtapi_print_msg(RTAPI_MSG_DBG,"failed to create line id %d, zero-length segment\n",tp->nextId);
@@ -3604,7 +3602,7 @@ int tpGetPos(TP_STRUCT const * const tp, EmcPose * const pos)
     } else {
         *pos = tp->currentPos;
     }
-
+    
     return TP_ERR_OK;
 }
 

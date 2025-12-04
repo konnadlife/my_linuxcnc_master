@@ -399,7 +399,6 @@ int tcGetPosReal(TC_STRUCT const * const tc, int of_point, EmcPose * const pos)
     // Used for arc-length to angle conversion with spiral segments
     double angle = 0.0;
     int res_fit = TP_ERR_OK;
-
     switch (tc->motion_type){
         case TC_RIGIDTAP:
             if(tc->coords.rigidtap.state > REVERSING) {
@@ -803,7 +802,6 @@ int pmLine9Init(PmLine9 * const line9,
     PmCartesian start_xyz, end_xyz;
     PmCartesian start_uvw, end_uvw;
     PmCartesian start_abc, end_abc;
-
     // 新增，分别是第二个机器人位置、第一个机器人姿态、第二个机器人姿态、单轴回转位置、小车1位置、小车2位置
     PmCartesian start_xyz1, end_xyz1;
     PmQuaternion start_AABBCCDD, end_AABBCCDD;
@@ -821,7 +819,6 @@ int pmLine9Init(PmLine9 * const line9,
     double start_TT, end_TT;// SS、TT代表悬丝长度
     // int num_extra = ((32-9)+3-1)/3;
     // PmCartesian start_extra[num_extra], end_extra[num_extra];
-
     // Convert endpoint to cartesian representation
     // 修改
     emcPoseToPmCartesian_extraaxis(start, &start_xyz, &start_abc, &start_uvw, &start_xyz1, &start_AABBCCDD, &start_EEFFGGHH, &start_OO, &start_MM, &start_NN, &start_abc1, &start_uvw1, &start_LL, &start_PP, &start_QQ, &start_RR, &start_SS, &start_TT);
@@ -849,25 +846,25 @@ int pmLine9Init(PmLine9 * const line9,
     line9->is_extra_on = 0;
 
     // ---姿态 (四元数) 是否有变化-------------------------------
-    if (!line9->AABBCCDD.tmag_zero && line9->AABBCCDD.tmag > 1e-6)
+    if (!line9->AABBCCDD.tmag_zero && line9->AABBCCDD.tmag > 1e-3)
         line9->is_extra_on = 1;
 
-    if (!line9->EEFFGGHH.tmag_zero && line9->EEFFGGHH.tmag > 1e-6)
+    if (!line9->EEFFGGHH.tmag_zero && line9->EEFFGGHH.tmag > 1e-3)
         line9->is_extra_on = 1;
 
     // ---位置是否变化（第二机器人、小车等）----------------------
-    if (fabs(start_xyz1.x - end_xyz1.x) > 1e-9 ||
-        fabs(start_xyz1.y - end_xyz1.y) > 1e-9 ||
-        fabs(start_xyz1.z - end_xyz1.z) > 1e-9)
+    if (fabs(start_xyz1.x - end_xyz1.x) > 1e-6 ||
+        fabs(start_xyz1.y - end_xyz1.y) > 1e-6 ||
+        fabs(start_xyz1.z - end_xyz1.z) > 1e-6)
         line9->is_extra_on = 1;
 
-    if (fabs(start_OO - end_OO) > 1e-9)
+    if (fabs(start_OO - end_OO) > 1e-6)
         line9->is_extra_on = 1;
 
-    if (fabs(start_MM - end_MM) > 1e-9)
+    if (fabs(start_MM - end_MM) > 1e-6)
         line9->is_extra_on = 1;
 
-    if (fabs(start_NN - end_NN) > 1e-9)
+    if (fabs(start_NN - end_NN) > 1e-6)
         line9->is_extra_on = 1;
     return TP_ERR_OK;
 }

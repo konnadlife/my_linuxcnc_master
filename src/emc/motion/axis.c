@@ -628,10 +628,12 @@ void axis_check_constraints(double pos[], int failing_axes[])
         }
 
         if (pos[axis_num] < (nl - 0.000000000001)) { // see pull request #1047
+            rtapi_print_msg(RTAPI_MSG_ERR, "min is %f/n", nl);
             failing_axes[axis_num] = -1;
         }
 
         if (pos[axis_num] > (pl + 0.000000000001)) { // see pull request #1047
+            rtapi_print_msg(RTAPI_MSG_ERR, "max is %f/n", pl);
             failing_axes[axis_num] = 1;
         }
     }

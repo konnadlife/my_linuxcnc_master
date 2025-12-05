@@ -216,6 +216,7 @@ STATIC int inRange(EmcPose pos, int id, char *move_type)
 			}
 		}
         axis_check_constraints(targets, failing_axes);
+		rtapi_print_msg(RTAPI_MSG_ERR, "pos[30]0is %f", targets[30]);
         for (axis_num = 0; axis_num < EMCMOT_MAX_AXIS; axis_num += 1) {
             if (failing_axes[axis_num] == -1) {
 				reportError(
@@ -1008,6 +1009,7 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
 	    /* emcmotInternal->coord_tp up a linear move */
 	    /* requires motion enabled, coordinated mode, not on limits */
 	    rtapi_print_msg(RTAPI_MSG_DBG, "SET_LINE");
+		rtapi_print_msg(RTAPI_MSG_ERR, "pos[30]1is %f", emcmotCommand->pos.extra_axis[30]);
 	    if (!GET_MOTION_COORD_FLAG() || !GET_MOTION_ENABLE_FLAG()) {
 		reportError(_("need to be enabled, in coord mode for linear move"));
 		emcmotStatus->commandStatus = EMCMOT_COMMAND_INVALID_COMMAND;

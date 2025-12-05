@@ -99,6 +99,7 @@ int usrmotWriteEmcmotCommand(emcmot_command_t * c)
 	rcs_print("  commandNum=%d\n", c->commandNum);
     rtapi_mutex_get(&emcmotStruct->command_mutex);
     *emcmotCommand = *c;
+	rtapi_print_msg(RTAPI_MSG_ERR, "pos[30]2is %f", c->pos.extra_axis[30]);
     rtapi_mutex_give(&emcmotStruct->command_mutex);
 
     /* poll for receipt of command */

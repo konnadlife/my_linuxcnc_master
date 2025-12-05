@@ -161,7 +161,7 @@ proc core_sim {axes
 
   addf motion-command-handler servo-thread
   addf motion-controller      servo-thread
-
+  
   set pid_names ""
   set mux_names ""
   for {set jno 0} {$jno < $number_of_joints} {incr jno} {
@@ -191,7 +191,6 @@ proc core_sim {axes
   foreach cname [split $mux_names ,] {
     addf $cname servo-thread
   }
-
   # signal connections:
   net estop:loop <= iocontrol.0.user-enable-out
   net estop:loop => iocontrol.0.emc-enable-in
@@ -237,7 +236,6 @@ proc make_ddts {number_of_joints} {
   foreach cname [split $ddt_names ,] {
     addf $cname servo-thread
   }
-
   # joint vel,accel signal connections:
   set ddt_ct 0
   for {set jno 0} {$jno < $number_of_joints} {incr jno} {

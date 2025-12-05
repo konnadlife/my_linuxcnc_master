@@ -176,8 +176,8 @@ typedef struct CanonConfig_t {
     double xy_rotation;
     int rotary_unlock_for_traverse; // jointnumber or -1
 
-    CANON_POSITION g5xOffset;
-    CANON_POSITION g92Offset;
+    CANON_POSITION g5xOffset{};
+    CANON_POSITION g92Offset{};
 /*
   canonEndPoint is the last programmed end point, stored in case it's
   needed for subsequent calculations. It's in absolute frame, mm units.

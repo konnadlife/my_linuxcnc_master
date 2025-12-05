@@ -38,14 +38,7 @@ struct CANON_POSITION {
     CANON_POSITION(double _x, double _y, double _z,
                 double _a, double _b, double _c,
                 double _u, double _v, double _w,
-                double extra[MAX_AXIS])
-        : x(_x), y(_y), z(_z),
-        a(_a), b(_b), c(_c),
-        u(_u), v(_v), w(_w)
-    {
-        for (int i = 0; i < MAX_AXIS; i++)
-            extra_axis[i] = extra[i]; // 拷贝传入数组
-    }
+                double extra[MAX_AXIS]);
     CANON_POSITION(const EmcPose &_pos);
     CANON_POSITION(PM_CARTESIAN const &xyz);
     CANON_POSITION(PM_CARTESIAN const &xyz, PM_CARTESIAN const &abc);

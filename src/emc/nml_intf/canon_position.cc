@@ -30,8 +30,27 @@ CANON_POSITION::CANON_POSITION(double _x, double _y, double _z,
     this->u = _u;
     this->v = _v;
     this->w = _w;
+    for (int i = 0; i < MAX_AXIS; i++) {
+        this->extra_axis[i] = 0;
+    }
 }
-
+CANON_POSITION::CANON_POSITION(double _x, double _y, double _z,
+        double _a, double _b, double _c,
+        double _u, double _v, double _w,
+        double extra_axis[MAX_AXIS]) {
+    this->x = _x;
+    this->y = _y;
+    this->z = _z;
+    this->a = _a;
+    this->b = _b;
+    this->c = _c;
+    this->u = _u;
+    this->v = _v;
+    this->w = _w;
+    for (int i = 0; i < MAX_AXIS; i++) {
+        this->extra_axis[i] = extra_axis[i];
+    }
+}
 CANON_POSITION::CANON_POSITION(const EmcPose &_pos) {
     this->x = _pos.tran.x;
     this->y = _pos.tran.y;

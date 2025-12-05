@@ -293,7 +293,8 @@ static void rotate_and_offset_pos(double &x, double &y, double &z, double &a, do
     for (int i = 0; i < MAX_AXIS; i++) {
         extra_axis[i] += canon.g92Offset.extra_axis[i];
     }
-
+    rtapi_print_msg(RTAPI_MSG_ERR, "g9230is %f", canon.g92Offset.extra_axis[30]);
+    rtapi_print_msg(RTAPI_MSG_ERR, "pos[30]31is %f", extra_axis[30]);
     rotate(x, y, canon.xy_rotation);
 
     x += canon.g5xOffset.x;
@@ -308,6 +309,8 @@ static void rotate_and_offset_pos(double &x, double &y, double &z, double &a, do
     for (int i = 0; i < MAX_AXIS; i++) {
         extra_axis[i] += canon.g5xOffset.extra_axis[i];
     }
+    rtapi_print_msg(RTAPI_MSG_ERR, "g5x30is %f", canon.g5xOffset.extra_axis[30]);
+    rtapi_print_msg(RTAPI_MSG_ERR, "pos[30]32is %f", extra_axis[30]);
     x += canon.toolOffset.tran.x;
     y += canon.toolOffset.tran.y;
     z += canon.toolOffset.tran.z;
@@ -320,6 +323,7 @@ static void rotate_and_offset_pos(double &x, double &y, double &z, double &a, do
     for (int i = 0; i < MAX_AXIS; i++) {
         extra_axis[i] += canon.toolOffset.extra_axis[i];
     }
+    rtapi_print_msg(RTAPI_MSG_ERR, "pos[30]33is %f", extra_axis[30]);
 }
 static CANON_POSITION unoffset_and_unrotate_pos(const EmcPose& pos) {
     CANON_POSITION res(pos);
@@ -361,6 +365,7 @@ static void from_prog(double &x, double &y, double &z, double &a, double &b, dou
     for (int i = 0; i < MAX_AXIS; i++) {
         extra_axis[i] = FROM_PROG_LEN(extra_axis[i]);
     }
+    rtapi_print_msg(RTAPI_MSG_ERR, "pos[30]3is %f", extra_axis[30]);
 }
 
 static void from_prog(CANON_POSITION &pos) {
@@ -643,7 +648,10 @@ void SET_G92_OFFSET(double x, double y, double z,
                     double a, double b, double c,
                     double u, double v, double w, double extra_axis[MAX_AXIS]) {
     /* convert to mm units */
-    CANON_POSITION pos(x,y,z,a,b,c,u,v,w,extra_axis);
+    double extra_axis_copy[MAX_AXIS];
+    for (int i = 0; i < MAX_AXIS; ++i)
+        extra_axis_copy[i] = extra_axis[i];
+    CANON_POSITION pos(x,y,z,a,b,c,u,v,w,extra_axis_copy);
     from_prog(pos);
 
     canon.g92Offset = pos;
@@ -1552,7 +1560,7 @@ see_segment(int line_number,
     if(!chained_points.empty() && !linkable(x, y, z, a, b, c, u, v, w)) {
         flush_segments();
     }
-    pt pos = {x, y, z, a, b, c, u, v, w, line_number, tag};
+    pt pos = {x, y, z, a, b, c, u, v, w, line_number, tag,{}};
     chained_points.push_back(pos);
     if(changed_abc || changed_uvw) {
         flush_segments();
@@ -1572,14 +1580,14 @@ see_segment(int line_number,
     bool changed_uvw = (u != canon.endPoint.u)
         || (v != canon.endPoint.v)
         || (w != canon.endPoint.w);
-
+    
     if(!chained_points.empty() && !linkable(x, y, z, a, b, c, u, v, w, extra_axis)) {
         flush_segments();
     }
-    pt pos = {x, y, z, a, b, c, u, v, w, line_number, tag};
-    for(int i = 0; i < MAX_AXIS; i++) {
-        pos.extra_axis[i] = extra_axis[i];  // 逐个复制数组元素
-    }
+    pt pos = {x, y, z, a, b, c, u, v, w, line_number, tag,{}};
+    std::copy(extra_axis,
+          extra_axis + MAX_AXIS,
+          pos.extra_axis);
     chained_points.push_back(pos);
     if(changed_abc || changed_uvw) {
         flush_segments();
@@ -1704,6 +1712,7 @@ void STRAIGHT_FEED(int line_number, double x, double y, double z, double a, doub
     double extra_axis_copy[MAX_AXIS];
     for (int i = 0; i < MAX_AXIS; ++i)
         extra_axis_copy[i] = extra_axis[i];
+    rtapi_print_msg(RTAPI_MSG_ERR, "pos[30]2is %f", extra_axis_copy[30]);
     from_prog(x,y,z,a,b,c,u,v,w,extra_axis_copy);
     rotate_and_offset_pos(x,y,z,a,b,c,u,v,w,extra_axis_copy);
     see_segment(line_number, _tag, x, y, z, a, b, c, u, v, w, extra_axis_copy);

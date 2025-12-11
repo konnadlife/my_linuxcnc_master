@@ -31,6 +31,7 @@ struct straight_traverse {
 
 struct straight_feed {
     int line_number;
+    int move_mode;
     double dx, dy, dz;          // direction of original motion
     double x,y,z, a,b,c, u,v,w; // target
     double extra_axis[MAX_AXIS];
@@ -149,7 +150,7 @@ int move_endpoint_and_flush(setup_pointer settings, double x, double y);
 void qc_reset(void);
 void qc_scale(double scale);
 // 新增，函数重载
-int enqueue_STRAIGHT_FEED(setup_pointer settings, int l, 
+int enqueue_STRAIGHT_FEED(setup_pointer settings, int l,int move_mode,
                           double dx, double dy, double dz,
                           double x, double y, double z, 
                           double a, double b, double c, 

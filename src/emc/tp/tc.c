@@ -634,7 +634,7 @@ double pmLine9Target(PmLine9 * const line9)
         return 0.0;
     }
 }
-double pmLine9ExtraTarget(PmLine9 * const line9)
+double pmLine9ExtraTarget(PmLine9 * const line9,int move_mode)
 {
     /* 1. OO（最高优先级） */
     if (!line9->OO.tmag_zero) {

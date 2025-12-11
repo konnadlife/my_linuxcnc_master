@@ -199,6 +199,7 @@ typedef struct {
 
     // Temporary status flags (reset each cycle)
     int is_blending;
+    int move_mode;
 } TC_STRUCT;
 
 #endif				/* TC_TYPES_H */

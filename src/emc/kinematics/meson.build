@@ -5,6 +5,7 @@ kinematics_srcs = files([
 'pumakins.c',
 'scarakins.c',
 'trivkins.c',
+'Fxhtrivkins.c',
 'cubic.c',
 'genhexkins.c',
 'maxkins.c',
@@ -16,6 +17,8 @@ kinematics_inc = include_directories('.')
 
 # Individual kinematics sources (each object built separately since the )
 trivkins_srcs = files('trivkins.c')
+
+Fxhtrivkins_srcs = files('Fxhtrivkins.c')
 
 fiveaxiskins_srcs  = files('5axiskins.c')
 

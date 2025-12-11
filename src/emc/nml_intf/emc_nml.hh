@@ -736,7 +736,8 @@ class EMC_TRAJ_LINEAR_MOVE:public EMC_TRAJ_CMD_MSG {
         ini_maxvel(0.0),
         acc(0.0),
         feed_mode(0),
-        indexer_jnum(0)
+        indexer_jnum(0),
+        move_mode(0)
     {};
 
     // For internal NML/CMS use only.
@@ -749,6 +750,7 @@ class EMC_TRAJ_LINEAR_MOVE:public EMC_TRAJ_CMD_MSG {
     double vel, ini_maxvel, acc;
     int feed_mode;
     int indexer_jnum;
+    int move_mode; // G1族的各个编号
 };
 
 class EMC_TRAJ_CIRCULAR_MOVE:public EMC_TRAJ_CMD_MSG {

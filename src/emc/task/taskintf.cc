@@ -1377,7 +1377,7 @@ int emcTrajSetTermCond(int cond, double tolerance)
     return usrmotWriteEmcmotCommand(&emcmotCommand);
 }
 
-int emcTrajLinearMove(const EmcPose& end, int type, double vel, double ini_maxvel, double acc,
+int emcTrajLinearMove(const EmcPose& end, int move_mode,int type, double vel, double ini_maxvel, double acc,
                       int indexer_jnum)
 {
 #ifdef ISNAN_TRAP
@@ -1392,6 +1392,7 @@ int emcTrajLinearMove(const EmcPose& end, int type, double vel, double ini_maxve
     emcmotCommand.command = EMCMOT_SET_LINE;
 
     emcmotCommand.pos = end;
+    emcmotCommand.move_mode = move_mode;
     // printf("x: %f, a: %d, AA: %d\n", end.tran.x, end.a, end.extra_axis[9]);
     emcmotCommand.id = TrajConfig.MotionId;
     emcmotCommand.tag = localEmcTrajTag;

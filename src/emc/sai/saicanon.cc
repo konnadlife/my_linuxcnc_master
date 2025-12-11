@@ -528,7 +528,7 @@ void STRAIGHT_FEED(int /*line_number*/,
 }
 // 
 // 重载
-void STRAIGHT_FEED(int /*line_number*/,
+void STRAIGHT_FEED(int /*line_number*/,int feed_mode,
  double x, double y, double z
  , double a /*AA*/
  , double b /*BB*/

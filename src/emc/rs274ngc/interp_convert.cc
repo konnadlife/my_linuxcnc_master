@@ -1471,8 +1471,7 @@ int Interp::convert_arc_comp1(int move,  //!< either G_2 (cw arc) or G_3 (ccw ar
         enqueue_STRAIGHT_FEED(settings, block->line_number,
                               0, 0, 0,
                               cx, cy, cz,
-                              AA_end, BB_end, CC_end, u_end, v_end, w_end,
-                              axis_end);
+                              AA_end, BB_end, CC_end, u_end, v_end, w_end);
         set_endpoint(cx, cy);
     }
 
@@ -5741,7 +5740,7 @@ int Interp::convert_straight(int move,   //!< either G_0 or G_1
     end_extra_axis[7] = v_end;
     end_extra_axis[8] = w_end;
     
-    STRAIGHT_FEED(block->line_number, end_x, end_y, end_z,
+    STRAIGHT_FEED(block->line_number,0, end_x, end_y, end_z,
                   AA_end, BB_end, CC_end,
                   u_end, v_end, w_end,
                   end_extra_axis);
@@ -5750,7 +5749,7 @@ int Interp::convert_straight(int move,   //!< either G_0 or G_1
     settings->current_position[1] = end_y;
     settings->current_position[2] = end_z;
   } else if (move == G_1_5) {
-    STRAIGHT_FEED(block->line_number, end_x, end_y, end_z,
+    STRAIGHT_FEED(block->line_number,5, end_x, end_y, end_z,
                   AA_end, BB_end, CC_end,
                   u_end, v_end, w_end,
                   end_extra_axis);
@@ -5782,7 +5781,7 @@ int Interp::convert_straight(int move,   //!< either G_0 or G_1
            (settings->spindle_turning[settings->active_spindle] != CANON_COUNTERCLOCKWISE)),
           _("Spindle not turning in G33"));
     START_SPEED_FEED_SYNCH(settings->active_spindle, block->k_number, 0);
-    STRAIGHT_FEED(block->line_number, end_x, end_y, end_z, AA_end, BB_end, CC_end, u_end, v_end, w_end, end_extra_axis);
+    STRAIGHT_FEED(block->line_number, end_x, end_y, end_z, AA_end, BB_end, CC_end, u_end, v_end, w_end);
     STOP_SPEED_FEED_SYNCH();
     settings->current_position[0] = end_x;
     settings->current_position[1] = end_y;
@@ -6199,12 +6198,18 @@ int Interp::convert_straight_comp1(int move,     //!< either G_0 or G_1
                                   end_x, end_y, pz,
                                   AA_end, BB_end, CC_end, u_end, v_end, w_end, axis_end);
     }
-    else if (move == G_1 || move == G_1_5) {
-        enqueue_STRAIGHT_FEED(settings, block->line_number,
+    else if (move == G_1) {
+        enqueue_STRAIGHT_FEED(settings, block->line_number,0,
                               cos(alpha), sin(alpha), 0,
                               end_x, end_y, pz,
                               AA_end, BB_end, CC_end, u_end, v_end, w_end, axis_end);
-    } else
+    } else if (move == G_1_5) {
+        enqueue_STRAIGHT_FEED(settings, block->line_number,5,
+                              cos(alpha), sin(alpha), 0,
+                              end_x, end_y, pz,
+                              AA_end, BB_end, CC_end, u_end, v_end, w_end, axis_end);
+    }
+    else
         ERS(NCE_BUG_CODE_NOT_G0_OR_G1);
 
     settings->cutter_comp_firstmove = false;
@@ -6516,12 +6521,18 @@ int Interp::convert_straight_comp2(int move,     //!< either G_0 or G_1
                                       cx, cy, pz,
                                       AA_end, BB_end, CC_end, u_end, v_end, w_end,
                                       axis_end);
-        } else if (move == G_1 || move == G_1_5) {
-            enqueue_STRAIGHT_FEED(settings, block->line_number,
+        } else if (move == G_1) {
+            enqueue_STRAIGHT_FEED(settings, block->line_number,0,
                                   px - opx, py - opy, pz - opz,
                                   cx, cy, pz, AA_end, BB_end, CC_end, u_end, v_end, w_end,
                                   axis_end);
-        } else
+        } else if (move == G_1_5) {
+            enqueue_STRAIGHT_FEED(settings, block->line_number,5,
+                                  px - opx, py - opy, pz - opz,
+                                  cx, cy, pz, AA_end, BB_end, CC_end, u_end, v_end, w_end,
+                                  axis_end);
+        }
+        else
             ERS(NCE_BUG_CODE_NOT_G0_OR_G1);
         // end already filled out, above
     } else {
@@ -6671,7 +6682,7 @@ int Interp::convert_straight_comp2(int move,     //!< either G_0 or G_1
                                       u_end, v_end, w_end,
                                       axis_end);
         else
-            enqueue_STRAIGHT_FEED(settings, block->line_number,
+            enqueue_STRAIGHT_FEED(settings, block->line_number,0,
                                   px - opx, py - opy, pz - opz,
                                   end_x, end_y, pz,
                                   AA_end, BB_end, CC_end,

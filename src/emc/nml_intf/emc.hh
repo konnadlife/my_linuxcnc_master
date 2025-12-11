@@ -365,7 +365,7 @@ extern int emcTrajForward();
 extern int emcTrajStep();
 extern int emcTrajResume();
 extern int emcTrajDelay(double delay);
-extern int emcTrajLinearMove(const EmcPose& end, int type, double vel,
+extern int emcTrajLinearMove(const EmcPose& end, int move_mode,int type, double vel,
                              double ini_maxvel, double acc, int indexer_jnum);
 extern int emcTrajCircularMove(const EmcPose& end, const PM_CARTESIAN& center, const PM_CARTESIAN&
         normal, int turn, int type, double vel, double ini_maxvel, double acc);

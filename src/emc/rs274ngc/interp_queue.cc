@@ -368,7 +368,7 @@ void enqueue_ARC_FEED(setup_pointer /*settings*/, int l,
     qc().push_back(q);
 }
 // 新增 函数重载
-int enqueue_STRAIGHT_FEED(setup_pointer settings, int l, 
+int enqueue_STRAIGHT_FEED(setup_pointer settings, int l,int move_mode,
                            double dx, double dy, double dz,
                            double x, double y, double z, 
                            double a, double b, double c, 
@@ -377,6 +377,7 @@ int enqueue_STRAIGHT_FEED(setup_pointer settings, int l,
     queued_canon q;
     q.type = QSTRAIGHT_FEED;
     q.data.straight_feed.line_number = l;
+    q.data.straight_feed.move_mode = move_mode;
     switch(settings->plane) {
     case CANON_PLANE::XY:
         q.data.straight_feed.dx = dx;
@@ -578,7 +579,7 @@ void dequeue_canons(setup_pointer settings) {
             break;
         case QSTRAIGHT_FEED:
             if(debug_qc) printf("issuing straight feed lineno %d\n", q.data.straight_feed.line_number);
-            STRAIGHT_FEED(q.data.straight_feed.line_number, 
+            STRAIGHT_FEED(q.data.straight_feed.line_number,q.data.straight_feed.move_mode,
                           latheorigin_x(settings, q.data.straight_feed.x), 
                           q.data.straight_feed.y, 
                           latheorigin_z(settings, q.data.straight_feed.z),

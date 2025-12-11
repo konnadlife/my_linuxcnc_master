@@ -2054,7 +2054,7 @@ STATIC tc_blend_type_t tpHandleBlendArc(TP_STRUCT * const tp, TC_STRUCT * const 
  * currently-active accel and vel settings from the tp struct.
  */
 
-int tpAddLine(TP_STRUCT * const tp, EmcPose end, int canon_motion_type,
+int tpAddLine(TP_STRUCT * const tp, EmcPose end,int move_mode, int canon_motion_type,
             double vel, double ini_maxvel, double acc, unsigned char enables,
             char atspeed, int indexer_jnum, struct state_tag_t tag)
 {
@@ -2072,7 +2072,10 @@ int tpAddLine(TP_STRUCT * const tp, EmcPose end, int canon_motion_type,
             enables,
             atspeed);
     tc.tag = tag;
-
+    tc.move_mode = move_mode;
+    // printf出move_mode
+    printf("move_mode = %d\n",tc.move_mode);
+    fflush(stdout);
     // Setup any synced IO for this move
     tpSetupSyncedIO(tp, &tc);
 
@@ -2091,7 +2094,7 @@ int tpAddLine(TP_STRUCT * const tp, EmcPose end, int canon_motion_type,
             &end); 
     if (tc.coords.line.is_extra_on == 1)
     {
-        tc.target = pmLine9ExtraTarget(&tc.coords.line);
+        tc.target = pmLine9ExtraTarget(&tc.coords.line,tc.move_mode);
     } else {
         tc.target = pmLine9Target(&tc.coords.line);
     }
@@ -2113,14 +2116,12 @@ int tpAddLine(TP_STRUCT * const tp, EmcPose end, int canon_motion_type,
     if (emcmotConfig->arcBlendEnable){
         tpHandleBlendArc(tp, &tc);
     }
-        printf("here3\n");
-    fflush(stdout);
+
     tcFinalizeLength(prev_tc);
     tcFlagEarlyStop(prev_tc, &tc);
 
     int retval = tpAddSegmentToQueue(tp, &tc, true);
-        printf("here4\n");
-    fflush(stdout);
+
     //Run speed optimization (will abort safely if there are no tangent segments)
     tpRunOptimization(tp);
 

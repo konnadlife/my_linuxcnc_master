@@ -4070,12 +4070,20 @@ CANON_POSITION GET_EXTERNAL_POSITION()
         pos.u      -= eoffset.u;
         pos.v      -= eoffset.v;
         pos.w      -= eoffset.w;
+        for (int i = 0; i < EMCMOT_MAX_AXIS; i++) {
+            pos.extra_axis[i] -= eoffset.extra_axis[i];
+        }
     }
 
     // first update internal record of last position
+    double FROM_EXT_LEN_extra_axis[MAX_AXIS];
+    for (int i = 0; i < EMCMOT_MAX_AXIS; i++) {
+        FROM_EXT_LEN_extra_axis[i] = FROM_EXT_LEN(pos.extra_axis[i]);
+    }
     canonUpdateEndPoint(FROM_EXT_LEN(pos.tran.x), FROM_EXT_LEN(pos.tran.y), FROM_EXT_LEN(pos.tran.z),
                         FROM_EXT_ANG(pos.a), FROM_EXT_ANG(pos.b), FROM_EXT_ANG(pos.c),
-                        FROM_EXT_LEN(pos.u), FROM_EXT_LEN(pos.v), FROM_EXT_LEN(pos.w));
+                        FROM_EXT_LEN(pos.u), FROM_EXT_LEN(pos.v), FROM_EXT_LEN(pos.w),
+                        FROM_EXT_LEN_extra_axis);
 
     // now calculate position in program units, for interpreter
     position = unoffset_and_unrotate_pos(canon.endPoint);
@@ -4313,7 +4321,12 @@ double GET_EXTERNAL_POSITION_W(void)
     position = GET_EXTERNAL_POSITION();
     return position.w;
 }
-
+// 新增
+double GET_EXTERNAL_POSITION_EXTRA(int index) {
+    CANON_POSITION position;
+    position = GET_EXTERNAL_POSITION();
+    return position.extra_axis[index];
+}
 double GET_EXTERNAL_PROBE_POSITION_X(void)
 {
     CANON_POSITION position;

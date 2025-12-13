@@ -72,7 +72,7 @@ extern value_inihal_data old_inihal_data;
 
 static int loadJoint(int joint, EmcIniFile *jointIniFile)
 {
-    char jointString[64];
+    char jointString[16];
     const char *inistring;
     EmcJointType jointType;
     double units;

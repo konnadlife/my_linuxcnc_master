@@ -188,6 +188,7 @@ static int last_sequence_number;
 static int selected_tool = 0;
 static bool metric;
 static double _pos_x, _pos_y, _pos_z, _pos_a, _pos_b, _pos_c, _pos_u, _pos_v, _pos_w;
+static double _pos_extra[MAX_AXIS]={0.0};
 EmcPose tool_offset;
 
 static InterpBase *pinterp;
@@ -448,7 +449,14 @@ void STRAIGHT_FEED(int line_number,int move_mode,
     _pos_x=x; _pos_y=y; _pos_z=z; 
     _pos_a=a; _pos_b=b; _pos_c=c;
     _pos_u=u; _pos_v=v; _pos_w=w;
-    if(metric) { x /= 25.4; y /= 25.4; z /= 25.4; u /= 25.4; v /= 25.4; w /= 25.4; }
+    for (int i=0;i<MAX_AXIS;i++) {
+        _pos_extra[i]=axis32_position[i];
+    }
+    if(metric) { x /= 25.4; y /= 25.4; z /= 25.4; u /= 25.4; v /= 25.4; w /= 25.4;
+        for (int i=0;i<MAX_AXIS;i++) {
+            axis32_position[i] /= 25.4;
+        }
+    }
     maybe_new_line(line_number);
     if(interp_error) return;
     PyObject *result =
@@ -465,7 +473,14 @@ void STRAIGHT_TRAVERSE(int line_number,
     _pos_x=x; _pos_y=y; _pos_z=z; 
     _pos_a=a; _pos_b=b; _pos_c=c;
     _pos_u=u; _pos_v=v; _pos_w=w;
-    if(metric) { x /= 25.4; y /= 25.4; z /= 25.4; u /= 25.4; v /= 25.4; w /= 25.4; }
+    for (int i=0;i<MAX_AXIS;i++) {
+        _pos_extra[i]=axis32_position[i];
+    }
+    if(metric) { x /= 25.4; y /= 25.4; z /= 25.4; u /= 25.4; v /= 25.4; w /= 25.4;
+        for (int i=0;i<MAX_AXIS;i++) {
+            axis32_position[i] /= 25.4;
+        }
+    }
     maybe_new_line(line_number);
     if(interp_error) return;
     PyObject *result =
@@ -479,7 +494,11 @@ void SET_G5X_OFFSET(int g5x_index,
                     double x, double y, double z,
                     double a, double b, double c,
                     double u, double v, double w,double axis32_position[MAX_AXIS]) {
-    if(metric) { x /= 25.4; y /= 25.4; z /= 25.4; u /= 25.4; v /= 25.4; w /= 25.4; }
+    if(metric) { x /= 25.4; y /= 25.4; z /= 25.4; u /= 25.4; v /= 25.4; w /= 25.4; 
+        for (int i=0;i<MAX_AXIS;i++) {
+            axis32_position[i] /= 25.4;
+        }
+    }
     maybe_new_line();
     if(interp_error) return;
     PyObject *result =
@@ -492,7 +511,11 @@ void SET_G5X_OFFSET(int g5x_index,
 void SET_G92_OFFSET(double x, double y, double z,
                     double a, double b, double c,
                     double u, double v, double w,double axis32_position[MAX_AXIS]) {
-    if(metric) { x /= 25.4; y /= 25.4; z /= 25.4; u /= 25.4; v /= 25.4; w /= 25.4; }
+    if(metric) { x /= 25.4; y /= 25.4; z /= 25.4; u /= 25.4; v /= 25.4; w /= 25.4; 
+        for (int i=0;i<MAX_AXIS;i++) {
+            axis32_position[i] /= 25.4;
+        }
+    }
     maybe_new_line();
     if(interp_error) return;
     PyObject *result =
@@ -752,6 +775,7 @@ double GET_EXTERNAL_POSITION_C() { return _pos_c; }
 double GET_EXTERNAL_POSITION_U() { return _pos_u; }
 double GET_EXTERNAL_POSITION_V() { return _pos_v; }
 double GET_EXTERNAL_POSITION_W() { return _pos_w; }
+double GET_EXTERNAL_POSITION_EXTRA(int index) { return _pos_extra[index]; }
 void INIT_CANON() {}
 
 void SET_PARAMETER_FILE_NAME(const char *name)

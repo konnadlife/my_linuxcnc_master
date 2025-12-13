@@ -2099,7 +2099,9 @@ int Interp::synch()
   _setup.current_position[6]  = GET_EXTERNAL_POSITION_U();
   _setup.current_position[7]  = GET_EXTERNAL_POSITION_V();
   _setup.current_position[8]  = GET_EXTERNAL_POSITION_W();
-
+  for (int i = 9; i < MAX_AXIS; ++i) {
+      _setup.current_position[i] = GET_EXTERNAL_POSITION_EXTRA(i);
+  }
   _setup.control_mode = GET_EXTERNAL_MOTION_CONTROL_MODE();
   /* misnomer: _setup.current_pocket,selected_pocket
   ** These variables are actually indexes to sequential tool

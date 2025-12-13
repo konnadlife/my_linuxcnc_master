@@ -1043,7 +1043,7 @@ double GET_EXTERNAL_POSITION_Z()
   return _sai._program_position_z;
 }
 // 新增
-double GET_EXTERNAL_POSITION_32(int index)
+double GET_EXTERNAL_POSITION_EXTRA(int index)
 {
   return *(_sai._program_position[index]);
 }

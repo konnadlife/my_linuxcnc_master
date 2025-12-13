@@ -978,7 +978,8 @@ extern double GET_EXTERNAL_POSITION_V();
 
 // returns the current w-axis position
 extern double GET_EXTERNAL_POSITION_W();
-
+// 新增
+extern double GET_EXTERNAL_POSITION_EXTRA(int index);
 
 // Returns the position of the specified axis at the last probe trip,
 // in the current work coordinate system.

@@ -349,7 +349,7 @@ static void handle_kinematicsSwitch(void) {
     }
 #endif
     axis_apply_ext_offsets_to_carte_pos(-1, pcmd_p);
-    tpSetPos(&emcmotInternal->coord_tp, &emcmotStatus->carte_pos_cmd);
+    tpSetPos(&emcmotExternal->coord_tp, &emcmotStatus->carte_pos_cmd);
 } //handle_kinematicsSwitch()
 
 static void process_inputs(void)
@@ -399,15 +399,15 @@ static void process_inputs(void)
         // Actual scale factor is always positive by default
         double adaptive_feed_out = fabs(adaptive_feed_in);
         // Case 1: positive to negative direction change
-        if ( adaptive_feed_in < 0.0 && emcmotInternal->coord_tp.reverse_run == TC_DIR_FORWARD) {
+        if ( adaptive_feed_in < 0.0 && emcmotExternal->coord_tp.reverse_run == TC_DIR_FORWARD) {
             // User commands feed in reverse direction, but we're not running in reverse yet
-            if (tpSetRunDir(&emcmotInternal->coord_tp, TC_DIR_REVERSE) != TP_ERR_OK) {
+            if (tpSetRunDir(&emcmotExternal->coord_tp, TC_DIR_REVERSE) != TP_ERR_OK) {
                 // Need to decelerate to a stop first
                 adaptive_feed_out = 0.0;
             }
-        } else if (adaptive_feed_in > 0.0 && emcmotInternal->coord_tp.reverse_run == TC_DIR_REVERSE ) {
+        } else if (adaptive_feed_in > 0.0 && emcmotExternal->coord_tp.reverse_run == TC_DIR_REVERSE ) {
             // User commands feed in forward direction, but we're running in reverse
-            if (tpSetRunDir(&emcmotInternal->coord_tp, TC_DIR_FORWARD) != TP_ERR_OK) {
+            if (tpSetRunDir(&emcmotExternal->coord_tp, TC_DIR_FORWARD) != TP_ERR_OK) {
                 // Need to decelerate to a stop first
                 adaptive_feed_out = 0.0;
             }
@@ -535,7 +535,7 @@ static void process_inputs(void)
 				reportError(_("fault %d during orient in progress"),
 						emcmotStatus->spindle_status[spindle_num].orient_fault);
 				emcmotStatus->commandStatus = EMCMOT_COMMAND_INVALID_COMMAND;
-				tpAbort(&emcmotInternal->coord_tp);
+				tpAbort(&emcmotExternal->coord_tp);
 				SET_MOTION_ERROR_FLAG(1);
 			} else if (*(emcmot_hal_data->spindle[spindle_num].spindle_is_oriented)) {
 				*(emcmot_hal_data->spindle[spindle_num].spindle_orient) = 0;
@@ -705,9 +705,9 @@ static void process_probe_inputs(void)
             /* stop! */
             emcmotStatus->probing = 0;
             emcmotStatus->probeTripped = 1;
-            tpAbort(&emcmotInternal->coord_tp);
+            tpAbort(&emcmotExternal->coord_tp);
         /* check if the probe hasn't tripped, but the move finished */
-        } else if (GET_MOTION_INPOS_FLAG() && tpQueueDepth(&emcmotInternal->coord_tp) == 0) {
+        } else if (GET_MOTION_INPOS_FLAG() && tpQueueDepth(&emcmotExternal->coord_tp) == 0) {
             /* we are already stopped, but we need to remember the current
                position here, because it will still be queried */
             emcmotStatus->probedPos = emcmotStatus->carte_pos_fb;
@@ -726,10 +726,10 @@ static void process_probe_inputs(void)
         // not probing, but we have a rising edge on the probe.
         // this could be expensive if we don't stop.
 
-        if(!GET_MOTION_INPOS_FLAG() && tpQueueDepth(&emcmotInternal->coord_tp)) {
+        if(!GET_MOTION_INPOS_FLAG() && tpQueueDepth(&emcmotExternal->coord_tp)) {
             // running an command
             if (emcmotStatus->motionType != EMC_MOTION_TYPE_PROBING) {
-                tpAbort(&emcmotInternal->coord_tp);
+                tpAbort(&emcmotExternal->coord_tp);
                 reportError(_("Probe tripped during non-probe move."));
                 SET_MOTION_ERROR_FLAG(1);
             }
@@ -798,14 +798,14 @@ static void check_for_faults(void)
     if ( GET_MOTION_ENABLE_FLAG() != 0 ) {
 	if ( *(emcmot_hal_data->enable) == 0 ) {
 	    reportError(_("motion stopped by enable input"));
-	    emcmotInternal->enabling = 0;
+	    emcmotExternal->enabling = 0;
 	}
     }
     /* check for spindle ampfifier errors */
     for (spindle_num = 0; spindle_num < emcmotConfig->numSpindles; spindle_num++){
         if(emcmotStatus->spindle_status[spindle_num].fault && GET_MOTION_ENABLE_FLAG()){
             reportError(_("spindle %d amplifier fault"), spindle_num);
-            emcmotInternal->enabling = 0;
+            emcmotExternal->enabling = 0;
         }
     }
     /* check for various joint fault conditions */
@@ -831,7 +831,7 @@ static void check_for_faults(void)
 			    joint_num);
 		    }
 		    SET_JOINT_ERROR_FLAG(joint, 1);
-		    emcmotInternal->enabling = 0;
+		    emcmotExternal->enabling = 0;
 		}
 	    }
 	    /* check for amp fault */
@@ -842,7 +842,7 @@ static void check_for_faults(void)
 		    reportError(_("joint %d amplifier fault"), joint_num);
 		}
 		SET_JOINT_ERROR_FLAG(joint, 1);
-		emcmotInternal->enabling = 0;
+		emcmotExternal->enabling = 0;
 	    }
 	    /* check for excessive following error */
 	    if (GET_JOINT_FERROR_FLAG(joint)) {
@@ -851,7 +851,7 @@ static void check_for_faults(void)
 		    reportError(_("joint %d following error"), joint_num);
 		}
 		SET_JOINT_ERROR_FLAG(joint, 1);
-		emcmotInternal->enabling = 0;
+		emcmotExternal->enabling = 0;
 	    }
 	/* end of if JOINT_ACTIVE_FLAG(joint) */
 	}
@@ -862,7 +862,7 @@ static void check_for_faults(void)
     for (error_num=0; error_num < emcmotConfig->numMiscError; error_num++){
       if(emcmotStatus->misc_error[error_num] && GET_MOTION_ENABLE_FLAG()) {
         reportError(_("Motion Stopped by misc error %d"), error_num);
-        emcmotInternal->enabling = 0;
+        emcmotExternal->enabling = 0;
       }
     }
 }
@@ -874,9 +874,9 @@ static void set_operating_mode(void)
     double positions[EMCMOT_MAX_JOINTS];
 
     /* check for disabling */
-    if (!emcmotInternal->enabling && GET_MOTION_ENABLE_FLAG()) {
-	/* clear out the motion emcmotInternal->coord_tp and interpolators */
-	tpClear(&emcmotInternal->coord_tp);
+    if (!emcmotExternal->enabling && GET_MOTION_ENABLE_FLAG()) {
+	/* clear out the motion emcmotExternal->coord_tp and interpolators */
+	tpClear(&emcmotExternal->coord_tp);
 	for (joint_num = 0; joint_num < ALL_JOINTS; joint_num++) {
 	    /* point to joint data */
 	    joint = &joints[joint_num];
@@ -901,15 +901,15 @@ static void set_operating_mode(void)
 	   just went into disabled state */
     }
 
-    /* check for emcmotInternal->enabling */
-    if (emcmotInternal->enabling && !GET_MOTION_ENABLE_FLAG()) {
+    /* check for emcmotExternal->enabling */
+    if (emcmotExternal->enabling && !GET_MOTION_ENABLE_FLAG()) {
         if (*(emcmot_hal_data->eoffset_limited)) {
             reportError("Note: Motion enabled after reaching a coordinate "
                         "soft limit with active external offsets");
             *(emcmot_hal_data->eoffset_limited) = 0;
         }
         axis_initialize_external_offsets();
-        tpSetPos(&emcmotInternal->coord_tp, &emcmotStatus->carte_pos_cmd);
+        tpSetPos(&emcmotExternal->coord_tp, &emcmotStatus->carte_pos_cmd);
 	for (joint_num = 0; joint_num < ALL_JOINTS; joint_num++) {
 	    /* point to joint data */
 	    joint = &joints[joint_num];
@@ -933,11 +933,11 @@ static void set_operating_mode(void)
     }
 
     /* check for entering teleop mode */
-    if (emcmotInternal->teleoperating && !GET_MOTION_TELEOP_FLAG()) {
+    if (emcmotExternal->teleoperating && !GET_MOTION_TELEOP_FLAG()) {
 	if (GET_MOTION_INPOS_FLAG()) {
 
-	    /* update coordinated emcmotInternal->coord_tp position */
-	    tpSetPos(&emcmotInternal->coord_tp, &emcmotStatus->carte_pos_cmd);
+	    /* update coordinated emcmotExternal->coord_tp position */
+	    tpSetPos(&emcmotExternal->coord_tp, &emcmotStatus->carte_pos_cmd);
 	    /* drain the cubics so they'll synch up */
 	    for (joint_num = 0; joint_num < EMCMOT_MAX_JOINTS; joint_num++) {
 		if (joint_num < NO_OF_KINS_JOINTS) {
@@ -964,13 +964,13 @@ static void set_operating_mode(void)
             axis_sync_teleop_tp_to_carte_pos(-1, pcmd_p);
 	} else {
 	    /* not in position-- don't honor mode change */
-	    emcmotInternal->teleoperating = 0;
+	    emcmotExternal->teleoperating = 0;
 	}
     } else {
 	if (GET_MOTION_INPOS_FLAG()) {
-	    if (!emcmotInternal->teleoperating && GET_MOTION_TELEOP_FLAG()) {
+	    if (!emcmotExternal->teleoperating && GET_MOTION_TELEOP_FLAG()) {
 		SET_MOTION_TELEOP_FLAG(0);
-		if (!emcmotInternal->coordinating) {
+		if (!emcmotExternal->coordinating) {
 		    for (joint_num = 0; joint_num < NO_OF_KINS_JOINTS; joint_num++) {
 			/* point to joint data */
 			joint = &joints[joint_num];
@@ -982,14 +982,14 @@ static void set_operating_mode(void)
 	}
 
 	/* check for entering coordinated mode */
-	if (emcmotInternal->coordinating && !GET_MOTION_COORD_FLAG()) {
+	if (emcmotExternal->coordinating && !GET_MOTION_COORD_FLAG()) {
 	    if (GET_MOTION_INPOS_FLAG()) {
 		/* preset traj planner to current position */
 
                 // subtract at coord mode start
                 axis_apply_ext_offsets_to_carte_pos(-1, pcmd_p);
 
-		tpSetPos(&emcmotInternal->coord_tp, &emcmotStatus->carte_pos_cmd);
+		tpSetPos(&emcmotExternal->coord_tp, &emcmotStatus->carte_pos_cmd);
 		/* drain the cubics so they'll synch up */
 		for (joint_num = 0; joint_num < NO_OF_KINS_JOINTS; joint_num++) {
 		    /* point to joint data */
@@ -997,19 +997,19 @@ static void set_operating_mode(void)
 		    cubicDrain(&(joint->cubic));
 		}
 		/* clear the override limits flags */
-		emcmotInternal->overriding = 0;
+		emcmotExternal->overriding = 0;
 		emcmotStatus->overrideLimitMask = 0;
 		SET_MOTION_COORD_FLAG(1);
 		SET_MOTION_TELEOP_FLAG(0);
 		SET_MOTION_ERROR_FLAG(0);
 	    } else {
 		/* not in position-- don't honor mode change */
-		emcmotInternal->coordinating = 0;
+		emcmotExternal->coordinating = 0;
 	    }
 	}
 
 	/* check entering free space mode */
-	if (!emcmotInternal->coordinating && GET_MOTION_COORD_FLAG()) {
+	if (!emcmotExternal->coordinating && GET_MOTION_COORD_FLAG()) {
 	    if (GET_MOTION_INPOS_FLAG()) {
 		for (joint_num = 0; joint_num < ALL_JOINTS; joint_num++) {
 		    /* point to joint data */
@@ -1024,7 +1024,7 @@ static void set_operating_mode(void)
 		SET_MOTION_ERROR_FLAG(0);
 	    } else {
 		/* not in position-- don't honor mode change */
-		emcmotInternal->coordinating = 1;
+		emcmotExternal->coordinating = 1;
 	    }
 	}
     }
@@ -1275,7 +1275,7 @@ static void get_pos_cmds(long period)
 		SET_MOTION_INPOS_FLAG(0);
 		/* is any limit disabled for this move? */
 		if ( emcmotStatus->overrideLimitMask ) {
-                    emcmotInternal->overriding = 1;
+                    emcmotExternal->overriding = 1;
 		}
             } else {
 		SET_JOINT_INPOS_FLAG(joint, 1);
@@ -1286,9 +1286,9 @@ static void get_pos_cmds(long period)
 	}//for loop for joints
 	/* if overriding is true and we're in position, the jog
 	   is complete, and the limits should be re-enabled */
-	if ( (emcmotInternal->overriding ) && ( GET_MOTION_INPOS_FLAG() ) ) {
+	if ( (emcmotExternal->overriding ) && ( GET_MOTION_INPOS_FLAG() ) ) {
 	    emcmotStatus->overrideLimitMask = 0;
-	    emcmotInternal->overriding = 0;
+	    emcmotExternal->overriding = 0;
 	}
 	/*! \todo FIXME - this should run at the traj rate */
 	switch (emcmotConfig->kinType) {
@@ -1344,9 +1344,9 @@ static void get_pos_cmds(long period)
 	while (cubicNeedNextPoint(&(joints[0].cubic))) {
 	    /* they're empty, pull next point(s) off Cartesian planner */
 	    /* run coordinated trajectory planning cycle */
-	    tpRunCycle(&emcmotInternal->coord_tp, period);
+	    tpRunCycle(&emcmotExternal->coord_tp, period);
             /* get new commanded traj pos */
-            tpGetPos(&emcmotInternal->coord_tp, &emcmotStatus->carte_pos_cmd);
+            tpGetPos(&emcmotExternal->coord_tp, &emcmotStatus->carte_pos_cmd);
 
             if (axis_update_coord_with_bound(pcmd_p, servo_period)) {
                 ext_offset_coord_limit = 1;
@@ -1366,7 +1366,7 @@ static void get_pos_cmds(long period)
                        reportError(_("kinematicsInverse gave non-finite joint location on joint %d"),
                            joint_num);
                        SET_MOTION_ERROR_FLAG(1);
-                       emcmotInternal->enabling = 0;
+                       emcmotExternal->enabling = 0;
                        break;
 		    }
 		    /* point to joint struct */
@@ -1382,7 +1382,7 @@ static void get_pos_cmds(long period)
 	    {
 	       reportError(_("kinematicsInverse failed"));
 	       SET_MOTION_ERROR_FLAG(1);
-	       emcmotInternal->enabling = 0;
+	       emcmotExternal->enabling = 0;
 	       break;
 	    }
 
@@ -1398,7 +1398,7 @@ static void get_pos_cmds(long period)
 	}
 	/* report motion status */
 	SET_MOTION_INPOS_FLAG(0);
-	if (tpIsDone(&emcmotInternal->coord_tp)) {
+	if (tpIsDone(&emcmotExternal->coord_tp)) {
 	    SET_MOTION_INPOS_FLAG(1);
 	}
 	break;
@@ -1414,7 +1414,7 @@ static void get_pos_cmds(long period)
 	if ( axis_jog_is_active() ) {
 	    /* is any limit disabled for this move? */
 	    if ( emcmotStatus->overrideLimitMask ) {
-		emcmotInternal->overriding = 1;
+		emcmotExternal->overriding = 1;
 	    }
 	}
 
@@ -1433,7 +1433,7 @@ static void get_pos_cmds(long period)
 		   reportError(_("kinematicsInverse gave non-finite joint location on joint %d"),
 		         joint_num);
 		   SET_MOTION_ERROR_FLAG(1);
-		   emcmotInternal->enabling = 0;
+		   emcmotExternal->enabling = 0;
 		   break;
 		}
 		/* point to joint struct */
@@ -1451,7 +1451,7 @@ static void get_pos_cmds(long period)
 	{
 	   reportError(_("kinematicsInverse failed"));
 	   SET_MOTION_ERROR_FLAG(1);
-	   emcmotInternal->enabling = 0;
+	   emcmotExternal->enabling = 0;
 	   break;
 	}
 
@@ -1459,9 +1459,9 @@ static void get_pos_cmds(long period)
 	/* END OF OUTPUT KINS */
 
 	/* if overriding is true and the jog is complete, the limits should be re-enabled */
-	if ( ( emcmotInternal->overriding ) && ( !axis_jog_is_active() ) ) {
+	if ( ( emcmotExternal->overriding ) && ( !axis_jog_is_active() ) ) {
 	    emcmotStatus->overrideLimitMask = 0;
-	    emcmotInternal->overriding = 0;
+	    emcmotExternal->overriding = 0;
 	}
 
 	/* end of teleop mode */
@@ -1562,7 +1562,7 @@ static void get_pos_cmds(long period)
     } else {
 	emcmotStatus->on_soft_limit = 0;
     }
-    if (   emcmotInternal->teleoperating
+    if (   emcmotExternal->teleoperating
         && GET_MOTION_TELEOP_FLAG()
         && emcmotStatus->on_soft_limit ) {
         SET_MOTION_ERROR_FLAG(1);
@@ -2169,21 +2169,21 @@ static void update_status(void)
        don't know how much is still needed, and how much is baggage.
     */
 
-    /* motion emcmotInternal->coord_tp status */
-    emcmotStatus->depth = tpQueueDepth(&emcmotInternal->coord_tp);
-    emcmotStatus->activeDepth = tpActiveDepth(&emcmotInternal->coord_tp);
-    emcmotStatus->id = tpGetExecId(&emcmotInternal->coord_tp);
+    /* motion emcmotExternal->coord_tp status */
+    emcmotStatus->depth = tpQueueDepth(&emcmotExternal->coord_tp);
+    emcmotStatus->activeDepth = tpActiveDepth(&emcmotExternal->coord_tp);
+    emcmotStatus->id = tpGetExecId(&emcmotExternal->coord_tp);
     //KLUDGE add an API call for this
-    emcmotStatus->reverse_run = emcmotInternal->coord_tp.reverse_run;
-    emcmotStatus->tag = tpGetExecTag(&emcmotInternal->coord_tp);
-    emcmotStatus->motionType = tpGetMotionType(&emcmotInternal->coord_tp);
-    emcmotStatus->queueFull = tcqFull(&emcmotInternal->coord_tp.queue);
+    emcmotStatus->reverse_run = emcmotExternal->coord_tp.reverse_run;
+    emcmotStatus->tag = tpGetExecTag(&emcmotExternal->coord_tp);
+    emcmotStatus->motionType = tpGetMotionType(&emcmotExternal->coord_tp);
+    emcmotStatus->queueFull = tcqFull(&emcmotExternal->coord_tp.queue);
 
     /* check to see if we should pause in order to implement
        single emcmotStatus->stepping */
 
-    if (emcmotStatus->stepping && emcmotInternal->idForStep != emcmotStatus->id) {
-      tpPause(&emcmotInternal->coord_tp);
+    if (emcmotStatus->stepping && emcmotExternal->idForStep != emcmotStatus->id) {
+      tpPause(&emcmotExternal->coord_tp);
       emcmotStatus->stepping = 0;
       emcmotStatus->paused = 1;
     }

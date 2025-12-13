@@ -49,7 +49,7 @@ emcmot_struct_t *emcmotStruct = 0;
 struct emcmot_command_t *c = 0;
 struct emcmot_status_t *emcmotStatus = 0;
 struct emcmot_config_t *emcmotConfig = 0;
-struct emcmot_internal_t *emcmotInternal = 0;
+struct emcmot_internal_t *emcmotExternal = 0;
 struct emcmot_error_t *emcmotError = 0;
 
 static int mot_comp_id;
@@ -86,7 +86,7 @@ static int init_comm_buffers(void) {
 	"MOTION: init_comm_buffers() starting...\n");
 
     emcmotStruct = 0;
-    emcmotInternal = 0;
+    emcmotExternal = 0;
     emcmotStatus = 0;
     c = 0;
     emcmotConfig = 0;
@@ -109,7 +109,7 @@ static int init_comm_buffers(void) {
     c = &emcmotStruct->command;
     emcmotStatus = &emcmotStruct->status;
     emcmotConfig = &emcmotStruct->config;
-    emcmotInternal = &emcmotStruct->internal;
+    emcmotExternal = &emcmotStruct->internal;
     emcmotError = &emcmotStruct->error;
 
     emcmotConfig->numJoints = num_joints;

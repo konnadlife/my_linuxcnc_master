@@ -106,7 +106,7 @@ emcmot_struct_t *emcmotStruct = 0;
 struct emcmot_command_t *emcmotCommand = 0;
 struct emcmot_status_t *emcmotStatus = 0;
 struct emcmot_config_t *emcmotConfig = 0;
-struct emcmot_internal_t *emcmotInternal = 0;
+struct emcmot_internal_t *emcmotExternal = 0;
 struct emcmot_error_t *emcmotError = 0;	/* unused for RT_FIFO */
 
 /***********************************************************************
@@ -181,8 +181,8 @@ void switch_to_teleop_mode(void) {
         if (joint != 0) { joint->free_tp.enable = 0; }
     }
 
-    emcmotInternal->teleoperating = 1;
-    emcmotInternal->coordinating  = 0;
+    emcmotExternal->teleoperating = 1;
+    emcmotExternal->coordinating  = 0;
 }
 
 
@@ -250,16 +250,16 @@ static int module_intfc() {
 }
 
 static int tp_init() {
-    if (-1 == tpCreate(&emcmotInternal->coord_tp, DEFAULT_TC_QUEUE_SIZE,mot_comp_id)) {
+    if (-1 == tpCreate(&emcmotExternal->coord_tp, DEFAULT_TC_QUEUE_SIZE,mot_comp_id)) {
         rtapi_print_msg(RTAPI_MSG_ERR,
             "MOTION: tpCreate failed\n");
         return -1;
     }
     // tpInit is called from tpCreate
-    tpSetCycleTime(&emcmotInternal->coord_tp,  emcmotConfig->trajCycleTime);
-    tpSetVmax(     &emcmotInternal->coord_tp,  emcmotStatus->vel, emcmotStatus->vel);
-    tpSetAmax(     &emcmotInternal->coord_tp,  emcmotStatus->acc);
-    tpSetPos(      &emcmotInternal->coord_tp, &emcmotStatus->carte_pos_cmd);
+    tpSetCycleTime(&emcmotExternal->coord_tp,  emcmotConfig->trajCycleTime);
+    tpSetVmax(     &emcmotExternal->coord_tp,  emcmotStatus->vel, emcmotStatus->vel);
+    tpSetAmax(     &emcmotExternal->coord_tp,  emcmotStatus->acc);
+    tpSetPos(      &emcmotExternal->coord_tp, &emcmotStatus->carte_pos_cmd);
     return 0;
 }
 
@@ -811,7 +811,7 @@ static int init_comm_buffers(void)
     rtapi_print_msg(RTAPI_MSG_INFO, "MOTION: init_comm_buffers() starting...\n");
 
     emcmotStruct = 0;
-    emcmotInternal = 0;
+    emcmotExternal = 0;
     emcmotStatus = 0;
     emcmotCommand = 0;
     emcmotConfig = 0;
@@ -834,7 +834,7 @@ static int init_comm_buffers(void)
     emcmotCommand = &emcmotStruct->command;
     emcmotStatus = &emcmotStruct->status;
     emcmotConfig = &emcmotStruct->config;
-    emcmotInternal = &emcmotStruct->internal;
+    emcmotExternal = &emcmotStruct->internal;
     emcmotError = &emcmotStruct->error;
 
     /* init error struct */
@@ -858,14 +858,14 @@ static int init_comm_buffers(void)
     emcmotStatus->commandStatus = 0;
 
     /* init more stuff */
-    emcmotInternal->head = 0;
+    emcmotExternal->head = 0;
     emcmotConfig->head = 0;
 
     emcmotStatus->motionFlag = 0;
     SET_MOTION_ERROR_FLAG(0);
     SET_MOTION_COORD_FLAG(0);
     SET_MOTION_TELEOP_FLAG(0);
-    emcmotInternal->split = 0;
+    emcmotExternal->split = 0;
     emcmotStatus->heartbeat = 0;
 
     ALL_JOINTS                   = num_joints;      // emcmotConfig->numJoints from [KINS]JOINTS
@@ -1088,7 +1088,7 @@ static int setTrajCycleTime(double secs)
         emcmotConfig->interpolationRate = 1;
 
     /* set traj planner */
-    tpSetCycleTime(&emcmotInternal->coord_tp, secs);
+    tpSetCycleTime(&emcmotExternal->coord_tp, secs);
 
     /* set the free planners, cubic interpolation rate and segment time */
     for (t = 0; t < ALL_JOINTS; t++) {

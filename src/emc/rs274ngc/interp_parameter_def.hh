@@ -200,7 +200,7 @@ enum InterpParameterIndex {
     DEBUG_LEVEL_FLAG=5599,
     // RS274NGC_MAX_PARAMETERS=5602
     // 新增
-    // 5711-5733 - Coordinates of a G38 probe result (X, Y, Z, A, B, C, U, V & W). Coordinates are in the coordinate system in which the G38 took place. Volatile.
+    // 5711-5737 - Coordinates of a G38 probe result (X, Y, Z, A, B, C, U, V & W). Coordinates are in the coordinate system in which the G38 took place. Volatile.
     G38_AA=5711,
     G38_BB,
     G38_CC,
@@ -223,8 +223,12 @@ enum InterpParameterIndex {
     G38_WW,
     G38_XX,
     G38_YY,
-    G38_ZZ=5733,
-    // 5811-5833 - "G28" Home for X, Y, Z, A, B, C, U, V & W. Persistent.
+    G38_ZZ,
+    G38_AX,
+    G38_AY,
+    G38_AZ,
+    G38_AT=5737,
+    // 5811-5837 - "G28" Home for X, Y, Z, A, B, C, U, V & W. Persistent.
     G28_AA=5811,
     G28_BB,
     G28_CC,
@@ -247,8 +251,12 @@ enum InterpParameterIndex {
     G28_WW,
     G28_XX,
     G28_YY,
-    G28_ZZ=5833,
-    // 5911-5933 - "G30" Home for X, Y, Z, A, B, C, U, V & W. Persistent.
+    G28_ZZ,
+    G28_AX,
+    G28_AY,
+    G28_AZ,
+    G28_AT=5837,
+    // 5911-5937 - "G30" Home for X, Y, Z, A, B, C, U, V & W. Persistent.
     G30_AA=5911,
     G30_BB,
     G30_CC,
@@ -271,8 +279,12 @@ enum InterpParameterIndex {
     G30_WW,
     G30_XX,
     G30_YY,
-    G30_ZZ=5933,
-    // 6011-6033 - "G92" offset for X, Y, Z, A, B, C, U, V & W. Persistent.
+    G30_ZZ,
+    G30_AX,
+    G30_AY,
+    G30_AZ,
+    G30_AT=5937,
+    // 6011-6037 - "G92" offset for X, Y, Z, A, B, C, U, V & W. Persistent.
     G92_AA=6011,
     G92_BB,
     G92_CC,
@@ -295,16 +307,20 @@ enum InterpParameterIndex {
     G92_WW,
     G92_XX,
     G92_YY,
-    G92_ZZ=6033,
-    // 6041-6063 - Coordinate System 1, G54 for X, Y, Z, A, B, C, U, V, W & R. R denotes the XY rotation angle around the Z axis. Persistent.
-    // 6064-6086 - Coordinate System 2, G55 for X, Y, Z, A, B, C, U, V, W & R. Persistent.
-    // 6087-6109 - Coordinate System 3, G56 for X, Y, Z, A, B, C, U, V, W & R. Persistent.
-    // 6110-6132 - Coordinate System 4, G57 for X, Y, Z, A, B, C, U, V, W & R. Persistent.
-    // 6133-6155 - Coordinate System 5, G58 for X, Y, Z, A, B, C, U, V, W & R. Persistent.
-    // 6156-6178 - Coordinate System 6, G59 for X, Y, Z, A, B, C, U, V, W & R. Persistent.
-    // 6179-6201 - Coordinate System 7, G59.1 for X, Y, Z, A, B, C, U, V, W & R. Persistent.
-    // 6202-6224 - Coordinate System 8, G59.2 for X, Y, Z, A, B, C, U, V, W & R. Persistent.
-    // 6225-6247 - Coordinate System 9, G59.3 for X, Y, Z, A, B, C, U, V, W & R. Persistent.
+    G92_ZZ,
+    G92_AX,
+    G92_AY,
+    G92_AZ,
+    G92_AT=6037,
+    // 6041-6067 - Coordinate System 1, G54 for X, Y, Z, A, B, C, U, V, W & R. R denotes the XY rotation angle around the Z axis. Persistent.
+    // 6068-6094 - Coordinate System 2, G55 for X, Y, Z, A, B, C, U, V, W & R. Persistent.
+    // 6095-6121 - Coordinate System 3, G56 for X, Y, Z, A, B, C, U, V, W & R. Persistent.
+    // 6122-6148 - Coordinate System 4, G57 for X, Y, Z, A, B, C, U, V, W & R. Persistent.
+    // 6149-6175 - Coordinate System 5, G58 for X, Y, Z, A, B, C, U, V, W & R. Persistent.
+    // 6176-6202 - Coordinate System 6, G59 for X, Y, Z, A, B, C, U, V, W & R. Persistent.
+    // 6203-6229 - Coordinate System 7, G59.1 for X, Y, Z, A, B, C, U, V, W & R. Persistent.
+    // 6230-6256 - Coordinate System 8, G59.2 for X, Y, Z, A, B, C, U, V, W & R. Persistent.
+    // 6257-6283 - Coordinate System 9, G59.3 for X, Y, Z, A, B, C, U, V, W & R. Persistent.
     G54_AA=6041,
     G54_BB,
     G54_CC,
@@ -328,7 +344,11 @@ enum InterpParameterIndex {
     G54_XX,
     G54_YY, 
     G54_ZZ,
-    G55_AA=6064,
+    G54_AX,
+    G54_AY,
+    G54_AZ,
+    G54_AT,
+    G55_AA=6068,
     G55_BB,
     G55_CC,
     G55_DD,
@@ -351,7 +371,11 @@ enum InterpParameterIndex {
     G55_XX,
     G55_YY,
     G55_ZZ,
-    G56_AA=6087,
+    G55_AX,
+    G55_AY,
+    G55_AZ,
+    G55_AT,
+    G56_AA=6095,
     G56_BB,
     G56_CC,
     G56_DD,
@@ -374,7 +398,11 @@ enum InterpParameterIndex {
     G56_XX,
     G56_YY,
     G56_ZZ,
-    G57_AA=6110,
+    G56_AX,
+    G56_AY,
+    G56_AZ,
+    G56_AT,
+    G57_AA=6122,
     G57_BB,
     G57_CC,
     G57_DD,
@@ -397,7 +425,11 @@ enum InterpParameterIndex {
     G57_XX,
     G57_YY,
     G57_ZZ,
-    G58_AA=6133,
+    G57_AX,
+    G57_AY,
+    G57_AZ,
+    G57_AT,
+    G58_AA=6149,
     G58_BB,
     G58_CC,
     G58_DD,
@@ -420,7 +452,11 @@ enum InterpParameterIndex {
     G58_XX,
     G58_YY,
     G58_ZZ,
-    G59_AA=6156,
+    G58_AX,
+    G58_AY,
+    G58_AZ,
+    G58_AT,
+    G59_AA=6176,
     G59_BB,
     G59_CC,
     G59_DD,
@@ -443,7 +479,11 @@ enum InterpParameterIndex {
     G59_XX,
     G59_YY,
     G59_ZZ,
-    G59_1_AA=6179,
+    G59_AX,
+    G59_AY,
+    G59_AZ,
+    G59_AT,
+    G59_1_AA=6103,
     G59_1_BB,
     G59_1_CC,
     G59_1_DD,
@@ -466,7 +506,11 @@ enum InterpParameterIndex {
     G59_1_XX,
     G59_1_YY,
     G59_1_ZZ,
-    G59_2_AA=6202,
+    G59_1_AX,
+    G59_1_AY,
+    G59_1_AZ,
+    G59_1_AT,
+    G59_2_AA=6230,
     G59_2_BB,
     G59_2_CC,
     G59_2_DD,
@@ -489,7 +533,11 @@ enum InterpParameterIndex {
     G59_2_XX,
     G59_2_YY,
     G59_2_ZZ,
-    G59_3_AA=6225,
+    G59_2_AX,
+    G59_2_AY,
+    G59_2_AZ,
+    G59_2_AT,
+    G59_3_AA=6257,
     G59_3_BB,
     G59_3_CC,
     G59_3_DD,
@@ -512,7 +560,11 @@ enum InterpParameterIndex {
     G59_3_XX,
     G59_3_YY,
     G59_3_ZZ,
-    // 6429-6451 -新增双字母轴
+    G59_3_AX,
+    G59_3_AY,
+    G59_3_AZ,
+    G59_3_AT,
+    // 6429-6455 -新增双字母轴
     RELATIVE_POSITION_AA=6429,
     RELATIVE_POSITION_BB,
     RELATIVE_POSITION_CC,
@@ -535,7 +587,11 @@ enum InterpParameterIndex {
     RELATIVE_POSITION_WW,
     RELATIVE_POSITION_XX,
     RELATIVE_POSITION_YY,
-    RELATIVE_POSITION_ZZ=6451,
+    RELATIVE_POSITION_ZZ,
+    RELATIVE_POSITION_AX,
+    RELATIVE_POSITION_AY,
+    RELATIVE_POSITION_AZ,
+    RELATIVE_POSITION_AT=6455,
     RS274NGC_MAX_PARAMETERS=6602
 };
 }

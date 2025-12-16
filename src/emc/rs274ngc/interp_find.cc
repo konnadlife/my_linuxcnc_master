@@ -919,7 +919,7 @@ int Interp::find_current_in_system(setup_pointer s, int system,
     *v -= USER_TO_PROGRAM_LEN(p[5208 + system * 20]);
     *w -= USER_TO_PROGRAM_LEN(p[5209 + system * 20]);
     for (int i = 9; i < MAX_AXIS; i++) {
-        axis_pos[i] -= USER_TO_PROGRAM_LEN(p[6041 - 23 + (i-9) + system * 23]);
+        axis_pos[i] -= USER_TO_PROGRAM_LEN(p[6041 - 27 + (i-9) + system * 27]);
     }
     // 参数表中位置不够，因此展示不加入G54、G55、G92等扩展轴的偏移量计算(已扩展)
     rotate(x, y, -p[5210 + system * 20]);
@@ -1082,7 +1082,7 @@ int Interp::find_current_in_system_without_tlo(setup_pointer s, int system,
 
     rotate(x, y, -p[5210 + system * 20]);
     for (int i = 9; i < MAX_AXIS; i++) {
-        axis_pos[i] -= USER_TO_PROGRAM_LEN(p[6041 - 23 + (i-9) + system * 23]);
+        axis_pos[i] -= USER_TO_PROGRAM_LEN(p[6041 - 27 + (i-9) + system * 27]);
     }
     if (p[5210]) {
         *x -= USER_TO_PROGRAM_LEN(p[5211]);

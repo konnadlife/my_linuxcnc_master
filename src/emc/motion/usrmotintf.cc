@@ -92,7 +92,7 @@ int usrmotWriteEmcmotCommand(emcmot_command_t * c)
 
     /* copy entire command structure to shared memory */
 	rcs_print("USRMOT: sending command %u (seq=%d)\n", c->command, commandNum);
-	rcs_print("sizeof(emcmot_command_t) = %zu\n", sizeof(emcmot_command_t));
+	rcs_print("sizeof(emcmot_struct_t) = %zu\n", sizeof(emcmot_struct_t));
 	rcs_print("cmd: id=%d, axis=%d\n", c->id, c->axis);
 	rcs_print("x,AA=(%.3f, %.3f)\n", c->pos.tran.x, c->pos.extra_axis[9]);
 	rcs_print("30=(%.3f)\n", c->pos.extra_axis[30]);

@@ -803,7 +803,9 @@ int read_inputs(setup_pointer settings);
      AXIS_MASK_OO = 1 << 20, AXIS_MASK_PP =  1 << 21, AXIS_MASK_QQ =  1 << 22,
      AXIS_MASK_RR = 1 << 23, AXIS_MASK_SS =  1 << 24, AXIS_MASK_TT =  1 << 25,
      AXIS_MASK_UU = 1 << 26, AXIS_MASK_VV =  1 << 27, AXIS_MASK_WW =  1 << 28,
-     AXIS_MASK_XX = 1 << 29, AXIS_MASK_YY =  1 << 30, AXIS_MASK_ZZ =  1 << 31
+     AXIS_MASK_XX = 1 << 29, AXIS_MASK_YY =  1 << 30, AXIS_MASK_ZZ =  1 << 31,
+     AXIS_MASK_AX = 1 << 32, AXIS_MASK_AY =  1 << 33, AXIS_MASK_AZ =  1 << 34,
+     AXIS_MASK_AT = 1 << 35
  };
  enum AxisType { AXIS_LINEAR, AXIS_ROTARY };
 struct AxisInfo {

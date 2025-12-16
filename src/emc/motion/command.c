@@ -1016,13 +1016,19 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
 	    } else if (!inRange(emcmotCommand->pos, emcmotCommand->id, "Linear")) {
 		reportError(_("invalid params in linear command"));
 		emcmotStatus->commandStatus = EMCMOT_COMMAND_INVALID_PARAMS;
-		tpAbort(&emcmotExternal->coord_tp);
+		for (int index1 = 0; i < EMCMOT_MAX_CHANNELS; index1++) {
+			
+			tpAbort(&emcmotExternal->coord_tp[index1]);
+		}
 		SET_MOTION_ERROR_FLAG(1);
 		break;
 	    } else if (!limits_ok()) {
 		reportError(_("can't do linear move with limits exceeded"));
 		emcmotStatus->commandStatus = EMCMOT_COMMAND_INVALID_PARAMS;
-		tpAbort(&emcmotExternal->coord_tp);
+		for (int index2 = 0; i < EMCMOT_MAX_CHANNELS; index2++) {
+			
+			tpAbort(&emcmotExternal->coord_tp[index2]);
+		}
 		SET_MOTION_ERROR_FLAG(1);
 		break;
 	    }
@@ -1036,7 +1042,9 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
 			emcmotStatus->atspeed_next_feed = 1;
 		}
 	    /* append it to the emcmotExternal->coord_tp */
-	    tpSetId(&emcmotExternal->coord_tp, emcmotCommand->id);
+		for (int index3 = 0; i < EMCMOT_MAX_CHANNELS; index3++) {
+			tpSetId(&emcmotExternal->coord_tp[index3], emcmotCommand->id);
+		}
 	    int res_addline = tpAddLine(&emcmotExternal->coord_tp,
 					emcmotCommand->pos,
 					emcmotCommand->move_mode,

@@ -165,6 +165,11 @@ Interp::Interp()
   axis_name_to_index["xx"] = 29;
   axis_name_to_index["yy"] = 30;
   axis_name_to_index["zz"] = 31;
+  axis_name_to_index["ax"] = 32;
+  axis_name_to_index["ay"] = 33;
+  axis_name_to_index["az"] = 34;
+  axis_name_to_index["at"] = 35;
+
 
   init_named_parameters();  // need this before Python init.
  
@@ -1159,7 +1164,7 @@ int Interp::init()
   _setup.origin_offset[8] = USER_TO_PROGRAM_LEN(pars[k + 9]);
   // 新增
   for (int i = 9; i < MAX_AXIS; i++) {
-        _setup.origin_offset[i] -= USER_TO_PROGRAM_LEN(pars[6041 - 23 + (i-9) + _setup.origin_index * 23]);
+        _setup.origin_offset[i] -= USER_TO_PROGRAM_LEN(pars[6041 - 27 + (i-9) + _setup.origin_index * 27]);
     }
   SET_G5X_OFFSET(_setup.origin_index,
                  _setup.origin_offset[0] ,
@@ -1197,7 +1202,7 @@ int Interp::init()
             _setup.origin_offset[i] -= USER_TO_PROGRAM_LEN(pars[6011 + (i-9)]);
         }
   } else {
-      for (int offset_index_count = 0; offset_index_count < 32; offset_index_count++)
+      for (int offset_index_count = 0; offset_index_count < MAX_AXIS; offset_index_count++)
       _setup.offset[offset_index_count] = 0.0;
   }
 

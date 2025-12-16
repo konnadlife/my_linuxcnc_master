@@ -15,7 +15,7 @@
 #define EMCPOS_H
 
 #include "posemath.h"		/* PmCartesian */
-#define MAX_AXIS 32 //新增的最大编程坐标轴数
+#define MAX_AXIS 36 //新增的最大编程坐标轴数
 // typedef struct EmcPose {
 //     PmCartesian tran;
 //     double a, b, c;
@@ -62,6 +62,10 @@ typedef struct EmcPose {
                 };
                 PmCartesian tran2;  // tran2.x = xx, tran2.y = yy, tran2.z = zz
             };
+            double ax; // extra_axis[32] - AXIS_MASK_AX
+            double ay; // extra_axis[33] - AXIS_MASK_AY
+            double az; // extra_axis[34] - AXIS_MASK_AZ
+            double at; // extra_axis[35] - AXIS_MASK_AT
         };
     };
 } EmcPose;

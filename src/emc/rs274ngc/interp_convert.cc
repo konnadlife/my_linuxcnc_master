@@ -2013,6 +2013,10 @@ int Interp::convert_axis_offsets(int g_code,     //!< g_code being executed (mus
       pars[G92_XX] = 0.0;
       pars[G92_YY] = 0.0;
       pars[G92_ZZ] = 0.0;
+      pars[G92_AX] = 0.0;
+      pars[G92_AY] = 0.0;
+      pars[G92_AZ] = 0.0;
+      pars[G92_AT] = 0.0;
     }
   } else if (g_code == G_92_3) {
     pars[5210] = 1.0;
@@ -2622,7 +2626,7 @@ int Interp::convert_coordinate_system(int g_code,        //!< g_code called (mus
   settings->origin_offset[7] = USER_TO_PROGRAM_LEN(parameters[5208 + (origin * 20)]);
   settings->origin_offset[8] = USER_TO_PROGRAM_LEN(parameters[5209 + (origin * 20)]);
   for (int i = 9; i < MAX_AXIS; i++) {
-    settings->origin_offset[i] = USER_TO_PROGRAM_LEN(parameters[6041 - 23 + (i-9) + origin * 23]);
+    settings->origin_offset[i] = USER_TO_PROGRAM_LEN(parameters[6041 - 27 + (i-9) + origin * 27]);
   }
   settings->rotation_xy = parameters[5210 + (origin * 20)];
 

@@ -30,13 +30,14 @@
 /* number of axes defined by the interp */ //FIXME: shouldn't be here..
 // #define EMCMOT_MAX_AXIS 9
 // 新增 修改最大axis
-#define EMCMOT_MAX_AXIS 32
+#define EMCMOT_MAX_AXIS 36
 
 #define EMCMOT_MAX_SPINDLES 8
 #define EMCMOT_MAX_DIO 64
 #define EMCMOT_MAX_AIO 64
 #define EMCMOT_MAX_MISC_ERROR 64
-
+// 新增 通道数
+#define EMCMOT_MAX_CHANNELS 4
 #if (EMCMOT_MAX_DIO > 64) || (EMCMOT_MAX_AIO > 64)
 #error A 64 bit bitmask is used in the planner.  Don't increase these until that's fixed.
 #endif

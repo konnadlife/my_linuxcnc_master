@@ -33,8 +33,8 @@
 #include "interp_base.hh"
 #include "tooldata.hh"
 
-// 新增:32轴
-#define MAX_AXIS 32
+// 新增:36轴
+#define MAX_AXIS 36
 
 #define _(s) gettext(s)
 

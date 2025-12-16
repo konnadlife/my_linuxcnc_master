@@ -747,7 +747,7 @@ typedef struct emcmot_internal_t {
     int teleoperating;  /* starts up in free mode */
     int overriding;     /* non-zero means we've initiated an joint
                            move while overriding limits */
-    TP_STRUCT coord_tp; /* coordinated mode planner */
+    TP_STRUCT coord_tp[EMCMOT_MAX_CHANNELS]; /* coordinated mode planner */
     int idForStep;      /* status id while stepping */
     } emcmot_internal_t;
 

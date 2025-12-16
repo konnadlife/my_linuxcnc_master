@@ -250,16 +250,20 @@ static int module_intfc() {
 }
 
 static int tp_init() {
-    if (-1 == tpCreate(&emcmotExternal->coord_tp, DEFAULT_TC_QUEUE_SIZE,mot_comp_id)) {
-        rtapi_print_msg(RTAPI_MSG_ERR,
-            "MOTION: tpCreate failed\n");
-        return -1;
+    for (int i=0; i<EMCMOT_MAX_CHANNELS; i++) {
+        if (-1 == tpCreate(&emcmotExternal->coord_tp[i], DEFAULT_TC_QUEUE_SIZE,mot_comp_id, i)) {
+            rtapi_print_msg(RTAPI_MSG_ERR,
+                "MOTION: tpCreate failed\n");
+            return -1;
+        }
+        tpSetCycleTime(&emcmotExternal->coord_tp[i],  emcmotConfig->trajCycleTime);
+        tpSetVmax(     &emcmotExternal->coord_tp[i],  emcmotStatus->vel, emcmotStatus->vel);
+        tpSetAmax(     &emcmotExternal->coord_tp[i],  emcmotStatus->acc);
+        tpSetPos(      &emcmotExternal->coord_tp[i], &emcmotStatus->carte_pos_cmd);
     }
+    
     // tpInit is called from tpCreate
-    tpSetCycleTime(&emcmotExternal->coord_tp,  emcmotConfig->trajCycleTime);
-    tpSetVmax(     &emcmotExternal->coord_tp,  emcmotStatus->vel, emcmotStatus->vel);
-    tpSetAmax(     &emcmotExternal->coord_tp,  emcmotStatus->acc);
-    tpSetPos(      &emcmotExternal->coord_tp, &emcmotStatus->carte_pos_cmd);
+    
     return 0;
 }
 

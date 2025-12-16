@@ -361,9 +361,10 @@ STATIC inline double tpGetSignedSpindlePosition(spindle_status_t *status) {
  * @section tpaccess tp class-like API
  */
 
-/* space for trajectory planner queues, plus 10 more for safety */
+/* space for trajectory planner queues, plus 20 more for safety */
 /*! \todo FIXME-- default is used; dynamic is not honored */
-	TC_STRUCT queueTcSpace[DEFAULT_TC_QUEUE_SIZE + 10];
+	TC_STRUCT queueTcSpace[DEFAULT_TC_QUEUE_SIZE + 20];
+    TC_STRUCT queueTcSpaceMultiChannel[EMCMOT_MAX_CHANNELS][DEFAULT_TC_QUEUE_SIZE + 20];
 
 /**
  * Create the trajectory planner structure with an empty queue.
@@ -404,7 +405,7 @@ error:
 }
 #endif // }
 
-int tpCreate(TP_STRUCT * const tp, int _queueSize,int id)
+int tpCreate(TP_STRUCT * const tp, int _queueSize,int id,int channel_id)
 {
     (void)id;
     if (0 == tp) {
@@ -416,7 +417,7 @@ int tpCreate(TP_STRUCT * const tp, int _queueSize,int id)
     } else {
         tp->queueSize = _queueSize;
     }
-    TC_STRUCT * const tcSpace = queueTcSpace;
+    TC_STRUCT * const tcSpace = queueTcSpaceMultiChannel[channel_id];
 
     /* create the queue */
     if (-1 == tcqCreate(&tp->queue, tp->queueSize, tcSpace)) {

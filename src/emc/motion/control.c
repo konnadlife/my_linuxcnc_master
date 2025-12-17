@@ -349,7 +349,10 @@ static void handle_kinematicsSwitch(void) {
     }
 #endif
     axis_apply_ext_offsets_to_carte_pos(-1, pcmd_p);
-    tpSetPos(&emcmotExternal->coord_tp, &emcmotStatus->carte_pos_cmd);
+    for (int i = 0; i < EMCMOT_MAX_JOINTS; i++) {
+        tpSetPos(&emcmotExternal->coord_tp[i], &emcmotStatus->carte_pos_cmd);
+    }
+    
 } //handle_kinematicsSwitch()
 
 static void process_inputs(void)
@@ -399,19 +402,22 @@ static void process_inputs(void)
         // Actual scale factor is always positive by default
         double adaptive_feed_out = fabs(adaptive_feed_in);
         // Case 1: positive to negative direction change
-        if ( adaptive_feed_in < 0.0 && emcmotExternal->coord_tp.reverse_run == TC_DIR_FORWARD) {
+        for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+            if ( adaptive_feed_in < 0.0 && emcmotExternal->coord_tp[i].reverse_run == TC_DIR_FORWARD) {
             // User commands feed in reverse direction, but we're not running in reverse yet
-            if (tpSetRunDir(&emcmotExternal->coord_tp, TC_DIR_REVERSE) != TP_ERR_OK) {
+            if (tpSetRunDir(&emcmotExternal->coord_tp[i], TC_DIR_REVERSE) != TP_ERR_OK) {
                 // Need to decelerate to a stop first
                 adaptive_feed_out = 0.0;
             }
-        } else if (adaptive_feed_in > 0.0 && emcmotExternal->coord_tp.reverse_run == TC_DIR_REVERSE ) {
+        } else if (adaptive_feed_in > 0.0 && emcmotExternal->coord_tp[i].reverse_run == TC_DIR_REVERSE ) {
             // User commands feed in forward direction, but we're running in reverse
-            if (tpSetRunDir(&emcmotExternal->coord_tp, TC_DIR_FORWARD) != TP_ERR_OK) {
+            if (tpSetRunDir(&emcmotExternal->coord_tp[i], TC_DIR_FORWARD) != TP_ERR_OK) {
                 // Need to decelerate to a stop first
                 adaptive_feed_out = 0.0;
             }
         }
+        }
+        
         //Otherwise, if direction and sign match, we're ok
         scale *= adaptive_feed_out;
     }
@@ -535,7 +541,10 @@ static void process_inputs(void)
 				reportError(_("fault %d during orient in progress"),
 						emcmotStatus->spindle_status[spindle_num].orient_fault);
 				emcmotStatus->commandStatus = EMCMOT_COMMAND_INVALID_COMMAND;
-				tpAbort(&emcmotExternal->coord_tp);
+                for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++){
+                    tpAbort(&emcmotExternal->coord_tp[i]);
+                }
+				
 				SET_MOTION_ERROR_FLAG(1);
 			} else if (*(emcmot_hal_data->spindle[spindle_num].spindle_is_oriented)) {
 				*(emcmot_hal_data->spindle[spindle_num].spindle_orient) = 0;
@@ -705,9 +714,14 @@ static void process_probe_inputs(void)
             /* stop! */
             emcmotStatus->probing = 0;
             emcmotStatus->probeTripped = 1;
-            tpAbort(&emcmotExternal->coord_tp);
+            for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+                tpAbort(&emcmotExternal->coord_tp);
+            }
+            
         /* check if the probe hasn't tripped, but the move finished */
-        } else if (GET_MOTION_INPOS_FLAG() && tpQueueDepth(&emcmotExternal->coord_tp) == 0) {
+        } else if (GET_MOTION_INPOS_FLAG() && (tpQueueDepth(&emcmotExternal->coord_tp[0]) && tpQueueDepth(&emcmotExternal->coord_tp[1])
+            && tpQueueDepth(&emcmotExternal->coord_tp[2])
+            && tpQueueDepth(&emcmotExternal->coord_tp[3])) == 0) {
             /* we are already stopped, but we need to remember the current
                position here, because it will still be queried */
             emcmotStatus->probedPos = emcmotStatus->carte_pos_fb;
@@ -726,10 +740,14 @@ static void process_probe_inputs(void)
         // not probing, but we have a rising edge on the probe.
         // this could be expensive if we don't stop.
 
-        if(!GET_MOTION_INPOS_FLAG() && tpQueueDepth(&emcmotExternal->coord_tp)) {
+        if(!GET_MOTION_INPOS_FLAG() && tpQueueDepth(&emcmotExternal->coord_tp[0]) && tpQueueDepth(&emcmotExternal->coord_tp[1])
+            && tpQueueDepth(&emcmotExternal->coord_tp[2])
+            && tpQueueDepth(&emcmotExternal->coord_tp[3])) {
             // running an command
             if (emcmotStatus->motionType != EMC_MOTION_TYPE_PROBING) {
-                tpAbort(&emcmotExternal->coord_tp);
+                for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+                    tpAbort(&emcmotExternal->coord_tp);
+                }
                 reportError(_("Probe tripped during non-probe move."));
                 SET_MOTION_ERROR_FLAG(1);
             }
@@ -876,7 +894,10 @@ static void set_operating_mode(void)
     /* check for disabling */
     if (!emcmotExternal->enabling && GET_MOTION_ENABLE_FLAG()) {
 	/* clear out the motion emcmotExternal->coord_tp and interpolators */
-	tpClear(&emcmotExternal->coord_tp);
+    for (int i=0; i<EMCMOT_MAX_CHANNELS; i++){
+        tpClear(&emcmotExternal->coord_t[i]);
+    }
+	
 	for (joint_num = 0; joint_num < ALL_JOINTS; joint_num++) {
 	    /* point to joint data */
 	    joint = &joints[joint_num];
@@ -909,7 +930,9 @@ static void set_operating_mode(void)
             *(emcmot_hal_data->eoffset_limited) = 0;
         }
         axis_initialize_external_offsets();
-        tpSetPos(&emcmotExternal->coord_tp, &emcmotStatus->carte_pos_cmd);
+        for (int i = 0; i < EMCMOT_MAX_JOINTS; i++) {
+            tpSetPos(&emcmotExternal->coord_tp[i], &emcmotStatus->carte_pos_cmd);
+        }
 	for (joint_num = 0; joint_num < ALL_JOINTS; joint_num++) {
 	    /* point to joint data */
 	    joint = &joints[joint_num];
@@ -937,7 +960,9 @@ static void set_operating_mode(void)
 	if (GET_MOTION_INPOS_FLAG()) {
 
 	    /* update coordinated emcmotExternal->coord_tp position */
-	    tpSetPos(&emcmotExternal->coord_tp, &emcmotStatus->carte_pos_cmd);
+	    for (int i = 0; i < EMCMOT_MAX_JOINTS; i++) {
+            tpSetPos(&emcmotExternal->coord_tp[i], &emcmotStatus->carte_pos_cmd);
+        }
 	    /* drain the cubics so they'll synch up */
 	    for (joint_num = 0; joint_num < EMCMOT_MAX_JOINTS; joint_num++) {
 		if (joint_num < NO_OF_KINS_JOINTS) {
@@ -989,7 +1014,9 @@ static void set_operating_mode(void)
                 // subtract at coord mode start
                 axis_apply_ext_offsets_to_carte_pos(-1, pcmd_p);
 
-		tpSetPos(&emcmotExternal->coord_tp, &emcmotStatus->carte_pos_cmd);
+		for (int i = 0; i < EMCMOT_MAX_JOINTS; i++) {
+            tpSetPos(&emcmotExternal->coord_tp[i], &emcmotStatus->carte_pos_cmd);
+        }
 		/* drain the cubics so they'll synch up */
 		for (joint_num = 0; joint_num < NO_OF_KINS_JOINTS; joint_num++) {
 		    /* point to joint data */

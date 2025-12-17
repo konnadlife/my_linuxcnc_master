@@ -2057,7 +2057,7 @@ STATIC tc_blend_type_t tpHandleBlendArc(TP_STRUCT * const tp, TC_STRUCT * const 
 
 int tpAddLine(TP_STRUCT * const tp, EmcPose end,int move_mode, int canon_motion_type,
             double vel, double ini_maxvel, double acc, unsigned char enables,
-            char atspeed, int indexer_jnum, struct state_tag_t tag)
+            char atspeed, int indexer_jnum, struct state_tag_t tag,int channel_id)
 {
     if (tpErrorCheck(tp) < 0) {
         return TP_ERR_FAIL;
@@ -2090,13 +2090,16 @@ int tpAddLine(TP_STRUCT * const tp, EmcPose end,int move_mode, int canon_motion_
             ini_maxvel,
             acc);
     // Setup line geometry
-    pmLine9Init(&tc.coords.line,
-            &tp->goalPos,
-            &end); 
-    if (tc.coords.line.is_extra_on == 1)
+    if (move_mode == 5)
     {
-        tc.target = pmLine9ExtraTarget(&tc.coords.line,tc.move_mode);
+        pmLine32Init(&tc.coords.line32,
+                &tp->goalPos,
+                &end);
+        tc.target = pmLine9ExtraTarget(&tc.coords.line32,tc.move_mode);
     } else {
+        pmLine9Init(&tc.coords.line,
+                &tp->goalPos,
+                &end); 
         tc.target = pmLine9Target(&tc.coords.line);
     }
     if (tc.target < TP_POS_EPSILON) {
@@ -2128,88 +2131,7 @@ int tpAddLine(TP_STRUCT * const tp, EmcPose end,int move_mode, int canon_motion_
 
     return retval;
 }
-int tpAddLineMultiChannel(TP_STRUCT *tp_array, EmcPose end,int move_mode, int canon_motion_type,
-            double vel, double ini_maxvel, double acc, unsigned char enables,
-            char atspeed, int indexer_jnum, struct state_tag_t tag)
-{
-    for (int index1 = 0; i <EMCMOT_MAX_CHANNELS; index1++) {
-        if (tpErrorCheck(tp_array[index1]) < 0) {
-            return TP_ERR_FAIL;
-        }
-    }
-    tp_info_print("== AddLine ==\n");
-    // Initialize new tc struct for the line segment
-    TC_STRUCT tc[EMCMOT_MAX_CHANNELS] = {0};
-    for (int index2 = 0; i < EMCMOT_MAX_CHANNELS; index2++) {
-        tcInit(&tc[index2],
-            TC_LINEAR,
-            canon_motion_type,
-            tp_array[index2]->cycleTime,
-            enables,
-            atspeed);
-        tc[index2].tag = tag;
-        tc[index2].move_mode = move_mode;
-    }
-    
-    // printf出move_mode
-    printf("move_mode = %d\n",tc[0].move_mode);
-    fflush(stdout);
-    // Setup any synced IO for this move
-    for (int index3 = 0; i < EMCMOT_MAX_CHANNELS; index3++) {
-        tpSetupSyncedIO(tp_array[index3], &tc[index3]);
-    }
-    for (int index4 = 0; i < EMCMOT_MAX_CHANNELS; index4++) {
-        // Copy over state data from the trajectory planner
-        tcSetupState(&tc[index4], tp_array[index4]);
-    }
 
-    // Copy in motion parameters
-    for (int index5 = 0; i < EMCMOT_MAX_CHANNELS; index5++) {
-            tcSetupMotion(&tc[index5],
-            vel,
-            ini_maxvel,
-            acc);
-    }
-
-    // Setup line geometry
-    pmLine9Init(&tc.coords.line,
-            &tp_array->goalPos,
-            &end); 
-    if (tc.coords.line.is_extra_on == 1)
-    {
-        tc.target = pmLine9ExtraTarget(&tc.coords.line,tc.move_mode);
-    } else {
-        tc.target = pmLine9Target(&tc.coords.line);
-    }
-    if (tc.target < TP_POS_EPSILON) {
-        rtapi_print_msg(RTAPI_MSG_DBG,"failed to create line id %d, zero-length segment\n",tp->nextId);
-        return TP_ERR_ZERO_LENGTH;
-    }
-
-    tc.nominal_length = tc.target;
-    tcClampVelocityByLength(&tc);
-
-    // For linear move, set joint corresponding to a locking indexer axis
-    tc.indexer_jnum = indexer_jnum;
-
-    //TODO refactor this into its own function
-    TC_STRUCT *prev_tc;
-    prev_tc = tcqLast(&tp_array->queue);
-    handleModeChange(prev_tc, &tc);
-    if (emcmotConfig->arcBlendEnable){
-        tpHandleBlendArc(tp_array, &tc);
-    }
-
-    tcFinalizeLength(prev_tc);
-    tcFlagEarlyStop(prev_tc, &tc);
-
-    int retval = tpAddSegmentToQueue(tp_array, &tc, true);
-
-    //Run speed optimization (will abort safely if there are no tangent segments)
-    tpRunOptimization(tp_array);
-
-    return retval;
-}
 
 /**
  * Adds a circular (circle, arc, helix) move from the end of the
@@ -3780,7 +3702,6 @@ EXPORT_SYMBOL(tpAbort);
 EXPORT_SYMBOL(tpActiveDepth);
 EXPORT_SYMBOL(tpAddCircle);
 EXPORT_SYMBOL(tpAddLine);
-EXPORT_SYMBOL(tpAddLineMultiChannel);
 EXPORT_SYMBOL(tpAddRigidTap);
 EXPORT_SYMBOL(tpClear);
 EXPORT_SYMBOL(tpCreate);

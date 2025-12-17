@@ -67,10 +67,13 @@ int tcFlagEarlyStop(TC_STRUCT * const tc,
         TC_STRUCT * const nexttc);
 
 double pmLine9Target(PmLine9 * const line9);
-double pmLine9ExtraTarget(PmLine9 * const line9,int move_mode);
+double pmLine9ExtraTarget(PmLine32 * const line32);
+int pmLine32Init(PmLine32 * const line32,
+        EmcPose const * const start,
+        EmcPose const * const end,int move_mode,int channel_id);
 int pmLine9Init(PmLine9 * const line9,
         EmcPose const * const start,
-        EmcPose const * const end);
+        EmcPose const * const end,int move_mode,int channel_id);
 
 double pmCircle9Target(PmCircle9 const * const circ9);
 

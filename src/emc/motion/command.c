@@ -519,7 +519,9 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
 	    if (GET_MOTION_TELEOP_FLAG()) {
                 axis_jog_abort_all(0);
 	    } else if (GET_MOTION_COORD_FLAG()) {
-		tpAbort(&emcmotExternal->coord_tp);
+			for (int index1 = 0; index1 < EMCMOT_MAX_CHANNELS; index1++) {
+				tpAbort(&emcmotExternal->coord_tp[index1]);
+			}
 	    } else {
 		for (joint_num = 0; joint_num < ALL_JOINTS; joint_num++) {
 		    /* point to joint struct */
@@ -997,11 +999,17 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
 	case EMCMOT_SET_TERM_COND:
 	    /* sets termination condition for motion emcmotExternal->coord_tp */
 	    rtapi_print_msg(RTAPI_MSG_DBG, "SET_TERM_COND");
-	    tpSetTermCond(&emcmotExternal->coord_tp, emcmotCommand->termCond, emcmotCommand->tolerance);
+		for (int index2 = 0; index2 < EMCMOT_MAX_CHANNELS; index2++) {
+			tpSetTermCond(&emcmotExternal->coord_tp[index2], emcmotCommand->termCond, emcmotCommand->tolerance);
+		}
+	    
 	    break;
 
 	case EMCMOT_SET_SPINDLESYNC:
-		tpSetSpindleSync(&emcmotExternal->coord_tp, emcmotCommand->spindle, emcmotCommand->spindlesync, emcmotCommand->flags);
+		for (int index3 = 0; index3 < EMCMOT_MAX_CHANNELS; index3++) {
+			tpSetSpindleSync(&emcmotExternal->coord_tp[index3], emcmotCommand->spindle, emcmotCommand->spindlesync, emcmotCommand->flags);
+		}
+		
 		break;
 
 	case EMCMOT_SET_LINE:
@@ -1016,7 +1024,7 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
 	    } else if (!inRange(emcmotCommand->pos, emcmotCommand->id, "Linear")) {
 		reportError(_("invalid params in linear command"));
 		emcmotStatus->commandStatus = EMCMOT_COMMAND_INVALID_PARAMS;
-		for (int index1 = 0; i < EMCMOT_MAX_CHANNELS; index1++) {
+		for (int index1 = 0; index1 < EMCMOT_MAX_CHANNELS; index1++) {
 			
 			tpAbort(&emcmotExternal->coord_tp[index1]);
 		}
@@ -1025,7 +1033,7 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
 	    } else if (!limits_ok()) {
 		reportError(_("can't do linear move with limits exceeded"));
 		emcmotStatus->commandStatus = EMCMOT_COMMAND_INVALID_PARAMS;
-		for (int index2 = 0; i < EMCMOT_MAX_CHANNELS; index2++) {
+		for (int index2 = 0; index2 < EMCMOT_MAX_CHANNELS; index2++) {
 			
 			tpAbort(&emcmotExternal->coord_tp[index2]);
 		}
@@ -1042,10 +1050,9 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
 			emcmotStatus->atspeed_next_feed = 1;
 		}
 	    /* append it to the emcmotExternal->coord_tp */
-		for (int index3 = 0; i < EMCMOT_MAX_CHANNELS; index3++) {
+		for (int index3 = 0; index3 < EMCMOT_MAX_CHANNELS; index3++) {
 			tpSetId(&emcmotExternal->coord_tp[index3], emcmotCommand->id);
-		}
-	    int res_addline = tpAddLine(&emcmotExternal->coord_tp,
+			int res_addline = tpAddLine(&emcmotExternal->coord_tp[index3],
 					emcmotCommand->pos,
 					emcmotCommand->move_mode,
 					emcmotCommand->motion_type,
@@ -1055,31 +1062,32 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
 					emcmotStatus->enables_new,
 					issue_atspeed,
 					emcmotCommand->turn,
-					emcmotCommand->tag);
-					
-        //KLUDGE ignore zero length line
-        if (res_addline < 0) {
-            reportError(_("can't add linear move at line %d, error code %d"),
-                    emcmotCommand->id, res_addline);
-            emcmotStatus->commandStatus = EMCMOT_COMMAND_BAD_EXEC;
-            tpAbort(&emcmotExternal->coord_tp);
-            SET_MOTION_ERROR_FLAG(1);
-            break;
-        } else if (res_addline != 0) {
-            //TODO make this hand-shake more explicit
-            //KLUDGE Non fatal error, need to restore state so that the next
-            //line properly handles at_speed
-            if (issue_atspeed) {
-                emcmotStatus->atspeed_next_feed = 1;
-            }
-        } else {
-		SET_MOTION_ERROR_FLAG(0);
-		/* set flag that indicates all joints need rehoming, if any
-		   joint is moved in joint mode, for machines with no forward
-		   kins */
-		rehomeAll = 1;
-	    }
-	    break;
+					emcmotCommand->tag,index3);
+			//KLUDGE ignore zero length line
+			if (res_addline < 0) {
+				reportError(_("can't add linear move at line %d, error code %d"),
+						emcmotCommand->id, res_addline);
+				emcmotStatus->commandStatus = EMCMOT_COMMAND_BAD_EXEC;
+				tpAbort(&emcmotExternal->coord_tp[index3]);
+				SET_MOTION_ERROR_FLAG(1);
+				break;
+			} else if (res_addline != 0) {
+				//TODO make this hand-shake more explicit
+				//KLUDGE Non fatal error, need to restore state so that the next
+				//line properly handles at_speed
+				if (issue_atspeed) {
+					emcmotStatus->atspeed_next_feed = 1;
+				}
+			} else {
+			SET_MOTION_ERROR_FLAG(0);
+			/* set flag that indicates all joints need rehoming, if any
+			joint is moved in joint mode, for machines with no forward
+			kins */
+			rehomeAll = 1;
+			}
+			break;
+		}
+        
 
 	case EMCMOT_SET_CIRCLE:
 	    /* emcmotExternal->coord_tp up a circular move */
@@ -1092,13 +1100,19 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
 		break;
 	    } else if (!inRange(emcmotCommand->pos, emcmotCommand->id, "Circular")) {
 		emcmotStatus->commandStatus = EMCMOT_COMMAND_INVALID_PARAMS;
-		tpAbort(&emcmotExternal->coord_tp);
+		for (int index4 = 0; index4 < EMCMOT_MAX_CHANNELS; index4++) {
+			
+			tpAbort(&emcmotExternal->coord_tp[index4]);
+		}
 		SET_MOTION_ERROR_FLAG(1);
 		break;
 	    } else if (!limits_ok()) {
 		reportError(_("can't do circular move with limits exceeded"));
 		emcmotStatus->commandStatus = EMCMOT_COMMAND_INVALID_PARAMS;
-		tpAbort(&emcmotExternal->coord_tp);
+		for (int index5 = 0; index5 < EMCMOT_MAX_CHANNELS; index5++) {
+			
+			tpAbort(&emcmotExternal->coord_tp[index5]);
+		}
 		SET_MOTION_ERROR_FLAG(1);
 		break;
 	    }
@@ -1107,43 +1121,50 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
                 emcmotStatus->atspeed_next_feed = 0;
             }
 	    /* append it to the emcmotExternal->coord_tp */
-	    tpSetId(&emcmotExternal->coord_tp, emcmotCommand->id);
-	    int res_addcircle = tpAddCircle(&emcmotExternal->coord_tp, emcmotCommand->pos,
+		for (int index6 = 0; index6 < EMCMOT_MAX_CHANNELS; index6++) {
+			tpSetId(&emcmotExternal->coord_tp[index6], emcmotCommand->id);
+			int res_addcircle = tpAddCircle(&emcmotExternal->coord_tp[index6], emcmotCommand->pos,
                             emcmotCommand->center, emcmotCommand->normal,
                             emcmotCommand->turn, emcmotCommand->motion_type,
                             emcmotCommand->vel, emcmotCommand->ini_maxvel,
                             emcmotCommand->acc, emcmotStatus->enables_new,
 			    issue_atspeed, emcmotCommand->tag);
-        if (res_addcircle < 0) {
-            reportError(_("can't add circular move at line %d, error code %d"),
-                    emcmotCommand->id, res_addcircle);
-		emcmotStatus->commandStatus = EMCMOT_COMMAND_BAD_EXEC;
-		tpAbort(&emcmotExternal->coord_tp);
-		SET_MOTION_ERROR_FLAG(1);
-		break;
-        } else if (res_addcircle != 0) {
-            //FIXME! This is a band-aid for a single issue, but there may be
-            //other consequences of non-fatal errors from AddXXX functions. We
-            //either need to fix the root cause (subtle position error after
-            //homing), or have a full restore here.
-            if (issue_atspeed) {
-                emcmotStatus->atspeed_next_feed = 1;
-            }
-        } else {
-		SET_MOTION_ERROR_FLAG(0);
-		/* set flag that indicates all joints need rehoming, if any
-		   joint is moved in joint mode, for machines with no forward
-		   kins */
-		rehomeAll = 1;
-	    }
-	    break;
+			if (res_addcircle < 0) {
+				reportError(_("can't add circular move at line %d, error code %d"),
+						emcmotCommand->id, res_addcircle);
+			emcmotStatus->commandStatus = EMCMOT_COMMAND_BAD_EXEC;
+			
+				
+			tpAbort(&emcmotExternal->coord_tp[index6]);
+			
+			SET_MOTION_ERROR_FLAG(1);
+			break;
+			} else if (res_addcircle != 0) {
+				//FIXME! This is a band-aid for a single issue, but there may be
+				//other consequences of non-fatal errors from AddXXX functions. We
+				//either need to fix the root cause (subtle position error after
+				//homing), or have a full restore here.
+				if (issue_atspeed) {
+					emcmotStatus->atspeed_next_feed = 1;
+				}
+			} else {
+			SET_MOTION_ERROR_FLAG(0);
+			/* set flag that indicates all joints need rehoming, if any
+			joint is moved in joint mode, for machines with no forward
+			kins */
+			rehomeAll = 1;
+			}
+			break;
+		}
 
 	case EMCMOT_SET_VEL:
 	    /* set the velocity for subsequent moves */
 	    /* can do it at any time */
 	    rtapi_print_msg(RTAPI_MSG_DBG, "SET_VEL");
 	    emcmotStatus->vel = emcmotCommand->vel;
-	    tpSetVmax(&emcmotExternal->coord_tp, emcmotStatus->vel, emcmotCommand->ini_maxvel);
+		for (int index8 = 0; index8 < EMCMOT_MAX_CHANNELS; index8++) {
+			tpSetVmax(&emcmotExternal->coord_tp[index8], emcmotStatus->vel, emcmotCommand->ini_maxvel);
+		}
 	    break;
 
 	case EMCMOT_SET_VEL_LIMIT:
@@ -1152,7 +1173,9 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
 	    /* set the absolute max velocity for all subsequent moves */
 	    /* can do it at any time */
 	    emcmotConfig->limitVel = emcmotCommand->vel;
-	    tpSetVlimit(&emcmotExternal->coord_tp, emcmotConfig->limitVel);
+		for (int index9 = 0; index9 < EMCMOT_MAX_CHANNELS; index9++) {
+			tpSetVlimit(&emcmotExternal->coord_tp[index9], emcmotConfig->limitVel);
+		}
 	    break;
 
 	case EMCMOT_SET_JOINT_VEL_LIMIT:
@@ -1186,14 +1209,18 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
 	    /* can do it at any time */
 	    rtapi_print_msg(RTAPI_MSG_DBG, "SET_ACCEL");
 	    emcmotStatus->acc = emcmotCommand->acc;
-	    tpSetAmax(&emcmotExternal->coord_tp, emcmotStatus->acc);
+		for (int index10 = 0; index10 < EMCMOT_MAX_CHANNELS; index10++) {
+			tpSetAmax(&emcmotExternal->coord_tp[index10], emcmotStatus->acc);
+		}
 	    break;
 
 	case EMCMOT_PAUSE:
 	    /* pause the motion */
 	    /* can happen at any time */
 	    rtapi_print_msg(RTAPI_MSG_DBG, "PAUSE");
-	    tpPause(&emcmotExternal->coord_tp);
+		for (int index11 = 0; index11 < EMCMOT_MAX_CHANNELS; index11++) {
+			tpPause(&emcmotExternal->coord_tp[index11]);
+		}
 	    emcmotStatus->paused = 1;
 	    break;
 
@@ -1201,14 +1228,19 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
 	    /* run motion in reverse*/
 	    /* only allowed during a pause */
 	    rtapi_print_msg(RTAPI_MSG_DBG, "REVERSE");
-	    tpSetRunDir(&emcmotExternal->coord_tp, TC_DIR_REVERSE);
+		for (int index12 = 0; index12 < EMCMOT_MAX_CHANNELS; index12++) {
+			tpSetRunDir(&emcmotExternal->coord_tp[index12], TC_DIR_REVERSE);
+		}
+	    
 	    break;
 
 	case EMCMOT_FORWARD:
 	    /* run motion in reverse*/
 	    /* only allowed during a pause */
 	    rtapi_print_msg(RTAPI_MSG_DBG, "FORWARD");
-	    tpSetRunDir(&emcmotExternal->coord_tp, TC_DIR_FORWARD);
+		for (int index13 = 0; index13 < EMCMOT_MAX_CHANNELS; index13++) {
+			tpSetRunDir(&emcmotExternal->coord_tp[index13], TC_DIR_FORWARD);
+		}
 	    break;
 
 	case EMCMOT_RESUME:
@@ -1216,7 +1248,10 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
 	    /* can happen at any time */
 	    rtapi_print_msg(RTAPI_MSG_DBG, "RESUME");
 	    emcmotStatus->stepping = 0;
-	    tpResume(&emcmotExternal->coord_tp);
+		for (int index14 = 0; index14 < EMCMOT_MAX_CHANNELS; index14++) {
+			tpResume(&emcmotExternal->coord_tp[index14]);
+		}
+	    
 	    emcmotStatus->paused = 0;
 	    break;
 
@@ -1227,7 +1262,10 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
             if(emcmotStatus->paused) {
                 emcmotExternal->idForStep = emcmotStatus->id;
                 emcmotStatus->stepping = 1;
-                tpResume(&emcmotExternal->coord_tp);
+				for (int index15 = 0; index15 < EMCMOT_MAX_CHANNELS; index15++) {
+					tpResume(&emcmotExternal->coord_tp[index15]);
+				}
+                
                 emcmotStatus->paused = 1;
             } else {
 		reportError(_("MOTION: can't STEP while already executing"));
@@ -1426,13 +1464,17 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
 		break;
 	    } else if (!inRange(emcmotCommand->pos, emcmotCommand->id, "Probe")) {
 		emcmotStatus->commandStatus = EMCMOT_COMMAND_INVALID_PARAMS;
-		tpAbort(&emcmotExternal->coord_tp);
+		for (int i=0; i<EMCMOT_MAX_CHANNELS; i++) {
+			tpAbort(&emcmotExternal->coord_tp[i]);
+		}
 		SET_MOTION_ERROR_FLAG(1);
 		break;
 	    } else if (!limits_ok()) {
 		reportError(_("can't do probe move with limits exceeded"));
 		emcmotStatus->commandStatus = EMCMOT_COMMAND_INVALID_PARAMS;
-		tpAbort(&emcmotExternal->coord_tp);
+		for (int i=0; i<EMCMOT_MAX_CHANNELS; i++) {
+			tpAbort(&emcmotExternal->coord_tp[i]);
+		}
 		SET_MOTION_ERROR_FLAG(1);
 		break;
 	    } else if (!(emcmotCommand->probe_type & 1)) {
@@ -1449,15 +1491,18 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
                         reportError(_("Probe is already tripped when starting G38.2 or G38.3 move"));
 
                     emcmotStatus->commandStatus = EMCMOT_COMMAND_BAD_EXEC;
-                    tpAbort(&emcmotExternal->coord_tp);
+					for (int i=0; i<EMCMOT_MAX_CHANNELS; i++) {
+						tpAbort(&emcmotExternal->coord_tp[i]);
+					}
                     SET_MOTION_ERROR_FLAG(1);
                     break;
                 }
             }
 
 	    /* append it to the emcmotExternal->coord_tp */
-	    tpSetId(&emcmotExternal->coord_tp, emcmotCommand->id);
-	    if (-1 == tpAddLine(&emcmotExternal->coord_tp,
+		for (int index=0; index<EMCMOT_MAX_CHANNELS; index++) {
+			tpSetId(&emcmotExternal->coord_tp[index], emcmotCommand->id);
+			if (-1 == tpAddLine(&emcmotExternal->coord_tp[index],
 				emcmotCommand->pos,
 				0,
 				emcmotCommand->motion_type,
@@ -1467,22 +1512,24 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
 				emcmotStatus->enables_new,
 				0,
 				-1,
-				emcmotCommand->tag)) {
-		reportError(_("can't add probe move"));
-		emcmotStatus->commandStatus = EMCMOT_COMMAND_BAD_EXEC;
-		tpAbort(&emcmotExternal->coord_tp);
-		SET_MOTION_ERROR_FLAG(1);
-		break;
-	    } else {
-		emcmotStatus->probing = 1;
-                emcmotStatus->probe_type = emcmotCommand->probe_type;
-		SET_MOTION_ERROR_FLAG(0);
-		/* set flag that indicates all joints need rehoming, if any
-		   joint is moved in joint mode, for machines with no forward
-		   kins */
-		rehomeAll = 1;
-	    }
-	    break;
+				emcmotCommand->tag,index)) {
+			reportError(_("can't add probe move"));
+			emcmotStatus->commandStatus = EMCMOT_COMMAND_BAD_EXEC;
+			tpAbort(&emcmotExternal->coord_tp[index]);
+			SET_MOTION_ERROR_FLAG(1);
+			break;
+			} else {
+			emcmotStatus->probing = 1;
+					emcmotStatus->probe_type = emcmotCommand->probe_type;
+			SET_MOTION_ERROR_FLAG(0);
+			/* set flag that indicates all joints need rehoming, if any
+			joint is moved in joint mode, for machines with no forward
+			kins */
+			rehomeAll = 1;
+			}
+			break;
+		}
+	    
 
 	case EMCMOT_RIGID_TAP:
 	    /* most of this is taken from EMCMOT_SET_LINE */
@@ -1496,38 +1543,45 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
 		break;
 	    } else if (!inRange(emcmotCommand->pos, emcmotCommand->id, "Rigid tap")) {
 		emcmotStatus->commandStatus = EMCMOT_COMMAND_INVALID_PARAMS;
-		tpAbort(&emcmotExternal->coord_tp);
+		for (int i=0; i<EMCMOT_MAX_CHANNELS; i++) {
+			tpAbort(&emcmotExternal->coord_tp[i]);
+		}
 		SET_MOTION_ERROR_FLAG(1);
 		break;
 	    } else if (!limits_ok()) {
 		reportError(_("can't do rigid tap move with limits exceeded"));
 		emcmotStatus->commandStatus = EMCMOT_COMMAND_INVALID_PARAMS;
-		tpAbort(&emcmotExternal->coord_tp);
+		for (int i=0; i<EMCMOT_MAX_CHANNELS; i++) {
+			tpAbort(&emcmotExternal->coord_tp[i]);
+		}
 		SET_MOTION_ERROR_FLAG(1);
 		break;
 	    }
 
 	    /* append it to the emcmotExternal->tp */
-	    tpSetId(&emcmotExternal->coord_tp, emcmotCommand->id);
-        int res_addtap = tpAddRigidTap(&emcmotExternal->coord_tp,
-                                    emcmotCommand->pos,
-                                    emcmotCommand->vel,
-                                    emcmotCommand->ini_maxvel,
-                                    emcmotCommand->acc,
-                                    emcmotStatus->enables_new,
-                                    emcmotCommand->scale,
-                                    emcmotCommand->tag);
-        if (res_addtap < 0) {
-            emcmotStatus->atspeed_next_feed = 0; /* rigid tap always waits for spindle to be at-speed */
-            reportError(_("can't add rigid tap move at line %d, error code %d"),
-                    emcmotCommand->id, res_addtap);
-		tpAbort(&emcmotExternal->coord_tp);
-		SET_MOTION_ERROR_FLAG(1);
-		break;
-	    } else {
-		SET_MOTION_ERROR_FLAG(0);
-	    }
-	    break;
+		for (int i=0; i<EMCMOT_MAX_CHANNELS; i++) {
+			tpSetId(&emcmotExternal->coord_tp[i], emcmotCommand->id);
+			int res_addtap = tpAddRigidTap(&emcmotExternal->coord_tp[i],
+										emcmotCommand->pos,
+										emcmotCommand->vel,
+										emcmotCommand->ini_maxvel,
+										emcmotCommand->acc,
+										emcmotStatus->enables_new,
+										emcmotCommand->scale,
+										emcmotCommand->tag);
+			if (res_addtap < 0) {
+				emcmotStatus->atspeed_next_feed = 0; /* rigid tap always waits for spindle to be at-speed */
+				reportError(_("can't add rigid tap move at line %d, error code %d"),
+						emcmotCommand->id, res_addtap);
+			tpAbort(&emcmotExternal->coord_tp[i]);
+			SET_MOTION_ERROR_FLAG(1);
+			break;
+			} else {
+			SET_MOTION_ERROR_FLAG(0);
+			}
+			break;
+		}
+	    
 
 	case EMCMOT_SET_DEBUG:
 	    rtapi_print_msg(RTAPI_MSG_DBG, "SET_DEBUG");
@@ -1541,9 +1595,12 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
 	    if (emcmotCommand->now) { //we set it right away
 		emcmotAioWrite(emcmotCommand->out, emcmotCommand->minLimit);
 	    } else { // we put it on the TP queue, warning: only room for one in there, any new ones will overwrite
-		tpSetAout(&emcmotExternal->coord_tp, emcmotCommand->out,
+			for (int i=0; i<EMCMOT_MAX_CHANNELS; i++) {
+				tpSetAout(&emcmotExternal->coord_tp[i], emcmotCommand->out,
 		    emcmotCommand->minLimit, emcmotCommand->maxLimit);
 	    }
+			}
+		
 	    break;
 
 	case EMCMOT_SET_DOUT:
@@ -1551,9 +1608,12 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
 	    if (emcmotCommand->now) { //we set it right away
 		emcmotDioWrite(emcmotCommand->out, emcmotCommand->start);
 	    } else { // we put it on the TP queue, warning: only room for one in there, any new ones will overwrite
-		tpSetDout(&emcmotExternal->coord_tp, emcmotCommand->out,
+			for (int i=0; i<EMCMOT_MAX_CHANNELS; i++) {
+				tpSetDout(&emcmotExternal->coord_tp[i], emcmotCommand->out,
 		    emcmotCommand->start, emcmotCommand->end);
 	    }
+			}
+		
 	    break;
 
     case EMCMOT_SET_SPINDLE_PARAMS:

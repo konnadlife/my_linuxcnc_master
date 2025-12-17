@@ -1092,8 +1092,10 @@ static int setTrajCycleTime(double secs)
         emcmotConfig->interpolationRate = 1;
 
     /* set traj planner */
-    tpSetCycleTime(&emcmotExternal->coord_tp, secs);
-
+    for (int index1 = 0; index1 < EMCMOT_MAX_CHANNELS; index1++) {
+        tpSetCycleTime(&emcmotExternal->coord_tp[index1], secs);
+    }
+    
     /* set the free planners, cubic interpolation rate and segment time */
     for (t = 0; t < ALL_JOINTS; t++) {
 	cubicSetInterpolationRate(&(joints[t].cubic),

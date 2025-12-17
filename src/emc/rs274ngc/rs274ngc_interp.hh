@@ -792,6 +792,7 @@ int read_inputs(setup_pointer settings);
  
 
  // 修改：创建32轴的掩码
+ // xyzabcuvw通道1；XXYYZAABBCCUUVVWW通道2；LLMMNNOOPPQQRRSSTT通道3；AXAYAZATDDEEFFGGHH通道4
  enum {
      AXIS_MASK_X =   1 << 0, AXIS_MASK_Y =   1 << 1, AXIS_MASK_Z =   1 << 2,
      AXIS_MASK_A =   1 << 3, AXIS_MASK_B =   1 << 4, AXIS_MASK_C =   1 << 5,

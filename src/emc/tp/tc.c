@@ -634,7 +634,7 @@ double pmLine9Target(PmLine9 * const line9)
         return 0.0;
     }
 }
-double pmLine9ExtraTarget(PmLine9 * const line9,int move_mode)
+double pmLine9ExtraTarget(PmLine32 * const line32)
 {
     /* 1. OO（最高优先级） */
     if (!line9->OO.tmag_zero) {
@@ -791,9 +791,9 @@ int tcSetupState(TC_STRUCT * const tc, TP_STRUCT const * const tp)
     return TP_ERR_OK;
 }
 
-int pmLine9Init(PmLine9 * const line9,
+int pmLine32Init(PmLine32 * const line32,
         EmcPose const * const start,
-        EmcPose const * const end)
+        EmcPose const * const end,int move_mode,int channel_id)
 {
     // Scratch variables
     // printf("pose.xx = %f\n", end->tran.x);
@@ -831,41 +831,65 @@ int pmLine9Init(PmLine9 * const line9,
     int uvw_fail = pmCartLineInit(&line9->uvw, &start_uvw, &end_uvw);
 
     // 新增
-    int xyz1_fail = pmCartLineInit(&line9->xyz1, &start_xyz1, &end_xyz1);
-    int AABBCCDD_fail = pmQuatLineInit(&line9->AABBCCDD, &start_AABBCCDD, &end_AABBCCDD);
-    int EEFFGGHH_fail = pmQuatLineInit(&line9->EEFFGGHH, &start_EEFFGGHH, &end_EEFFGGHH);
-    int OO_fail = pmSingleLineInit(&line9->OO, &start_OO, &end_OO);
-    int MM_fail = pmSingleLineInit(&line9->MM, &start_MM, &end_MM);
-    int NN_fail = pmSingleLineInit(&line9->NN, &start_NN, &end_NN);
+    int xyz1_fail = pmCartLineInit(&line32->xyz1, &start_xyz1, &end_xyz1);
+    int AABBCCDD_fail = pmQuatLineInit(&line32->AABBCCDD, &start_AABBCCDD, &end_AABBCCDD);
+    int EEFFGGHH_fail = pmQuatLineInit(&line32->EEFFGGHH, &start_EEFFGGHH, &end_EEFFGGHH);
+    int OO_fail = pmSingleLineInit(&line32->OO, &start_OO, &end_OO);
+    int MM_fail = pmSingleLineInit(&line32->MM, &start_MM, &end_MM);
+    int NN_fail = pmSingleLineInit(&line32->NN, &start_NN, &end_NN);
 
     if (xyz_fail || abc_fail || uvw_fail || xyz1_fail || AABBCCDD_fail || EEFFGGHH_fail || OO_fail || MM_fail || NN_fail) {
         rtapi_print_msg(RTAPI_MSG_ERR,"Failed to initialize Line9, err codes %d, %d, %d\n",
                 xyz_fail,abc_fail,uvw_fail);
         return TP_ERR_FAIL;
     }
-    line9->is_extra_on = 0;
+    line32->is_extra_on = 0;
 
     // ---姿态 (四元数) 是否有变化-------------------------------
-    if (!line9->AABBCCDD.tmag_zero && line9->AABBCCDD.tmag > 1e-3)
-        line9->is_extra_on = 1;
+    if (!line32->AABBCCDD.tmag_zero && line32->AABBCCDD.tmag > 1e-3)
+        line32->is_extra_on = 1;
 
-    if (!line9->EEFFGGHH.tmag_zero && line9->EEFFGGHH.tmag > 1e-3)
-        line9->is_extra_on = 1;
+    if (!line32->EEFFGGHH.tmag_zero && line32->EEFFGGHH.tmag > 1e-3)
+        line32->is_extra_on = 1;
 
     // ---位置是否变化（第二机器人、小车等）----------------------
     if (fabs(start_xyz1.x - end_xyz1.x) > 1e-6 ||
         fabs(start_xyz1.y - end_xyz1.y) > 1e-6 ||
         fabs(start_xyz1.z - end_xyz1.z) > 1e-6)
-        line9->is_extra_on = 1;
+        line32->is_extra_on = 1;
 
     if (fabs(start_OO - end_OO) > 1e-6)
-        line9->is_extra_on = 1;
+        line32->is_extra_on = 1;
 
     if (fabs(start_MM - end_MM) > 1e-6)
-        line9->is_extra_on = 1;
+        line32->is_extra_on = 1;
 
     if (fabs(start_NN - end_NN) > 1e-6)
-        line9->is_extra_on = 1;
+        line32->is_extra_on = 1;
+    return TP_ERR_OK;
+}
+int pmLine9Init(PmLine9 * const line9,
+        EmcPose const * const start,
+        EmcPose const * const end,int move_mode,int channel_id)
+{
+    PmCartesian start_xyz, end_xyz;
+    PmCartesian start_uvw, end_uvw;
+    PmCartesian start_abc, end_abc;
+
+    // Convert endpoint to cartesian representation
+    emcPoseToPmCartesianMultyChannel(start, &start_xyz, &start_abc, &start_uvw, move_mode, channel_id);
+    emcPoseToPmCartesianMultyChannel(end, &end_xyz, &end_abc, &end_uvw, move_mode, channel_id);
+
+    // Initialize cartesian line members
+    int xyz_fail = pmCartLineInit(&line9->xyz, &start_xyz, &end_xyz);
+    int abc_fail = pmCartLineInit(&line9->abc, &start_abc, &end_abc);
+    int uvw_fail = pmCartLineInit(&line9->uvw, &start_uvw, &end_uvw);
+
+    if (xyz_fail || abc_fail || uvw_fail) {
+        rtapi_print_msg(RTAPI_MSG_ERR,"Failed to initialize Line9, err codes %d, %d, %d\n",
+                xyz_fail,abc_fail,uvw_fail);
+        return TP_ERR_FAIL;
+    }
     return TP_ERR_OK;
 }
 

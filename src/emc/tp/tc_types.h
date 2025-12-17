@@ -69,7 +69,7 @@ typedef struct {
 
 
 /* structure for individual trajectory elements */
-// 修改
+// 新增
 typedef struct {
     PmCartLine xyz; // 第一个落纱点位置
     PmCartLine abc;
@@ -91,8 +91,12 @@ typedef struct {
     PmSingleLine TT;
     // PmCartLine extra[((32-9)+3-1)/3]; // 支持最多 32轴（9+8*3=33）
     // int extraCount;      // 实际使用的额外组数
+} PmLine32;
+typedef struct {
+    PmCartLine xyz; // 第一个落纱点位置
+    PmCartLine abc;
+    PmCartLine uvw;
 } PmLine9;
-
 typedef struct {
     PmCircle xyz;
     PmCartLine abc;
@@ -160,6 +164,7 @@ typedef struct {
 
     union {                 // describes the segment's start and end positions
         PmLine9 line;
+        PmLine32 line32;
         PmCircle9 circle;
         PmRigidTap rigidtap;
         Arc9 arc;

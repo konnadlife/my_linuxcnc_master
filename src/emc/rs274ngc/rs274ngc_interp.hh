@@ -794,19 +794,19 @@ int read_inputs(setup_pointer settings);
  // 修改：创建32轴的掩码
  // xyzabcuvw通道1；XXYYZAABBCCUUVVWW通道2；LLMMNNOOPPQQRRSSTT通道3；AXAYAZATDDEEFFGGHH通道4
  enum {
-     AXIS_MASK_X =   1 << 0, AXIS_MASK_Y =   1 << 1, AXIS_MASK_Z =   1 << 2,
-     AXIS_MASK_A =   1 << 3, AXIS_MASK_B =   1 << 4, AXIS_MASK_C =   1 << 5,
-     AXIS_MASK_U =   1 << 6, AXIS_MASK_V =   1 << 7, AXIS_MASK_W =   1 << 8,
-     AXIS_MASK_AA = 1 << 9, AXIS_MASK_BB =  1 << 10, AXIS_MASK_CC =  1 << 11,
-     AXIS_MASK_DD = 1 << 12, AXIS_MASK_EE =  1 << 13, AXIS_MASK_FF =  1 << 14,
-     AXIS_MASK_GG = 1 << 15, AXIS_MASK_HH =  1 << 16,
-     AXIS_MASK_LL = 1 << 17, AXIS_MASK_MM =  1 << 18, AXIS_MASK_NN =  1 << 19,
-     AXIS_MASK_OO = 1 << 20, AXIS_MASK_PP =  1 << 21, AXIS_MASK_QQ =  1 << 22,
-     AXIS_MASK_RR = 1 << 23, AXIS_MASK_SS =  1 << 24, AXIS_MASK_TT =  1 << 25,
-     AXIS_MASK_UU = 1 << 26, AXIS_MASK_VV =  1 << 27, AXIS_MASK_WW =  1 << 28,
-     AXIS_MASK_XX = 1 << 29, AXIS_MASK_YY =  1 << 30, AXIS_MASK_ZZ =  1 << 31,
-     AXIS_MASK_AX = 1 << 32, AXIS_MASK_AY =  1 << 33, AXIS_MASK_AZ =  1 << 34,
-     AXIS_MASK_AT = 1 << 35
+     AXIS_MASK_X =   1ULL << 0, AXIS_MASK_Y =   1ULL << 1, AXIS_MASK_Z =   1ULL << 2,
+     AXIS_MASK_A =   1ULL << 3, AXIS_MASK_B =   1ULL << 4, AXIS_MASK_C =   1ULL << 5,
+     AXIS_MASK_U =   1ULL << 6, AXIS_MASK_V =   1ULL << 7, AXIS_MASK_W =   1ULL << 8,
+     AXIS_MASK_AA = 1ULL << 9, AXIS_MASK_BB =  1ULL << 10, AXIS_MASK_CC =  1ULL << 11,
+     AXIS_MASK_DD = 1ULL << 12, AXIS_MASK_EE =  1ULL << 13, AXIS_MASK_FF =  1ULL << 14,
+     AXIS_MASK_GG = 1ULL << 15, AXIS_MASK_HH =  1ULL << 16,
+     AXIS_MASK_LL = 1ULL << 17, AXIS_MASK_MM =  1ULL << 18, AXIS_MASK_NN =  1ULL << 19,
+     AXIS_MASK_OO = 1ULL << 20, AXIS_MASK_PP =  1ULL << 21, AXIS_MASK_QQ =  1ULL << 22,
+     AXIS_MASK_RR = 1ULL << 23, AXIS_MASK_SS =  1ULL << 24, AXIS_MASK_TT =  1ULL << 25,
+     AXIS_MASK_UU = 1ULL << 26, AXIS_MASK_VV =  1ULL << 27, AXIS_MASK_WW =  1ULL << 28,
+     AXIS_MASK_XX = 1ULL << 29, AXIS_MASK_YY =  1ULL << 30, AXIS_MASK_ZZ =  1ULL << 31,
+     AXIS_MASK_AX = 1ULL << 32, AXIS_MASK_AY =  1ULL << 33, AXIS_MASK_AZ =  1ULL << 34,
+     AXIS_MASK_AT = 1ULL << 35
  };
  enum AxisType { AXIS_LINEAR, AXIS_ROTARY };
 struct AxisInfo {

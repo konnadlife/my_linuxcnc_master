@@ -895,7 +895,7 @@ static void set_operating_mode(void)
     if (!emcmotExternal->enabling && GET_MOTION_ENABLE_FLAG()) {
 	/* clear out the motion emcmotExternal->coord_tp and interpolators */
     for (int i=0; i<EMCMOT_MAX_CHANNELS; i++){
-        tpClear(&emcmotExternal->coord_t[i]);
+        tpClear(&emcmotExternal->coord_tp[i]);
     }
 	
 	for (joint_num = 0; joint_num < ALL_JOINTS; joint_num++) {
@@ -2197,14 +2197,14 @@ static void update_status(void)
     */
 
     /* motion emcmotExternal->coord_tp status */
-    emcmotStatus->depth = tpQueueDepth(&emcmotExternal->coord_tp);
-    emcmotStatus->activeDepth = tpActiveDepth(&emcmotExternal->coord_tp);
-    emcmotStatus->id = tpGetExecId(&emcmotExternal->coord_tp);
+    emcmotStatus->depth = tpQueueDepth(&emcmotExternal->coord_tp[0]);
+    emcmotStatus->activeDepth = tpActiveDepth(&emcmotExternal->coord_tp[0]);
+    emcmotStatus->id = tpGetExecId(&emcmotExternal->coord_tp[0]);
     //KLUDGE add an API call for this
-    emcmotStatus->reverse_run = emcmotExternal->coord_tp.reverse_run;
-    emcmotStatus->tag = tpGetExecTag(&emcmotExternal->coord_tp);
-    emcmotStatus->motionType = tpGetMotionType(&emcmotExternal->coord_tp);
-    emcmotStatus->queueFull = tcqFull(&emcmotExternal->coord_tp.queue);
+    emcmotStatus->reverse_run = emcmotExternal->coord_tp[0].reverse_run;
+    emcmotStatus->tag = tpGetExecTag(&emcmotExternal->coord_tp[0]);
+    emcmotStatus->motionType = tpGetMotionType(&emcmotExternal->coord_tp[0]);
+    emcmotStatus->queueFull = tcqFull(&emcmotExternal->coord_tp[0].queue);
 
     /* check to see if we should pause in order to implement
        single emcmotStatus->stepping */

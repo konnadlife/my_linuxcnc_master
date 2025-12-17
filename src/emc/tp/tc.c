@@ -420,16 +420,16 @@ int tcGetPosReal(TC_STRUCT const * const tc, int of_point, EmcPose * const pos)
             pmCartLinePoint(&tc->coords.line.abc,
                     progress * tc->coords.line.abc.tmag / tc->target,
                     &abc);
-            if (tc->coords.line.is_extra_on == 1) {
-                pmCartLinePoint(&tc->coords.line.xyz1,
-                        progress * tc->coords.line.xyz1.tmag / tc->target,
+            if (tc->coords.line32.is_extra_on == 1) {
+                pmCartLinePoint(&tc->coords.line32.xyz1,
+                        progress * tc->coords.line32.xyz1.tmag / tc->target,
                         &xyz1);
                 // TODO handle extra axes
-                pmQuatLinePoint(&tc->coords.line.AABBCCDD, progress * tc->coords.line.AABBCCDD.tmag / tc->target, &quat1);
-                pmQuatLinePoint(&tc->coords.line.EEFFGGHH, progress * tc->coords.line.EEFFGGHH.tmag / tc->target, &quat2);
-                pmSingleLinePoint(&tc->coords.line.OO, progress * tc->coords.line.OO.tmag / tc->target, &OO);
-                pmSingleLinePoint(&tc->coords.line.MM, progress * tc->coords.line.MM.tmag / tc->target, &MM);
-                pmSingleLinePoint(&tc->coords.line.NN, progress * tc->coords.line.NN.tmag / tc->target, &NN);
+                pmQuatLinePoint(&tc->coords.line32.AABBCCDD, progress * tc->coords.line32.AABBCCDD.tmag / tc->target, &quat1);
+                pmQuatLinePoint(&tc->coords.line32.EEFFGGHH, progress * tc->coords.line32.EEFFGGHH.tmag / tc->target, &quat2);
+                pmSingleLinePoint(&tc->coords.line32.OO, progress * tc->coords.line32.OO.tmag / tc->target, &OO);
+                pmSingleLinePoint(&tc->coords.line32.MM, progress * tc->coords.line32.MM.tmag / tc->target, &MM);
+                pmSingleLinePoint(&tc->coords.line32.NN, progress * tc->coords.line32.NN.tmag / tc->target, &NN);
             }
             break;
         case TC_CIRCULAR:
@@ -457,7 +457,7 @@ int tcGetPosReal(TC_STRUCT const * const tc, int of_point, EmcPose * const pos)
 
     if (res_fit == TP_ERR_OK) {
         // Don't touch pos unless we know the value is good
-        if (tc->coords.line.is_extra_on == 1) {
+        if (tc->coords.line32.is_extra_on == 1) {
             pmCartesianToEmcPose_extra(&xyz, &abc, &uvw,
                 &xyz1,
                 &quat1, &quat2,
@@ -637,49 +637,49 @@ double pmLine9Target(PmLine9 * const line9)
 double pmLine9ExtraTarget(PmLine32 * const line32)
 {
     /* 1. OO（最高优先级） */
-    if (!line9->OO.tmag_zero) {
-        return line9->OO.tmag;
+    if (!line32->OO.tmag_zero) {
+        return line32->OO.tmag;
     }
 
     /* 2. xyz vs xyz1 */
-    if (!line9->xyz.tmag_zero && !line9->xyz1.tmag_zero) {
-        return (line9->xyz.tmag > line9->xyz1.tmag)
-               ? line9->xyz.tmag
-               : line9->xyz1.tmag;
-    } else if (!line9->xyz.tmag_zero) {
-        return line9->xyz.tmag;
-    } else if (!line9->xyz1.tmag_zero) {
-        return line9->xyz1.tmag;
+    if (!line32->xyz.tmag_zero && !line32->xyz1.tmag_zero) {
+        return (line32->xyz.tmag > line32->xyz1.tmag)
+               ? line32->xyz.tmag
+               : line32->xyz1.tmag;
+    } else if (!line32->xyz.tmag_zero) {
+        return line32->xyz.tmag;
+    } else if (!line32->xyz1.tmag_zero) {
+        return line32->xyz1.tmag;
     }
     /* 3. uvw vs uvw1 */
-    if (!line9->uvw.tmag_zero && !line9->uvw1.tmag_zero) {
-        return (line9->uvw.tmag > line9->uvw1.tmag)
-               ? line9->uvw.tmag
-               : line9->uvw1.tmag;
-    } else if (!line9->uvw.tmag_zero) {
-        return line9->uvw.tmag;
-    } else if (!line9->uvw1.tmag_zero) {
-        return line9->uvw1.tmag;
+    if (!line32->uvw.tmag_zero && !line32->uvw1.tmag_zero) {
+        return (line32->uvw.tmag > line32->uvw1.tmag)
+               ? line32->uvw.tmag
+               : line32->uvw1.tmag;
+    } else if (!line32->uvw.tmag_zero) {
+        return line32->uvw.tmag;
+    } else if (!line32->uvw1.tmag_zero) {
+        return line32->uvw1.tmag;
     }
     /* 4. abc vs abc1 */
-    if (!line9->abc.tmag_zero && !line9->abc1.tmag_zero) {
-        return (line9->abc.tmag > line9->abc1.tmag)
-               ? line9->abc.tmag
-               : line9->abc1.tmag;
-    } else if (!line9->abc.tmag_zero) {
-        return line9->abc.tmag;
-    } else if (!line9->abc1.tmag_zero) {
-        return line9->abc1.tmag;
+    if (!line32->abc.tmag_zero && !line32->abc1.tmag_zero) {
+        return (line32->abc.tmag > line32->abc1.tmag)
+               ? line32->abc.tmag
+               : line32->abc1.tmag;
+    } else if (!line32->abc.tmag_zero) {
+        return line32->abc.tmag;
+    } else if (!line32->abc1.tmag_zero) {
+        return line32->abc1.tmag;
     }
     /* 5. AABBCCDD vs EEFFGGHH */
-    if (!line9->AABBCCDD.tmag_zero && !line9->EEFFGGHH.tmag_zero) {
-        return (line9->AABBCCDD.tmag > line9->EEFFGGHH.tmag)
-               ? line9->AABBCCDD.tmag
-               : line9->EEFFGGHH.tmag;
-    } else if (!line9->AABBCCDD.tmag_zero) {
-        return line9->AABBCCDD.tmag;
-    } else if (!line9->EEFFGGHH.tmag_zero) {
-        return line9->EEFFGGHH.tmag;
+    if (!line32->AABBCCDD.tmag_zero && !line32->EEFFGGHH.tmag_zero) {
+        return (line32->AABBCCDD.tmag > line32->EEFFGGHH.tmag)
+               ? line32->AABBCCDD.tmag
+               : line32->EEFFGGHH.tmag;
+    } else if (!line32->AABBCCDD.tmag_zero) {
+        return line32->AABBCCDD.tmag;
+    } else if (!line32->EEFFGGHH.tmag_zero) {
+        return line32->EEFFGGHH.tmag;
     }
 
     /* --------------------------- */
@@ -687,36 +687,36 @@ double pmLine9ExtraTarget(PmLine32 * const line32)
     /* --------------------------- */
 
     /* LL */
-    if (!line9->LL.tmag_zero) {
-        return line9->LL.tmag;
+    if (!line32->LL.tmag_zero) {
+        return line32->LL.tmag;
     }
     /* MM */
-    if (!line9->MM.tmag_zero) {
-        return line9->MM.tmag;
+    if (!line32->MM.tmag_zero) {
+        return line32->MM.tmag;
     }
     /* NN */
-    if (!line9->NN.tmag_zero) {
-        return line9->NN.tmag;
+    if (!line32->NN.tmag_zero) {
+        return line32->NN.tmag;
     }
     /* PP */
-    if (!line9->PP.tmag_zero) {
-        return line9->PP.tmag;
+    if (!line32->PP.tmag_zero) {
+        return line32->PP.tmag;
     }
     /* QQ */
-    if (!line9->QQ.tmag_zero) {
-        return line9->QQ.tmag;
+    if (!line32->QQ.tmag_zero) {
+        return line32->QQ.tmag;
     }
     /* RR */
-    if (!line9->RR.tmag_zero) {
-        return line9->RR.tmag;
+    if (!line32->RR.tmag_zero) {
+        return line32->RR.tmag;
     }
     /* SS */
-    if (!line9->SS.tmag_zero) {
-        return line9->SS.tmag;
+    if (!line32->SS.tmag_zero) {
+        return line32->SS.tmag;
     }
     /* TT */
-    if (!line9->TT.tmag_zero) {
-        return line9->TT.tmag;
+    if (!line32->TT.tmag_zero) {
+        return line32->TT.tmag;
     }
     /* 都不动 */
     return 0.0;
@@ -826,9 +826,9 @@ int pmLine32Init(PmLine32 * const line32,
     MyXYZCorrect(&start_xyz, &start_xyz1, start_SS, start_TT, &start_AABBCCDD, &start_EEFFGGHH);
     MyXYZCorrect(&end_xyz, &end_xyz1, end_SS, end_TT, &end_AABBCCDD, &end_EEFFGGHH);
     // Initialize cartesian line members
-    int xyz_fail = pmCartLineInit(&line9->xyz, &start_xyz, &end_xyz);
-    int abc_fail = pmCartLineInit(&line9->abc, &start_abc, &end_abc);
-    int uvw_fail = pmCartLineInit(&line9->uvw, &start_uvw, &end_uvw);
+    int xyz_fail = pmCartLineInit(&line32->xyz, &start_xyz, &end_xyz);
+    int abc_fail = pmCartLineInit(&line32->abc, &start_abc, &end_abc);
+    int uvw_fail = pmCartLineInit(&line32->uvw, &start_uvw, &end_uvw);
 
     // 新增
     int xyz1_fail = pmCartLineInit(&line32->xyz1, &start_xyz1, &end_xyz1);

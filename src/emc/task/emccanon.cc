@@ -88,7 +88,7 @@
   Units are then converted from mm to external units, as reported by
   the GET_EXTERNAL_LENGTH_UNITS() function.
   */
-#define MAX_AXIS 32
+#define MAX_AXIS 36
 static CanonConfig_t canon;
 
 static int debug_velacc = 0;

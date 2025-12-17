@@ -2094,12 +2094,12 @@ int tpAddLine(TP_STRUCT * const tp, EmcPose end,int move_mode, int canon_motion_
     {
         pmLine32Init(&tc.coords.line32,
                 &tp->goalPos,
-                &end);
-        tc.target = pmLine9ExtraTarget(&tc.coords.line32,tc.move_mode);
+                &end,move_mode,channel_id);
+        tc.target = pmLine9ExtraTarget(&tc.coords.line32);
     } else {
         pmLine9Init(&tc.coords.line,
                 &tp->goalPos,
-                &end); 
+                &end,move_mode,channel_id); 
         tc.target = pmLine9Target(&tc.coords.line);
     }
     if (tc.target < TP_POS_EPSILON) {

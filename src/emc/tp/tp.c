@@ -1513,24 +1513,28 @@ STATIC tp_err_t tpCreateLineLineBlend(TP_STRUCT * const tp, TC_STRUCT * const pr
  */
 STATIC inline int tpAddSegmentToQueue(TP_STRUCT * const tp, TC_STRUCT * const tc, int inc_id) {
 
-    tc->id = tp->nextId;
-    if (tcqPut(&tp->queue, tc) == -1) {
-        rtapi_print_msg(RTAPI_MSG_ERR, "tcqPut failed.\n");
-        return TP_ERR_FAIL;
+    for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+        tc[i].id = tp[i].nextId;
+        if (tcqPut(&tp[i].queue, &tc[i]) == -1) {
+            rtapi_print_msg(RTAPI_MSG_ERR, "tcqPut failed.\n");
+            return TP_ERR_FAIL;
+        }
+        if (inc_id) {
+            tp[i].nextId++;
+        }
     }
-    if (inc_id) {
-        tp->nextId++;
-    }
-
+    
     // Store end of current move as new final goal of TP
     // KLUDGE: endpoint is garbage for rigid tap since it's supposed to retract past the start point.
     if (tc->motion_type != TC_RIGIDTAP) {
         tcGetEndpoint(tc, &tp->goalPos);
     }
-    tp->done = 0;
-    tp->depth = tcqLen(&tp->queue);
-    //Fixing issue with duplicate id's?
-    tp_debug_print("Adding TC id %d of type %d, total length %0.08f\n",tc->id,tc->motion_type,tc->target);
+    for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+        tp[i].done = 0;
+        tp[i].depth = tcqLen(&tp[i].queue);
+        //Fixing issue with duplicate id's?
+    tp_debug_print("Adding TC id %d of type %d, total length %0.08f\n",tc[i].id,tc[i].motion_type,tc[i].target);
+    }
 
     return TP_ERR_OK;
 }
@@ -2648,17 +2652,25 @@ STATIC int tpUpdateMovementStatus(TP_STRUCT * const tp, TC_STRUCT const * const 
 
     EmcPose tc_pos;
     tcGetEndpoint(tc, &tc_pos);
-
     tc_debug_print("tc id = %u canon_type = %u motion_type = %u\n",
             tc->id, tc->canon_motion_type, tc->motion_type);
-    tp->motionType = tc->canon_motion_type;
-    tp->activeDepth = tc->active_depth;
-    emcmotStatus->distance_to_go = tc->target - tc->progress;
-    emcmotStatus->enables_queued = tc->enables;
-    // report our line number to the guis
-    tp->execId = tc->id;
-    emcmotStatus->requested_vel = tc->reqvel;
-    emcmotStatus->current_vel = tc->currentvel;
+    for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+        tp[i].motionType = tc[i].canon_motion_type;
+        tp[i].activeDepth = tc[i].active_depth;
+        emcmotStatus->distance_to_go[i] = tc[i].target - tc[i].progress;
+        emcmotStatus->enables_queued[i] = tc[i].enables;
+        // report our line number to the guis
+        tp[i].execId = tc[i].id;
+        emcmotStatus->requested_vel[i] = tc[i].reqvel;
+        emcmotStatus->current_vel[i] = tc[i].currentvel;
+    }
+    
+    // emcmotStatus->distance_to_go = tc->target - tc->progress;
+    // emcmotStatus->enables_queued = tc->enables;
+    // // report our line number to the guis
+    // tp->execId = tc->id;
+    // emcmotStatus->requested_vel = tc->reqvel;
+    // emcmotStatus->current_vel = tc->currentvel;
 
     emcPoseSub(&tc_pos, &tp->currentPos, &emcmotStatus->dtg);
     return TP_ERR_OK;
@@ -2676,25 +2688,30 @@ STATIC void tpUpdateBlend(TP_STRUCT * const tp, TC_STRUCT * const tc,
     if (!nexttc) {
         return;
     }
-    double save_vel = nexttc->target_vel;
-
-    if (tpGetFeedScale(tp, nexttc) > TP_VEL_EPSILON) {
-        double dv = tc->vel_at_blend_start - tc->currentvel;
-        double vel_start = fmax(tc->vel_at_blend_start, TP_VEL_EPSILON);
-        // Clip the ratio at 1 and 0
-        double blend_progress = fmax(fmin(dv / vel_start, 1.0), 0.0);
-        double blend_scale = tc->vel_at_blend_start / tc->blend_vel;
-        nexttc->target_vel = blend_progress * nexttc->blend_vel * blend_scale;
-        // Mark the segment as blending so we handle the new target velocity properly
-        nexttc->is_blending = true;
-    } else {
-        // Drive the target velocity to zero since we're stopping
-        nexttc->target_vel = 0.0;
+    double save_vel[EMCMOT_MAX_CHANNELS]=0;
+    for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+        save_vel[i] = nexttc[i].target_vel;
+        if (tpGetFeedScale(&tp[i], &nexttc[i]) > TP_VEL_EPSILON) {
+            double dv = tc[i].vel_at_blend_start - tc[i].currentvel;
+            double vel_start = fmax(tc[i].vel_at_blend_start, TP_VEL_EPSILON);
+            // Clip the ratio at 1 and 0
+            double blend_progress = fmax(fmin(dv / vel_start, 1.0), 0.0);
+            double blend_scale = tc[i].vel_at_blend_start / tc[i].blend_vel;
+            nexttc[i].target_vel = blend_progress * nexttc[i].blend_vel * blend_scale;
+            // Mark the segment as blending so we handle the new target velocity properly
+            nexttc[i].is_blending = true;
+        } else {
+            // Drive the target velocity to zero since we're stopping
+            nexttc[i].target_vel = 0.0;
+        }
     }
 
     tpUpdateCycle(tp, nexttc, NULL);
     //Restore the original target velocity
-    nexttc->target_vel = save_vel;
+    for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+        nexttc[i].target_vel = save_vel[i];
+    }
+    
 }
 
 
@@ -3102,54 +3119,64 @@ STATIC int tpDoParabolicBlending(TP_STRUCT * const tp, TC_STRUCT * const tc,
  * Do a complete update on one segment.
  * Handles the majority of updates on a single segment for the current cycle.
  */
+ // 将nexttc从TC_STRUCT const * const改成TC_STRUCT const **
 STATIC int tpUpdateCycle(TP_STRUCT * const tp,
-        TC_STRUCT * const tc, TC_STRUCT const * const nexttc) {
+        TC_STRUCT * const tc, TC_STRUCT const ** nexttc) {
 
     //placeholders for position for this update
     EmcPose before;
-
+    int res_accel[EMCMOT_MAX_CHANNELS]=1;
+    double acc[EMCMOT_MAX_CHANNELS]=0, vel_desired[EMCMOT_MAX_CHANNELS]=0;
     //Store the current position due to this TC
     tcGetPos(tc, &before);
 
     // Update the start velocity if we're not blending yet
-    if (!tc->blending_next) {
-        tc->vel_at_blend_start = tc->currentvel;
+    for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+        if (!tc[i].blending_next) {
+            tc[i].vel_at_blend_start = tc[i].currentvel;
+        }
+        // Run cycle update with stored cycle time
+
+        // If the slowdown is not too great, use velocity ramping instead of trapezoidal velocity
+        // Also, don't ramp up for parabolic blends
+        if (tc[i].accel_mode && tc[i].term_cond == TC_TERM_COND_TANGENT) {
+            res_accel[i] = tpCalculateRampAccel(&tp[i], &tc[i], nexttc[i], &acc[i], &vel_desired[i]);
+        }
+        // Check the return in case the ramp calculation failed, fall back to trapezoidal
+        if (res_accel[i] != TP_ERR_OK) {
+            tpCalculateTrapezoidalAccel(&tp[i], &tc[i], nexttc[i], &acc[i], &vel_desired[i]);
+        }
+        tcUpdateDistFromAccel(&tc[i], acc[i], vel_desired[i], tp[i].reverse_run);
+        tpDebugCycleInfo(&tp[i], &tc[i], nexttc[i], acc[i]);
+
+        //Check if we're near the end of the cycle and set appropriate changes
+        tpCheckEndCondition(&tp[i], &tc[i], nexttc[i]);
     }
-
-    // Run cycle update with stored cycle time
-    int res_accel = 1;
-    double acc=0, vel_desired=0;
-
-    // If the slowdown is not too great, use velocity ramping instead of trapezoidal velocity
-    // Also, don't ramp up for parabolic blends
-    if (tc->accel_mode && tc->term_cond == TC_TERM_COND_TANGENT) {
-        res_accel = tpCalculateRampAccel(tp, tc, nexttc, &acc, &vel_desired);
-    }
-
-    // Check the return in case the ramp calculation failed, fall back to trapezoidal
-    if (res_accel != TP_ERR_OK) {
-        tpCalculateTrapezoidalAccel(tp, tc, nexttc, &acc, &vel_desired);
-    }
-
-    tcUpdateDistFromAccel(tc, acc, vel_desired, tp->reverse_run);
-    tpDebugCycleInfo(tp, tc, nexttc, acc);
-
-    //Check if we're near the end of the cycle and set appropriate changes
-    tpCheckEndCondition(tp, tc, nexttc);
-
     EmcPose displacement;
 
     // Calculate displacement
     tcGetPos(tc, &displacement);
     emcPoseSelfSub(&displacement, &before);
-
-    //Store displacement (checking for valid pose)
-    int res_set = tpAddCurrentPos(tp, &displacement);
-
+    int res_set = TP_ERR_OK;
+    for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+        int res = tpAddCurrentPos(&tp[i], &displacement);
+        if (res != TP_ERR_OK) {
+            res_set = res;
+            break;
+        }
+    }
+    
 #ifdef TC_DEBUG
-    double mag;
-    emcPoseMagnitude(&displacement, &mag);
-    tc_debug_print("cycle movement = %f\n", mag);
+    if (res_set == TP_ERR_OK) {
+        double mag;
+        int res_mag = emcPoseMagnitude(&displacement, &mag);
+        if (res_mag != TP_ERR_OK) {
+            rtapi_print_msg(RTAPI_MSG_ERR, "emcPoseMagnitude returned %d\n", res_mag);
+            res_set = res_mag;
+        } else {
+            tc_debug_print("cycle movement = %f\n", mag);
+        }
+    }
 #endif
 
     return res_set;
@@ -3310,75 +3337,94 @@ STATIC int tpCheckEndCondition(TP_STRUCT const * const tp, TC_STRUCT * const tc,
 STATIC int tpHandleSplitCycle(TP_STRUCT * const tp, TC_STRUCT * const tc,
         TC_STRUCT * const nexttc)
 {
-    if (tc->remove) {
+    if (tc[0].remove) {
         //Don't need to update since this segment is flagged for removal
         return TP_ERR_NO_ACTION;
     }
 
     //Pose data to calculate movement due to finishing current TC
     EmcPose before;
+    TC_STRUCT *next2tc[EMCMOT_MAX_CHANNELS];
+    int queue_dir_step[EMCMOT_MAX_CHANNELS]=1;
     tcGetPos(tc, &before);
 
-    tp_debug_print("tc id %d splitting\n",tc->id);
-    //Shortcut tc update by assuming we arrive at end
-    tc->progress = tcGetTarget(tc,tp->reverse_run);
+    tp_debug_print("tc id %d splitting\n",tc[0].id);
+    for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+        //Shortcut tc update by assuming we arrive at end
+        tc[i].progress = tcGetTarget(&tc[i],tp[i].reverse_run);
+    }
+    
     //Get displacement from prev. position
     EmcPose displacement;
     tcGetPos(tc, &displacement);
     emcPoseSelfSub(&displacement, &before);
-
-    // Update tp's position (checking for valid pose)
-    tpAddCurrentPos(tp, &displacement);
+    for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+        // Update tp's position (checking for valid pose)
+        tpAddCurrentPos(&tp[i], &displacement);
+    }
+    
 
 #ifdef TC_DEBUG
     double mag;
     emcPoseMagnitude(&displacement, &mag);
     tc_debug_print("cycle movement = %f\n",mag);
 #endif
+    for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+        tc[i].remove = 1;
 
-    // Trigger removal of current segment at the end of the cycle
-    tc->remove = 1;
+        if (!nexttc[i]) {
+            tp_debug_print("no nexttc in split cycle\n");
+            return TP_ERR_OK;
+        }
 
-    if (!nexttc) {
-        tp_debug_print("no nexttc in split cycle\n");
-        return TP_ERR_OK;
+        switch (tc[i].term_cond) {
+            case TC_TERM_COND_TANGENT:
+                nexttc[i].cycle_time = tp[i].cycleTime - tc[i].cycle_time;
+                nexttc[i].currentvel = tc[i].term_vel;
+                tp_debug_print("Doing tangent split\n");
+                break;
+            case TC_TERM_COND_PARABOLIC:
+                break;
+            case TC_TERM_COND_STOP:
+                break;
+            case TC_TERM_COND_EXACT:
+                break;
+            default:
+                rtapi_print_msg(RTAPI_MSG_ERR,"unknown term cond %d in segment %d\n",
+                        tc[i].term_cond,
+                        tc[i].id);
+        }
+        // Trigger removal of current segment at the end of the cycle
+    
+
+        // Run split cycle update with remaining time in nexttc
+        // KLUDGE: use next cycle after nextc to prevent velocity dip (functions fail gracefully w/ NULL)
+        queue_dir_step[i] = tp[i].reverse_run ? -1 : 1;
+        next2tc[i] = tcqItem(&tp[i].queue, queue_dir_step[i]*2);
     }
-
-    switch (tc->term_cond) {
-        case TC_TERM_COND_TANGENT:
-            nexttc->cycle_time = tp->cycleTime - tc->cycle_time;
-            nexttc->currentvel = tc->term_vel;
-            tp_debug_print("Doing tangent split\n");
-            break;
-        case TC_TERM_COND_PARABOLIC:
-            break;
-        case TC_TERM_COND_STOP:
-            break;
-        case TC_TERM_COND_EXACT:
-            break;
-        default:
-            rtapi_print_msg(RTAPI_MSG_ERR,"unknown term cond %d in segment %d\n",
-                    tc->term_cond,
-                    tc->id);
-    }
-
-    // Run split cycle update with remaining time in nexttc
-    // KLUDGE: use next cycle after nextc to prevent velocity dip (functions fail gracefully w/ NULL)
-    int queue_dir_step = tp->reverse_run ? -1 : 1;
-    TC_STRUCT *next2tc = tcqItem(&tp->queue, queue_dir_step*2);
+    
 
     tpUpdateCycle(tp, nexttc, next2tc);
-
-    // Update status for the split portion
-    // FIXME redundant tangent check, refactor to switch
-    if (tc->cycle_time > nexttc->cycle_time && tc->term_cond == TC_TERM_COND_TANGENT) {
-        //Majority of time spent in current segment
-        tpToggleDIOs(tc);
+    int temp=0;
+    for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+        // Update status for the split portion
+        // FIXME redundant tangent check, refactor to switch
+        if (tc[i].cycle_time > nexttc[i].cycle_time && tc[i].term_cond == TC_TERM_COND_TANGENT) {
+            //Majority of time spent in current segment
+            tpToggleDIOs(&tc[i]);
+            temp=0;
+            
+        } else {
+            tpToggleDIOs(&nexttc[i]);
+            temp=1;
+        }
+    }
+    if (!temp){
         tpUpdateMovementStatus(tp, tc);
     } else {
-        tpToggleDIOs(nexttc);
         tpUpdateMovementStatus(tp, nexttc);
     }
+    
 
     return TP_ERR_OK;
 }

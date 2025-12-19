@@ -52,6 +52,9 @@ int emcPoseAdd(EmcPose const * const p1, EmcPose const * const p2, EmcPose * con
     out->u = p1->u + p2->u;
     out->v = p1->v + p2->v;
     out->w = p1->w + p2->w;
+    for (int i = 0; i < MAX_AXIS; i++) {
+        out->extra_axis[i] = p1->extra_axis[i] + p2->extra_axis[i];
+    }
     return EMCPOSE_ERR_OK;
 }
 

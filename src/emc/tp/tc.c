@@ -373,6 +373,102 @@ int tcGetEndpoint(TC_STRUCT const * const tc, EmcPose * const out) {
     return 0;
 }
 
+// int tcGetPosReal(TC_STRUCT const * const tc, int of_point, EmcPose * const pos)
+// {
+//     PmCartesian xyz;
+//     PmCartesian abc;
+//     PmCartesian uvw;
+//     PmCartesian xyz1;
+//     PmQuaternion quat1, quat2;
+//     double OO, MM, NN;
+//     double progress=0.0;
+
+//     switch (of_point) {
+//         case TC_GET_PROGRESS:
+//             progress = tc->progress;
+//             break;
+//         case TC_GET_ENDPOINT:
+//             progress = tc->target;
+//             break;
+//         case TC_GET_STARTPOINT:
+//             progress = 0.0;
+//             break;
+//     }
+
+
+//     // Used for arc-length to angle conversion with spiral segments
+//     double angle = 0.0;
+//     int res_fit = TP_ERR_OK;
+//     switch (tc->motion_type){
+//         case TC_RIGIDTAP:
+//             if(tc->coords.rigidtap.state > REVERSING) {
+//                 pmCartLinePoint(&tc->coords.rigidtap.aux_xyz, progress, &xyz);
+//             } else {
+//                 pmCartLinePoint(&tc->coords.rigidtap.xyz, progress, &xyz);
+//             }
+//             // no rotary move allowed while tapping
+//             abc = tc->coords.rigidtap.abc;
+//             uvw = tc->coords.rigidtap.uvw;
+//             break;
+//         case TC_LINEAR:
+//             pmCartLinePoint(&tc->coords.line.xyz,
+//                     progress * tc->coords.line.xyz.tmag / tc->target,
+//                     &xyz);
+//             pmCartLinePoint(&tc->coords.line.uvw,
+//                     progress * tc->coords.line.uvw.tmag / tc->target,
+//                     &uvw);
+//             pmCartLinePoint(&tc->coords.line.abc,
+//                     progress * tc->coords.line.abc.tmag / tc->target,
+//                     &abc);
+//             if (tc->coords.line32.is_extra_on == 1) {
+//                 pmCartLinePoint(&tc->coords.line32.xyz1,
+//                         progress * tc->coords.line32.xyz1.tmag / tc->target,
+//                         &xyz1);
+//                 // TODO handle extra axes
+//                 pmQuatLinePoint(&tc->coords.line32.AABBCCDD, progress * tc->coords.line32.AABBCCDD.tmag / tc->target, &quat1);
+//                 pmQuatLinePoint(&tc->coords.line32.EEFFGGHH, progress * tc->coords.line32.EEFFGGHH.tmag / tc->target, &quat2);
+//                 pmSingleLinePoint(&tc->coords.line32.OO, progress * tc->coords.line32.OO.tmag / tc->target, &OO);
+//                 pmSingleLinePoint(&tc->coords.line32.MM, progress * tc->coords.line32.MM.tmag / tc->target, &MM);
+//                 pmSingleLinePoint(&tc->coords.line32.NN, progress * tc->coords.line32.NN.tmag / tc->target, &NN);
+//             }
+//             break;
+//         case TC_CIRCULAR:
+//             res_fit = pmCircleAngleFromProgress(&tc->coords.circle.xyz,
+//                     &tc->coords.circle.fit,
+//                     progress, &angle);
+//             pmCirclePoint(&tc->coords.circle.xyz,
+//                     angle,
+//                     &xyz);
+//             pmCartLinePoint(&tc->coords.circle.abc,
+//                     progress * tc->coords.circle.abc.tmag / tc->target,
+//                     &abc);
+//             pmCartLinePoint(&tc->coords.circle.uvw,
+//                     progress * tc->coords.circle.uvw.tmag / tc->target,
+//                     &uvw);
+//             break;
+//         case TC_SPHERICAL:
+//             arcPoint(&tc->coords.arc.xyz,
+//                     progress,
+//                     &xyz);
+//             abc = tc->coords.arc.abc;
+//             uvw = tc->coords.arc.uvw;
+//             break;
+//     }
+
+//     if (res_fit == TP_ERR_OK) {
+//         // Don't touch pos unless we know the value is good
+//         if (tc->coords.line32.is_extra_on == 1) {
+//             pmCartesianToEmcPose_extra(&xyz, &abc, &uvw,
+//                 &xyz1,
+//                 &quat1, &quat2,
+//                 OO, MM, NN,
+//                 pos);
+//         }
+//         pmCartesianToEmcPose(&xyz, &abc, &uvw, pos);
+//     }
+//     return res_fit;
+// }
+// 新增
 int tcGetPosReal(TC_STRUCT const * const tc, int of_point, EmcPose * const pos)
 {
     PmCartesian xyz;
@@ -382,93 +478,96 @@ int tcGetPosReal(TC_STRUCT const * const tc, int of_point, EmcPose * const pos)
     PmQuaternion quat1, quat2;
     double OO, MM, NN;
     double progress=0.0;
-
-    switch (of_point) {
+    for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+        switch (of_point) {
         case TC_GET_PROGRESS:
-            progress = tc->progress;
+            progress = tc[i].progress;
             break;
         case TC_GET_ENDPOINT:
-            progress = tc->target;
+            progress = tc[i].target;
             break;
         case TC_GET_STARTPOINT:
             progress = 0.0;
             break;
-    }
-
-
-    // Used for arc-length to angle conversion with spiral segments
-    double angle = 0.0;
-    int res_fit = TP_ERR_OK;
-    switch (tc->motion_type){
-        case TC_RIGIDTAP:
-            if(tc->coords.rigidtap.state > REVERSING) {
-                pmCartLinePoint(&tc->coords.rigidtap.aux_xyz, progress, &xyz);
-            } else {
-                pmCartLinePoint(&tc->coords.rigidtap.xyz, progress, &xyz);
-            }
-            // no rotary move allowed while tapping
-            abc = tc->coords.rigidtap.abc;
-            uvw = tc->coords.rigidtap.uvw;
-            break;
-        case TC_LINEAR:
-            pmCartLinePoint(&tc->coords.line.xyz,
-                    progress * tc->coords.line.xyz.tmag / tc->target,
-                    &xyz);
-            pmCartLinePoint(&tc->coords.line.uvw,
-                    progress * tc->coords.line.uvw.tmag / tc->target,
-                    &uvw);
-            pmCartLinePoint(&tc->coords.line.abc,
-                    progress * tc->coords.line.abc.tmag / tc->target,
-                    &abc);
-            if (tc->coords.line32.is_extra_on == 1) {
-                pmCartLinePoint(&tc->coords.line32.xyz1,
-                        progress * tc->coords.line32.xyz1.tmag / tc->target,
-                        &xyz1);
-                // TODO handle extra axes
-                pmQuatLinePoint(&tc->coords.line32.AABBCCDD, progress * tc->coords.line32.AABBCCDD.tmag / tc->target, &quat1);
-                pmQuatLinePoint(&tc->coords.line32.EEFFGGHH, progress * tc->coords.line32.EEFFGGHH.tmag / tc->target, &quat2);
-                pmSingleLinePoint(&tc->coords.line32.OO, progress * tc->coords.line32.OO.tmag / tc->target, &OO);
-                pmSingleLinePoint(&tc->coords.line32.MM, progress * tc->coords.line32.MM.tmag / tc->target, &MM);
-                pmSingleLinePoint(&tc->coords.line32.NN, progress * tc->coords.line32.NN.tmag / tc->target, &NN);
-            }
-            break;
-        case TC_CIRCULAR:
-            res_fit = pmCircleAngleFromProgress(&tc->coords.circle.xyz,
-                    &tc->coords.circle.fit,
-                    progress, &angle);
-            pmCirclePoint(&tc->coords.circle.xyz,
-                    angle,
-                    &xyz);
-            pmCartLinePoint(&tc->coords.circle.abc,
-                    progress * tc->coords.circle.abc.tmag / tc->target,
-                    &abc);
-            pmCartLinePoint(&tc->coords.circle.uvw,
-                    progress * tc->coords.circle.uvw.tmag / tc->target,
-                    &uvw);
-            break;
-        case TC_SPHERICAL:
-            arcPoint(&tc->coords.arc.xyz,
-                    progress,
-                    &xyz);
-            abc = tc->coords.arc.abc;
-            uvw = tc->coords.arc.uvw;
-            break;
-    }
-
-    if (res_fit == TP_ERR_OK) {
-        // Don't touch pos unless we know the value is good
-        if (tc->coords.line32.is_extra_on == 1) {
-            pmCartesianToEmcPose_extra(&xyz, &abc, &uvw,
-                &xyz1,
-                &quat1, &quat2,
-                OO, MM, NN,
-                pos);
         }
-        pmCartesianToEmcPose(&xyz, &abc, &uvw, pos);
+
+
+        // Used for arc-length to angle conversion with spiral segments
+        double angle = 0.0;
+        int res_fit = TP_ERR_OK;
+        switch (tc[i].motion_type){
+            case TC_RIGIDTAP:
+                if(tc[i].coords.rigidtap.state > REVERSING) {
+                    pmCartLinePoint(&tc[i].coords.rigidtap.aux_xyz, progress, &xyz);
+                } else {
+                    pmCartLinePoint(&tc[i].coords.rigidtap.xyz, progress, &xyz);
+                }
+                // no rotary move allowed while tapping
+                abc = tc[i].coords.rigidtap.abc;
+                uvw = tc[i].coords.rigidtap.uvw;
+                break;
+            case TC_LINEAR:
+                pmCartLinePoint(&tc[i].coords.line.xyz,
+                        progress * tc[i].coords.line.xyz.tmag / tc[i].target,
+                        &xyz);
+                pmCartLinePoint(&tc[i].coords.line.uvw,
+                        progress * tc[i].coords.line.uvw.tmag / tc[i].target,
+                        &uvw);
+                pmCartLinePoint(&tc[i].coords.line.abc,
+                        progress * tc[i].coords.line.abc.tmag / tc[i].target,
+                        &abc);
+                // if (tc->coords.line32.is_extra_on == 1) {
+                //     pmCartLinePoint(&tc->coords.line32.xyz1,
+                //             progress * tc->coords.line32.xyz1.tmag / tc->target,
+                //             &xyz1);
+                //     // TODO handle extra axes
+                //     pmQuatLinePoint(&tc->coords.line32.AABBCCDD, progress * tc->coords.line32.AABBCCDD.tmag / tc->target, &quat1);
+                //     pmQuatLinePoint(&tc->coords.line32.EEFFGGHH, progress * tc->coords.line32.EEFFGGHH.tmag / tc->target, &quat2);
+                //     pmSingleLinePoint(&tc->coords.line32.OO, progress * tc->coords.line32.OO.tmag / tc->target, &OO);
+                //     pmSingleLinePoint(&tc->coords.line32.MM, progress * tc->coords.line32.MM.tmag / tc->target, &MM);
+                //     pmSingleLinePoint(&tc->coords.line32.NN, progress * tc->coords.line32.NN.tmag / tc->target, &NN);
+                // }
+                break;
+            case TC_CIRCULAR:
+                res_fit = pmCircleAngleFromProgress(&tc[i].coords.circle.xyz,
+                        &tc[i].coords.circle.fit,
+                        progress, &angle);
+                pmCirclePoint(&tc[i].coords.circle.xyz,
+                        angle,
+                        &xyz);
+                pmCartLinePoint(&tc[i].coords.circle.abc,
+                        progress * tc[i].coords.circle.abc.tmag / tc[i].target,
+                        &abc);
+                pmCartLinePoint(&tc[i].coords.circle.uvw,
+                        progress * tc[i].coords.circle.uvw.tmag / tc[i].target,
+                        &uvw);
+                break;
+            case TC_SPHERICAL:
+                arcPoint(&tc[i].coords.arc.xyz,
+                        progress,
+                        &xyz);
+                abc = tc[i].coords.arc.abc;
+                uvw = tc[i].coords.arc.uvw;
+                break;
+        }
+        if (res_fit == TP_ERR_OK) {
+            // Don't touch pos unless we know the value is good
+            // if (tc->coords.line32.is_extra_on == 1) {
+            //     pmCartesianToEmcPose_extra(&xyz, &abc, &uvw,
+            //         &xyz1,
+            //         &quat1, &quat2,
+            //         OO, MM, NN,
+            //         pos);
+            // }
+
+            pmCartesianToEmcPoseMultyChannel(&xyz, &abc, &uvw, pos, i);
+        }
     }
+    
+
+    
     return res_fit;
 }
-
 
 /**
  * Set the terminal condition of a segment.

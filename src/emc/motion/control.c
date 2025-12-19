@@ -349,7 +349,7 @@ static void handle_kinematicsSwitch(void) {
     }
 #endif
     axis_apply_ext_offsets_to_carte_pos(-1, pcmd_p);
-    for (int i = 0; i < EMCMOT_MAX_JOINTS; i++) {
+    for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
         tpSetPos(&emcmotExternal->coord_tp[i], &emcmotStatus->carte_pos_cmd);
     }
     
@@ -930,7 +930,7 @@ static void set_operating_mode(void)
             *(emcmot_hal_data->eoffset_limited) = 0;
         }
         axis_initialize_external_offsets();
-        for (int i = 0; i < EMCMOT_MAX_JOINTS; i++) {
+        for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
             tpSetPos(&emcmotExternal->coord_tp[i], &emcmotStatus->carte_pos_cmd);
         }
 	for (joint_num = 0; joint_num < ALL_JOINTS; joint_num++) {
@@ -960,7 +960,7 @@ static void set_operating_mode(void)
 	if (GET_MOTION_INPOS_FLAG()) {
 
 	    /* update coordinated emcmotExternal->coord_tp position */
-	    for (int i = 0; i < EMCMOT_MAX_JOINTS; i++) {
+	    for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
             tpSetPos(&emcmotExternal->coord_tp[i], &emcmotStatus->carte_pos_cmd);
         }
 	    /* drain the cubics so they'll synch up */
@@ -1014,7 +1014,7 @@ static void set_operating_mode(void)
                 // subtract at coord mode start
                 axis_apply_ext_offsets_to_carte_pos(-1, pcmd_p);
 
-		for (int i = 0; i < EMCMOT_MAX_JOINTS; i++) {
+		for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
             tpSetPos(&emcmotExternal->coord_tp[i], &emcmotStatus->carte_pos_cmd);
         }
 		/* drain the cubics so they'll synch up */

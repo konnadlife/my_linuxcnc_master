@@ -583,7 +583,7 @@ Suggestion: Split this in to an Error and a Status flag register..
 		/* the above set is the enables in effect for new moves */
 	/* the rest are updated every cycle */
 	double net_feed_scale;	/* net scale factor for all motion */
-	unsigned char enables_queued[EMCMOT_MAX_CHANNELS];	/* flags for FS, SS, etc */
+	unsigned char enables_queued;	/* flags for FS, SS, etc */
 		/* the above set is the enables in effect for the
 		   currently executing move */
 	motion_state_t motion_state; /* operating state: FREE, COORD, etc. */
@@ -640,10 +640,10 @@ Suggestion: Split this in to an Error and a Status flag register..
 	double acc;		/* scalar max accel */
 
 	int motionType;
-	double distance_to_go[EMCMOT_MAX_CHANNELS];  /* in this move */
+	double distance_to_go;  /* in this move */
 	EmcPose dtg;
-	double current_vel[EMCMOT_MAX_CHANNELS];
-	double requested_vel[EMCMOT_MAX_CHANNELS];
+	double current_vel;
+	double requested_vel;
 
 	unsigned int tcqlen;
 	EmcPose tool_offset;

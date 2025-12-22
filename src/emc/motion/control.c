@@ -1371,9 +1371,9 @@ static void get_pos_cmds(long period)
 	while (cubicNeedNextPoint(&(joints[0].cubic))) {
 	    /* they're empty, pull next point(s) off Cartesian planner */
 	    /* run coordinated trajectory planning cycle */
-	    tpRunCycle(&emcmotExternal->coord_tp, period);
+	    tpRunCycle(emcmotExternal->coord_tp, period);
             /* get new commanded traj pos */
-            tpGetPos(&emcmotExternal->coord_tp, &emcmotStatus->carte_pos_cmd);
+            tpGetPos(emcmotExternal->coord_tp, &emcmotStatus->carte_pos_cmd);
 
             if (axis_update_coord_with_bound(pcmd_p, servo_period)) {
                 ext_offset_coord_limit = 1;

@@ -358,17 +358,17 @@ double tcGetTarget(TC_STRUCT const * const tc, int direction)
  * @return	 EmcPose   returns a position (\ref EmcPose = datatype carrying XYZABC information
  */
 
-int tcGetPos(TC_STRUCT const * const tc, EmcPose * const out) {
+int tcGetPos(TC_STRUCT const ** const tc, EmcPose * const out) {
     tcGetPosReal(tc, TC_GET_PROGRESS, out);
     return 0;
 }
 
-int tcGetStartpoint(TC_STRUCT const * const tc, EmcPose * const out) {
+int tcGetStartpoint(TC_STRUCT const ** const tc, EmcPose * const out) {
     tcGetPosReal(tc, TC_GET_STARTPOINT, out);
     return 0;
 }
 
-int tcGetEndpoint(TC_STRUCT const * const tc, EmcPose * const out) {
+int tcGetEndpoint(TC_STRUCT const ** const tc, EmcPose * const out) {
     tcGetPosReal(tc, TC_GET_ENDPOINT, out);
     return 0;
 }
@@ -469,7 +469,7 @@ int tcGetEndpoint(TC_STRUCT const * const tc, EmcPose * const out) {
 //     return res_fit;
 // }
 // 新增
-int tcGetPosReal(TC_STRUCT const * const tc, int of_point, EmcPose * const pos)
+int tcGetPosReal(TC_STRUCT const ** const tc, int of_point, EmcPose * const pos)
 {
     PmCartesian xyz;
     PmCartesian abc;
@@ -481,10 +481,10 @@ int tcGetPosReal(TC_STRUCT const * const tc, int of_point, EmcPose * const pos)
     for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
         switch (of_point) {
         case TC_GET_PROGRESS:
-            progress = tc[i].progress;
+            progress = tc[i]->progress;
             break;
         case TC_GET_ENDPOINT:
-            progress = tc[i].target;
+            progress = tc[i]->target;
             break;
         case TC_GET_STARTPOINT:
             progress = 0.0;
@@ -495,26 +495,26 @@ int tcGetPosReal(TC_STRUCT const * const tc, int of_point, EmcPose * const pos)
         // Used for arc-length to angle conversion with spiral segments
         double angle = 0.0;
         int res_fit = TP_ERR_OK;
-        switch (tc[i].motion_type){
+        switch (tc[i]->motion_type){
             case TC_RIGIDTAP:
                 if(tc[i].coords.rigidtap.state > REVERSING) {
-                    pmCartLinePoint(&tc[i].coords.rigidtap.aux_xyz, progress, &xyz);
+                    pmCartLinePoint(&tc[i]->coords.rigidtap.aux_xyz, progress, &xyz);
                 } else {
-                    pmCartLinePoint(&tc[i].coords.rigidtap.xyz, progress, &xyz);
+                    pmCartLinePoint(&tc[i]->coords.rigidtap.xyz, progress, &xyz);
                 }
                 // no rotary move allowed while tapping
-                abc = tc[i].coords.rigidtap.abc;
-                uvw = tc[i].coords.rigidtap.uvw;
+                abc = tc[i]->coords.rigidtap.abc;
+                uvw = tc[i]->coords.rigidtap.uvw;
                 break;
             case TC_LINEAR:
-                pmCartLinePoint(&tc[i].coords.line.xyz,
-                        progress * tc[i].coords.line.xyz.tmag / tc[i].target,
+                pmCartLinePoint(&tc[i]->coords.line.xyz,
+                        progress * tc[i]->coords.line.xyz.tmag / tc[i]->target,
                         &xyz);
-                pmCartLinePoint(&tc[i].coords.line.uvw,
-                        progress * tc[i].coords.line.uvw.tmag / tc[i].target,
+                pmCartLinePoint(&tc[i]->coords.line.uvw,
+                        progress * tc[i]->coords.line.uvw.tmag / tc[i]->target,
                         &uvw);
-                pmCartLinePoint(&tc[i].coords.line.abc,
-                        progress * tc[i].coords.line.abc.tmag / tc[i].target,
+                pmCartLinePoint(&tc[i]->coords.line.abc,
+                        progress * tc[i]->coords.line.abc.tmag / tc[i]->target,
                         &abc);
                 // if (tc->coords.line32.is_extra_on == 1) {
                 //     pmCartLinePoint(&tc->coords.line32.xyz1,
@@ -529,25 +529,25 @@ int tcGetPosReal(TC_STRUCT const * const tc, int of_point, EmcPose * const pos)
                 // }
                 break;
             case TC_CIRCULAR:
-                res_fit = pmCircleAngleFromProgress(&tc[i].coords.circle.xyz,
-                        &tc[i].coords.circle.fit,
+                res_fit = pmCircleAngleFromProgress(&tc[i]->coords.circle.xyz,
+                        &tc[i]->coords.circle.fit,
                         progress, &angle);
-                pmCirclePoint(&tc[i].coords.circle.xyz,
+                pmCirclePoint(&tc[i]->coords.circle.xyz,
                         angle,
                         &xyz);
-                pmCartLinePoint(&tc[i].coords.circle.abc,
-                        progress * tc[i].coords.circle.abc.tmag / tc[i].target,
+                pmCartLinePoint(&tc[i]->coords.circle.abc,
+                        progress * tc[i]->coords.circle.abc.tmag / tc[i]->target,
                         &abc);
-                pmCartLinePoint(&tc[i].coords.circle.uvw,
-                        progress * tc[i].coords.circle.uvw.tmag / tc[i].target,
+                pmCartLinePoint(&tc[i]->coords.circle.uvw,
+                        progress * tc[i]->coords.circle.uvw.tmag / tc[i]->target,
                         &uvw);
                 break;
             case TC_SPHERICAL:
-                arcPoint(&tc[i].coords.arc.xyz,
+                arcPoint(&tc[i]->coords.arc.xyz,
                         progress,
                         &xyz);
-                abc = tc[i].coords.arc.abc;
-                uvw = tc[i].coords.arc.uvw;
+                abc = tc[i]->coords.arc.abc;
+                uvw = tc[i]->coords.arc.uvw;
                 break;
         }
         if (res_fit == TP_ERR_OK) {

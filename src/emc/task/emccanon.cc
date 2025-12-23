@@ -279,8 +279,6 @@ static void rotate_and_offset_pos(double &x, double &y, double &z, double &a, do
     for (int i = 0; i < MAX_AXIS; i++) {
         extra_axis[i] += canon.g92Offset.extra_axis[i];
     }
-    rtapi_print_msg(RTAPI_MSG_ERR, "g9230is %f", canon.g92Offset.extra_axis[30]);
-    rtapi_print_msg(RTAPI_MSG_ERR, "pos[30]31is %f", extra_axis[30]);
     rotate(x, y, canon.xy_rotation);
 
     x += canon.g5xOffset.x;
@@ -295,8 +293,6 @@ static void rotate_and_offset_pos(double &x, double &y, double &z, double &a, do
     for (int i = 0; i < MAX_AXIS; i++) {
         extra_axis[i] += canon.g5xOffset.extra_axis[i];
     }
-    rtapi_print_msg(RTAPI_MSG_ERR, "g5x30is %f", canon.g5xOffset.extra_axis[30]);
-    rtapi_print_msg(RTAPI_MSG_ERR, "pos[30]32is %f", extra_axis[30]);
     x += canon.toolOffset.tran.x;
     y += canon.toolOffset.tran.y;
     z += canon.toolOffset.tran.z;
@@ -309,7 +305,6 @@ static void rotate_and_offset_pos(double &x, double &y, double &z, double &a, do
     for (int i = 0; i < MAX_AXIS; i++) {
         extra_axis[i] += canon.toolOffset.extra_axis[i];
     }
-    rtapi_print_msg(RTAPI_MSG_ERR, "pos[30]33is %f", extra_axis[30]);
 }
 static CANON_POSITION unoffset_and_unrotate_pos(const EmcPose& pos) {
     CANON_POSITION res(pos);

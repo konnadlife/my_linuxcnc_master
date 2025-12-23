@@ -1512,7 +1512,7 @@ STATIC tp_err_t tpCreateLineLineBlend(TP_STRUCT * const tp, TC_STRUCT * const pr
  * segment to the queue and updates the end point of the trajectory planner.
  */
 STATIC inline int tpAddSegmentToQueue(TP_STRUCT * const tp, TC_STRUCT * const tc, int inc_id) {
-
+    TC_STRUCT *tc_list[EMCMOT_MAX_CHANNELS];
     for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
         tc[i].id = tp[i].nextId;
         if (tcqPut(&tp[i].queue, &tc[i]) == -1) {
@@ -1522,18 +1522,19 @@ STATIC inline int tpAddSegmentToQueue(TP_STRUCT * const tp, TC_STRUCT * const tc
         if (inc_id) {
             tp[i].nextId++;
         }
+        tc_list[i] = &tc[i];
     }
     
     // Store end of current move as new final goal of TP
     // KLUDGE: endpoint is garbage for rigid tap since it's supposed to retract past the start point.
-    if (tc->motion_type != TC_RIGIDTAP) {
-        tcGetEndpoint(tc, &tp->goalPos);
+    if (tc[0].motion_type != TC_RIGIDTAP) {
+        tcGetEndpoint(tc_list, &tp[0].goalPos);
     }
     for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
         tp[i].done = 0;
         tp[i].depth = tcqLen(&tp[i].queue);
         //Fixing issue with duplicate id's?
-    tp_debug_print("Adding TC id %d of type %d, total length %0.08f\n",tc[i].id,tc[i].motion_type,tc[i].target);
+        tp_debug_print("Adding TC id %d of type %d, total length %0.08f\n",tc[i].id,tc[i].motion_type,tc[i].target);
     }
 
     return TP_ERR_OK;
@@ -2061,78 +2062,91 @@ STATIC tc_blend_type_t tpHandleBlendArc(TP_STRUCT * const tp, TC_STRUCT * const 
 
 int tpAddLine(TP_STRUCT * const tp, EmcPose end,int move_mode, int canon_motion_type,
             double vel, double ini_maxvel, double acc, unsigned char enables,
-            char atspeed, int indexer_jnum, struct state_tag_t tag,int channel_id)
+            char atspeed, int indexer_jnum, struct state_tag_t tag)
 {
     if (tpErrorCheck(tp) < 0) {
         return TP_ERR_FAIL;
     }
     tp_info_print("== AddLine ==\n");
     // Initialize new tc struct for the line segment
-    TC_STRUCT tc = {0};
-
-    tcInit(&tc,
+    TC_STRUCT tc[EMCMOT_MAX_CHANNELS] = {0};
+    TC_STRUCT *prev_tc[EMCMOT_MAX_CHANNELS];
+    for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+        tcInit(&tc[i],
             TC_LINEAR,
             canon_motion_type,
-            tp->cycleTime,
+            tp[i].cycleTime,
             enables,
             atspeed);
-    tc.tag = tag;
-    tc.move_mode = move_mode;
-    // printf出move_mode
-    printf("move_mode = %d\n",tc.move_mode);
-    fflush(stdout);
-    // Setup any synced IO for this move
-    tpSetupSyncedIO(tp, &tc);
+        tc[i].tag = tag;
+        tc[i].move_mode = move_mode;
+        // printf出move_mode
+        // printf("move_mode = %d\n",tc.move_mode);
+        // fflush(stdout);
+        // Setup any synced IO for this move
+        tpSetupSyncedIO(&tp[i], &tc[i]);
+        // Copy over state data from the trajectory planner
+        tcSetupState(&tc[i], &tp[i]);
 
-    // Copy over state data from the trajectory planner
-    tcSetupState(&tc, tp);
+        // Copy in motion parameters
 
-    // Copy in motion parameters
-
-    tcSetupMotion(&tc,
-            vel,
-            ini_maxvel,
-            acc);
-    // Setup line geometry
-    if (move_mode == 5)
-    {
-        pmLine32Init(&tc.coords.line32,
-                &tp->goalPos,
-                &end,move_mode,channel_id);
-        tc.target = pmLine9ExtraTarget(&tc.coords.line32);
-    } else {
-        pmLine9Init(&tc.coords.line,
-                &tp->goalPos,
-                &end,move_mode,channel_id); 
-        tc.target = pmLine9Target(&tc.coords.line);
+        tcSetupMotion(&tc[i],
+                vel,
+                ini_maxvel,
+                acc);
+                // Setup line geometry
+        if (move_mode == 5)
+        {
+            pmLine32Init(&tc[i].coords.line32,
+                    &tp[0].goalPos,
+                    &end,move_mode,i);
+            tc[i].target = pmLine9ExtraTarget(&tc[i].coords.line32);
+        } else {
+            pmLine9Init(&tc[i].coords.line,
+                    &tp[0].goalPos,
+                    &end,move_mode,i); 
+            tc[i].target = pmLine9Target(&tc[i].coords.line);
+        }
     }
-    if (tc.target < TP_POS_EPSILON) {
-        rtapi_print_msg(RTAPI_MSG_DBG,"failed to create line id %d, zero-length segment\n",tp->nextId);
+    int zerp_length_flag = 1;
+    for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+        if (tc[i].target >= TP_POS_EPSILON) {
+            zerp_length_flag=0;
+        }
+        
+        tc[i].nominal_length = tc[i].target;
+        tcClampVelocityByLength(&tc[i]);
+
+        // For linear move, set joint corresponding to a locking indexer axis
+        tc[i].indexer_jnum = indexer_jnum;
+    }
+    if (zerp_length_flag)
+    {
+        rtapi_print_msg(RTAPI_MSG_ERR, "Zero length move detected, aborting.\n");
         return TP_ERR_ZERO_LENGTH;
     }
-
-    tc.nominal_length = tc.target;
-    tcClampVelocityByLength(&tc);
-
-    // For linear move, set joint corresponding to a locking indexer axis
-    tc.indexer_jnum = indexer_jnum;
-
-    //TODO refactor this into its own function
-    TC_STRUCT *prev_tc;
-    prev_tc = tcqLast(&tp->queue);
-    handleModeChange(prev_tc, &tc);
-    if (emcmotConfig->arcBlendEnable){
-        tpHandleBlendArc(tp, &tc);
+    for (int i = 1; i < EMCMOT_MAX_CHANNELS; i++) {
+        tp[i].goalPos = tp[0].goalPos;
     }
-
-    tcFinalizeLength(prev_tc);
-    tcFlagEarlyStop(prev_tc, &tc);
-
-    int retval = tpAddSegmentToQueue(tp, &tc, true);
-
+    
+    
+    for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+        //TODO refactor this into its own function
+        prev_tc[i] = tcqLast(&tp[i].queue);
+        handleModeChange(prev_tc[i], &tc[i]);
+        if (emcmotConfig->arcBlendEnable){
+            tpHandleBlendArc(&tp[i], &tc[i]);
+        }
+        tcFinalizeLength(prev_tc[i]);
+        tcFlagEarlyStop(prev_tc[i], &tc[i]);
+    }
+    
+    int retval = tpAddSegmentToQueue(tp, tc, true);
     //Run speed optimization (will abort safely if there are no tangent segments)
-    tpRunOptimization(tp);
-
+    for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+        tpRunOptimization(&tp[i]);
+    }
+    
     return retval;
 }
 
@@ -3538,7 +3552,7 @@ int tpRunCycle(TP_STRUCT * const tp, long period)
     int res_activate[EMCMOT_MAX_CHANNELS]={0};
     for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
         res_activate[i] = tpActivateSegment(&tp[i], tc[i]);
-        if (res_activate != TP_ERR_OK) {
+        if (res_activate[i] != TP_ERR_OK) {
             return res_activate[i];
         }
     }

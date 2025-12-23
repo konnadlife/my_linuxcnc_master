@@ -1049,50 +1049,48 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
 				emcmotStatus->spindle_status[emcmotCommand->spindle].css_factor) {
 			emcmotStatus->atspeed_next_feed = 1;
 		}
-		int addline_failed = 0;
 	    /* append it to the emcmotExternal->coord_tp */
 		for (int index3 = 0; index3 < EMCMOT_MAX_CHANNELS; index3++) {
 			tpSetId(&emcmotExternal->coord_tp[index3], emcmotCommand->id);
-			int res_addline = tpAddLine(&emcmotExternal->coord_tp[index3],
-					emcmotCommand->pos,
-					emcmotCommand->move_mode,
-					emcmotCommand->motion_type,
-					emcmotCommand->vel,
-					emcmotCommand->ini_maxvel,
-					emcmotCommand->acc,
-					emcmotStatus->enables_new,
-					issue_atspeed,
-					emcmotCommand->turn,
-					emcmotCommand->tag,index3);
-			//KLUDGE ignore zero length line
-			if (res_addline < 0) {
-				reportError(_("can't add linear move at line %d, error code %d"),
-						emcmotCommand->id, res_addline);
-				emcmotStatus->commandStatus = EMCMOT_COMMAND_BAD_EXEC;
-				tpAbort(&emcmotExternal->coord_tp[index3]);
-				SET_MOTION_ERROR_FLAG(1);
-				addline_failed = 1;
-				break;
-			} else if (res_addline != 0) {
-				//TODO make this hand-shake more explicit
-				//KLUDGE Non fatal error, need to restore state so that the next
-				//line properly handles at_speed
-				if (issue_atspeed) {
-					emcmotStatus->atspeed_next_feed = 1;
-				}
-			} 
 		}
-		if (addline_failed) {
-			break;   // ⭐ 明确跳出 switch
-		}
+		int res_addline = tpAddLine(emcmotExternal->coord_tp,
+				emcmotCommand->pos,
+				emcmotCommand->move_mode,
+				emcmotCommand->motion_type,
+				emcmotCommand->vel,
+				emcmotCommand->ini_maxvel,
+				emcmotCommand->acc,
+				emcmotStatus->enables_new,
+				issue_atspeed,
+				emcmotCommand->turn,
+				emcmotCommand->tag);
+		printf("res_addline = %d\n",res_addline);
+		fflush(stdout);
+		if (res_addline < 0) {
+            reportError(_("can't add linear move at line %d, error code %d"),
+                    emcmotCommand->id, res_addline);
+            emcmotStatus->commandStatus = EMCMOT_COMMAND_BAD_EXEC;
+			for (int index4 = 0; index4 < EMCMOT_MAX_CHANNELS; index4++) {
+				tpAbort(&emcmotExternal->coord_tp[index4]);
+			}
+            SET_MOTION_ERROR_FLAG(1);
+            break;
+        } else if (res_addline != 0) {
+            //TODO make this hand-shake more explicit
+            //KLUDGE Non fatal error, need to restore state so that the next
+            //line properly handles at_speed
+            if (issue_atspeed) {
+                emcmotStatus->atspeed_next_feed = 1;
+            }
+        } else {
 		SET_MOTION_ERROR_FLAG(0);
 		/* set flag that indicates all joints need rehoming, if any
-		joint is moved in joint mode, for machines with no forward
-		kins */
+		   joint is moved in joint mode, for machines with no forward
+		   kins */
 		rehomeAll = 1;
-		break;
-        
-
+	    }
+	    break;
+		
 	case EMCMOT_SET_CIRCLE:
 	    /* emcmotExternal->coord_tp up a circular move */
 	    /* requires coordinated mode, enable on, not on limits */
@@ -1504,12 +1502,10 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
             }
 
 	    /* append it to the emcmotExternal->coord_tp */
-		int probe_failed = 0;
 		for (int index = 0; index < EMCMOT_MAX_CHANNELS; index++) {
-
-        tpSetId(&emcmotExternal->coord_tp[index], emcmotCommand->id);
-
-        if (-1 == tpAddLine(&emcmotExternal->coord_tp[index],
+			tpSetId(&emcmotExternal->coord_tp[index], emcmotCommand->id);
+		}
+        if (-1 == tpAddLine(emcmotExternal->coord_tp,
                             emcmotCommand->pos,
                             0,
                             emcmotCommand->motion_type,
@@ -1519,30 +1515,25 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
                             emcmotStatus->enables_new,
                             0,
                             -1,
-                            emcmotCommand->tag,
-                            index)) {
+                            emcmotCommand->tag)) {
 
-            reportError(_("can't add probe move"));
-            emcmotStatus->commandStatus = EMCMOT_COMMAND_BAD_EXEC;
-            tpAbort(&emcmotExternal->coord_tp[index]);
-            SET_MOTION_ERROR_FLAG(1);
-
-            probe_failed = 1;
-            break;   // 只跳出 for
-        }
-
-        /* 成功路径 */
-        emcmotStatus->probing = 1;
-        emcmotStatus->probe_type = emcmotCommand->probe_type;
-    }
-
-    if (probe_failed) {
-        break;   // ⭐ 明确跳出 switch
-    }
-
-    SET_MOTION_ERROR_FLAG(0);
-    rehomeAll = 1;
-    break;
+		reportError(_("can't add probe move"));
+		emcmotStatus->commandStatus = EMCMOT_COMMAND_BAD_EXEC;
+		for (int i=0; i<EMCMOT_MAX_CHANNELS; i++) {
+			tpAbort(&emcmotExternal->coord_tp[i]);
+		}
+		SET_MOTION_ERROR_FLAG(1);
+		break;
+	    } else {
+		emcmotStatus->probing = 1;
+                emcmotStatus->probe_type = emcmotCommand->probe_type;
+		SET_MOTION_ERROR_FLAG(0);
+		/* set flag that indicates all joints need rehoming, if any
+		   joint is moved in joint mode, for machines with no forward
+		   kins */
+		rehomeAll = 1;
+	    }
+	    break;
 	    
 
 	case EMCMOT_RIGID_TAP:

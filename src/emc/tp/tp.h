@@ -55,7 +55,7 @@ int tpAddRigidTap(TP_STRUCT * const tp,
         struct state_tag_t tag);
 int tpAddLine(TP_STRUCT * const tp, EmcPose end, int move_mode,int canon_motion_type,
 	      double vel, double ini_maxvel, double acc, unsigned char enables,
-	      char atspeed, int indexrotary, struct state_tag_t tag,int channel_id);
+	      char atspeed, int indexrotary, struct state_tag_t tag);
 
 int tpAddCircle(TP_STRUCT * const tp, EmcPose end, PmCartesian center,
 		PmCartesian normal, int turn, int canon_motion_type, double vel,

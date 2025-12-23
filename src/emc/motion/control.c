@@ -715,7 +715,7 @@ static void process_probe_inputs(void)
             emcmotStatus->probing = 0;
             emcmotStatus->probeTripped = 1;
             for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
-                tpAbort(&emcmotExternal->coord_tp);
+                tpAbort(&emcmotExternal->coord_tp[i]);
             }
             
         /* check if the probe hasn't tripped, but the move finished */
@@ -746,7 +746,7 @@ static void process_probe_inputs(void)
             // running an command
             if (emcmotStatus->motionType != EMC_MOTION_TYPE_PROBING) {
                 for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
-                    tpAbort(&emcmotExternal->coord_tp);
+                    tpAbort(&emcmotExternal->coord_tp[i]);
                 }
                 reportError(_("Probe tripped during non-probe move."));
                 SET_MOTION_ERROR_FLAG(1);
@@ -1425,9 +1425,16 @@ static void get_pos_cmds(long period)
 	}
 	/* report motion status */
 	SET_MOTION_INPOS_FLAG(0);
-	if (tpIsDone(&emcmotExternal->coord_tp)) {
-	    SET_MOTION_INPOS_FLAG(1);
-	}
+    int temp1 = 1;
+    for (int i=0; i<EMCMOT_MAX_CHANNELS; i++){
+        if (!tpIsDone(&emcmotExternal->coord_tp[i])) {
+            temp1 = 0;
+            break;
+        }
+    }
+    if (temp1) {
+        SET_MOTION_INPOS_FLAG(1);
+    }
 	break;
 
     case EMCMOT_MOTION_TELEOP:
@@ -2210,9 +2217,12 @@ static void update_status(void)
        single emcmotStatus->stepping */
 
     if (emcmotStatus->stepping && emcmotExternal->idForStep != emcmotStatus->id) {
-      tpPause(&emcmotExternal->coord_tp);
-      emcmotStatus->stepping = 0;
-      emcmotStatus->paused = 1;
+        for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+            tpPause(&emcmotExternal->coord_tp[i]);
+        }
+      
+        emcmotStatus->stepping = 0;
+        emcmotStatus->paused = 1;
     }
 #ifdef WATCH_FLAGS
     /*! \todo FIXME - this is for debugging */

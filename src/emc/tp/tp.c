@@ -120,7 +120,7 @@ STATIC double estimateParabolicBlendPerformance(
 STATIC int tpCheckEndCondition(TP_STRUCT const * const tp, TC_STRUCT * const tc, TC_STRUCT const * const nexttc);
 
 STATIC int tpUpdateCycle(TP_STRUCT * const tp,
-        TC_STRUCT * const tc, TC_STRUCT const * const nexttc);
+        TC_STRUCT ** const tc, TC_STRUCT const ** const nexttc);
 
 STATIC int tpRunOptimization(TP_STRUCT * const tp);
 
@@ -2689,7 +2689,7 @@ STATIC void tpUpdateBlend(TP_STRUCT * const tp, TC_STRUCT * const tc,
     if (!nexttc) {
         return;
     }
-    double save_vel[EMCMOT_MAX_CHANNELS]=0;
+    double save_vel[EMCMOT_MAX_CHANNELS]={0.0};
     for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
         save_vel[i] = nexttc[i].target_vel;
         if (tpGetFeedScale(&tp[i], &nexttc[i]) > TP_VEL_EPSILON) {
@@ -3126,8 +3126,8 @@ STATIC int tpUpdateCycle(TP_STRUCT * const tp,
 
     //placeholders for position for this update
     EmcPose before;
-    int res_accel[EMCMOT_MAX_CHANNELS]=1;
-    double acc[EMCMOT_MAX_CHANNELS]=0, vel_desired[EMCMOT_MAX_CHANNELS]=0;
+    int res_accel[EMCMOT_MAX_CHANNELS]={1};
+    double acc[EMCMOT_MAX_CHANNELS]={0.0}, vel_desired[EMCMOT_MAX_CHANNELS]={0.0};
     //Store the current position due to this TC
     tcGetPos(tc, &before);
 
@@ -3338,7 +3338,7 @@ STATIC int tpCheckEndCondition(TP_STRUCT const * const tp, TC_STRUCT * const tc,
 STATIC int tpHandleSplitCycle(TP_STRUCT * const tp, TC_STRUCT ** const tc,
         TC_STRUCT ** const nexttc)
 {
-    if (tc[0].remove) {
+    if (tc[0]->remove) {
         //Don't need to update since this segment is flagged for removal
         return TP_ERR_NO_ACTION;
     }
@@ -3346,7 +3346,7 @@ STATIC int tpHandleSplitCycle(TP_STRUCT * const tp, TC_STRUCT ** const tc,
     //Pose data to calculate movement due to finishing current TC
     EmcPose before;
     TC_STRUCT *next2tc[EMCMOT_MAX_CHANNELS];
-    int queue_dir_step[EMCMOT_MAX_CHANNELS]=1;
+    int queue_dir_step[EMCMOT_MAX_CHANNELS]={1};
     tcGetPos(tc, &before);
 
     tp_debug_print("tc id %d splitting\n",tc[0].id);
@@ -3535,7 +3535,7 @@ int tpRunCycle(TP_STRUCT * const tp, long period)
         }
     }
     
-    int res_activate[EMCMOT_MAX_CHANNELS]=0;
+    int res_activate[EMCMOT_MAX_CHANNELS]={0};
     for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
         res_activate[i] = tpActivateSegment(&tp[i], tc[i]);
         if (res_activate != TP_ERR_OK) {
@@ -3545,7 +3545,7 @@ int tpRunCycle(TP_STRUCT * const tp, long period)
 
     // Preprocess rigid tap move (handles threading direction reversals)
     for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
-        if (tc[i].motion_type == TC_RIGIDTAP) {
+        if (tc[i]->motion_type == TC_RIGIDTAP) {
             tpUpdateRigidTapState(&tp[i], tc[i]);
     }
     }
@@ -3554,7 +3554,7 @@ int tpRunCycle(TP_STRUCT * const tp, long period)
     /** If synchronized with spindle, calculate requested velocity to track
      * spindle motion.*/
     for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
-        switch (tc[i].synchronized) {
+        switch (tc[i]->synchronized) {
             case TC_SYNC_NONE:
                 emcmotStatus->spindleSync = 0;
                 break;
@@ -3582,7 +3582,7 @@ int tpRunCycle(TP_STRUCT * const tp, long period)
         tcClearFlags(nexttc[i]);
     }
     // Update the current tc
-    if (tc->splitting) {
+    if (tc[0]->splitting) {
         tpHandleSplitCycle(tp, tc, nexttc);
     } else {
         tpHandleRegularCycle(tp, tc, nexttc);
@@ -3606,7 +3606,7 @@ int tpRunCycle(TP_STRUCT * const tp, long period)
 
     // If TC is complete, remove it from the queue.
     for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
-        if (tc[i].remove) {
+        if (tc[i]->remove) {
             tpCompleteSegment(&tp[i], tc[i]);
         }
     }

@@ -41,6 +41,8 @@ int emcPoseToPmCartesianMultyChannel(EmcPose const * const pose,
 int MyXYZCorrect(PmCartesian * const xyz, PmCartesian * const xyz1, double SS, double TT, PmQuaternion * const AABBCCDD, PmQuaternion * const EEFFGGHH);
 int pmCartesianToEmcPose(PmCartesian const * const xyz,
         PmCartesian const * const abc, PmCartesian const * const uvw, EmcPose * const pose);
+int pmCartesianToEmcPoseMultyChannel(PmCartesian const * const xyz,
+        PmCartesian const * const abc, PmCartesian const * const uvw, EmcPose * const pose, int channel_id);
 int pmCartesianToEmcPose_extra(PmCartesian const * const xyz,
         PmCartesian const * const abc, PmCartesian const * const uvw,
         PmCartesian const * const xyz1,

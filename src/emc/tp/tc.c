@@ -478,6 +478,7 @@ int tcGetPosReal(TC_STRUCT const ** const tc, int of_point, EmcPose * const pos)
     PmQuaternion quat1, quat2;
     double OO, MM, NN;
     double progress=0.0;
+    int res_fit = TP_ERR_OK;
     for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
         switch (of_point) {
         case TC_GET_PROGRESS:
@@ -494,10 +495,10 @@ int tcGetPosReal(TC_STRUCT const ** const tc, int of_point, EmcPose * const pos)
 
         // Used for arc-length to angle conversion with spiral segments
         double angle = 0.0;
-        int res_fit = TP_ERR_OK;
+        
         switch (tc[i]->motion_type){
             case TC_RIGIDTAP:
-                if(tc[i].coords.rigidtap.state > REVERSING) {
+                if(tc[i]->coords.rigidtap.state > REVERSING) {
                     pmCartLinePoint(&tc[i]->coords.rigidtap.aux_xyz, progress, &xyz);
                 } else {
                     pmCartLinePoint(&tc[i]->coords.rigidtap.xyz, progress, &xyz);

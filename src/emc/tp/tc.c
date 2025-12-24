@@ -562,7 +562,7 @@ int tcGetPosReal(TC_STRUCT const ** const tc, int of_point, EmcPose * const pos)
             //         pos);
             // }
             if (of_point == TC_GET_PROGRESS) {
-                printf("xyz.x=%f\n", xyz.x);
+                printf("xyz.x=%.10f\n", xyz.x);
                 fflush(stdout);
             }
             

@@ -3172,6 +3172,7 @@ STATIC int tpUpdateCycle(TP_STRUCT * const tp,
 
         //Check if we're near the end of the cycle and set appropriate changes
         tpCheckEndCondition(&tp[i], tc[i], nexttc[i]);
+
     }
     EmcPose displacement;
 
@@ -3484,8 +3485,13 @@ STATIC int tpHandleRegularCycle(TP_STRUCT * const tp,
     
     
     
-
-    if (nexttc[0] && tcIsBlending(tc[0])) {
+    int temp1 = 1;
+    for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+        if (!nexttc[0] || !tcIsBlending(tc[0])) {
+            temp1 = 0;
+        }
+    }
+    if (temp1) {
         tpDoParabolicBlending(tp, tc, nexttc);
     } else {
         //Update status for a normal step
@@ -3509,6 +3515,8 @@ STATIC int tpHandleRegularCycle(TP_STRUCT * const tp,
 int tpRunCycle(TP_STRUCT * const tp, long period)
 {
     (void)period;
+    printf("tpaborting=%d and %d\n", tp[0].aborting, tp[1].aborting);
+    fflush(stdout);
     //Pointers to current and next trajectory component
     TC_STRUCT *tc[EMCMOT_MAX_CHANNELS];
     TC_STRUCT *nexttc[EMCMOT_MAX_CHANNELS];
@@ -3525,7 +3533,6 @@ int tpRunCycle(TP_STRUCT * const tp, long period)
 
     //Set GUI status to "zero" state
     tpUpdateInitialStatus(tp);
-
 #ifdef TC_DEBUG
     //Hack debug output for timesteps
     // NOTE: need to track every timestep, even those where the trajectory planner is idle
@@ -3534,17 +3541,17 @@ int tpRunCycle(TP_STRUCT * const tp, long period)
 #endif
 
     //If we have a NULL pointer, then the queue must be empty, so we're done.
+    
     int temp1 = 1;
     for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
         if (tc[i]) {
             temp1 = 0;
+        } else {
+            tpHandleEmptyQueue(&tp[i]);
         }
     }
-    for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
-        if(temp1){ 
-            tpHandleEmptyQueue(&tp[i]);
-            return TP_ERR_WAITING;
-        }
+    if(temp1){ 
+        return TP_ERR_WAITING;
     }
 
     tc_debug_print("-------------------\n");
@@ -3556,8 +3563,8 @@ int tpRunCycle(TP_STRUCT * const tp, long period)
 
     /* If we're aborting or pausing and the velocity has reached zero, then we
      * don't need additional planning and can abort here. */
-    int all_stopped = 1;
 
+    int all_stopped = 1;
     for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
         if (tpHandleAbort(&tp[i], tc[i], nexttc[i]) != TP_ERR_STOPPED) {
             all_stopped = 0;
@@ -3568,7 +3575,6 @@ int tpRunCycle(TP_STRUCT * const tp, long period)
 
         return TP_ERR_STOPPED;
     }
-    
     //Return early if we have a reason to wait (i.e. not ready for motion)
     int all_check = 1;
 
@@ -3577,27 +3583,27 @@ int tpRunCycle(TP_STRUCT * const tp, long period)
             all_check = 0;
         }
     }
-
     if (all_check) {
 
         return TP_ERR_WAITING;
     }
-    
-    int res_activate[EMCMOT_MAX_CHANNELS]={0};
+    int res_activate[EMCMOT_MAX_CHANNELS];
     for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+        res_activate[i] = 0;
         res_activate[i] = tpActivateSegment(&tp[i], tc[i]);
         if (res_activate[i] != TP_ERR_OK) {
             return res_activate[i];
         }
     }
-
     // Preprocess rigid tap move (handles threading direction reversals)
     for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
-        if (tc[i]->motion_type == TC_RIGIDTAP) {
+        printf("tc is NUll%d \n", tc[i] == NULL);
+        fflush(stdout);
+        if (tc[i] && tc[i]->motion_type == TC_RIGIDTAP) {
             tpUpdateRigidTapState(&tp[i], tc[i]);
+        }
     }
-    }
-    
+
 
     /** If synchronized with spindle, calculate requested velocity to track
      * spindle motion.*/
@@ -3619,7 +3625,7 @@ int tpRunCycle(TP_STRUCT * const tp, long period)
                 break;
         }
     }
-    
+
 
 #ifdef TC_DEBUG
     EmcPose pos_before = tp->currentPos;
@@ -3635,7 +3641,8 @@ int tpRunCycle(TP_STRUCT * const tp, long period)
     } else {
         tpHandleRegularCycle(tp, tc, nexttc);
     }
-
+    printf("tpaborting5=%d\n", tp[1].aborting);
+    fflush(stdout);
 #ifdef TC_DEBUG
     double mag;
     EmcPose disp;
@@ -3658,7 +3665,8 @@ int tpRunCycle(TP_STRUCT * const tp, long period)
             tpCompleteSegment(&tp[i], tc[i]);
         }
     }
-    
+    printf("tpaborting6=%d\n", tp[1].aborting);
+    fflush(stdout);
 
     return TP_ERR_OK;
 }

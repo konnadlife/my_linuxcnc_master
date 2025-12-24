@@ -77,6 +77,7 @@ double tcGetOverallMaxAccel(const TC_STRUCT *tc)
  */
 double tcGetTangentialMaxAccel(TC_STRUCT const * const tc)
 {
+
     double a_scale = tcGetOverallMaxAccel(tc);
 
     // Reduce allowed tangential acceleration in circular motions to stay

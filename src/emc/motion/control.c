@@ -34,7 +34,7 @@
 #include "homing.h"
 #include "axis.h"
 #include "kinematics.h"  //for kinematicsSwitchable()
-
+#include <stdio.h>
 // Mark strings for translation, but defer translation to userspace
 #define _(s) (s)
 
@@ -1374,7 +1374,12 @@ static void get_pos_cmds(long period)
 	    tpRunCycle(emcmotExternal->coord_tp, period);
             /* get new commanded traj pos */
             tpGetPos(emcmotExternal->coord_tp, &emcmotStatus->carte_pos_cmd);
-
+            // printf("Coord Pos Cmd: X:%f Y:%f Z:%f XX:%f\n",
+            //     emcmotStatus->carte_pos_cmd.tran.x,
+            //     emcmotStatus->carte_pos_cmd.tran.y,
+            //     emcmotStatus->carte_pos_cmd.tran.z,
+            //     emcmotStatus->carte_pos_cmd.tran2.x);
+            // fflush(stdout);
             if (axis_update_coord_with_bound(pcmd_p, servo_period)) {
                 ext_offset_coord_limit = 1;
             } else {

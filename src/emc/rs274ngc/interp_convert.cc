@@ -4646,7 +4646,7 @@ int Interp::convert_motion(int motion,   //!< g_code for a line, arc, canned cyc
     else if (bi) {anum = 4; jnum = settings->b_indexer_jnum;}
     else if (ci) {anum = 5; jnum = settings->c_indexer_jnum;}
     CHP(convert_straight_indexer(anum, jnum, block, settings));
-  } else if ((motion == G_0) || (motion == G_1) || (motion == G_33) || (motion == G_33_1) || (motion == G_76) || (motion == G_1_5)) {
+  } else if ((motion == G_0) || (motion == G_1) || (motion == G_33) || (motion == G_33_1) || (motion == G_76) || (motion == G_1_5) || (motion == G_1_3)) {
     CHP(convert_straight(motion, block, settings));
   } else if ((motion == G_3) || (motion == G_2)) {
     CHP(convert_arc(motion, block, settings));
@@ -5199,11 +5199,11 @@ int Interp::convert_setup(block_pointer block,   //!< pointer to a block of RS27
       if (block->axis_flag[i]) {
           extra_axis[i] = block->axis_number[i];
           if (block->l_number == 20) {
-              extra_axis[i] = c_extra_axis[i] + USER_TO_PROGRAM_LEN(parameters[6041-23 + i-9 + (p_int * 23)]) - extra_axis[i];
+              extra_axis[i] = c_extra_axis[i] + USER_TO_PROGRAM_LEN(parameters[6041-27 + i-9 + (p_int * 27)]) - extra_axis[i];
           }
-          parameters[6041-23 + i-9 + (p_int * 23)] = PROGRAM_TO_USER_LEN(extra_axis[i]);
+          parameters[6041-27 + i-9 + (p_int * 27)] = PROGRAM_TO_USER_LEN(extra_axis[i]);
       } else {
-          extra_axis[i] = USER_TO_PROGRAM_LEN(parameters[6041-23 + i-9 + (p_int * 23)]);
+          extra_axis[i] = USER_TO_PROGRAM_LEN(parameters[6041-27 + i-9 + (p_int * 27)]);
       }
   }
 
@@ -5675,7 +5675,7 @@ int Interp::convert_straight(int move,   //!< either G_0 or G_1
   int status;
 
   settings->arc_not_allowed = false;
-  if (move == G_1 || move == G_1_5) {
+  if (move == G_1 || move == G_1_5 || move == G_1_3) {
     if (settings->feed_mode == FEED_MODE::UNITS_PER_MINUTE) {
       CHKS((settings->feed_rate == 0.0), NCE_CANNOT_DO_G1_WITH_ZERO_FEED_RATE);
     } else if (settings->feed_mode == FEED_MODE::UNITS_PER_REVOLUTION) {
@@ -5692,7 +5692,7 @@ int Interp::convert_straight(int move,   //!< either G_0 or G_1
   CHP(find_ends(block, settings, &end_x, &end_y, &end_z,
                 &AA_end, &BB_end, &CC_end, &u_end, &v_end, &w_end,
                 end_extra_axis));
-  if (move == G_1 || move == G_1_5) {
+  if (move == G_1 || move == G_1_5 || move == G_1_3) {
       inverse_time_rate_straight(end_x, end_y, end_z,
                                  AA_end, BB_end, CC_end,
                                  u_end, v_end, w_end,
@@ -5774,6 +5774,17 @@ int Interp::convert_straight(int move,   //!< either G_0 or G_1
     settings->current_position[14] = end_extra_axis[14]; // FF
     settings->current_position[15] = end_extra_axis[15]; // GG
     settings->current_position[16] = end_extra_axis[16]; // HH 第二个点四元数
+  } else if (move == G_1_3) {
+    STRAIGHT_FEED(block->line_number,3, end_x, end_y, end_z,
+                  AA_end, BB_end, CC_end,
+                  u_end, v_end, w_end,
+                  end_extra_axis);
+    settings->current_position[0] = end_x;
+    settings->current_position[1] = end_y;
+    settings->current_position[2] = end_z;
+    for (int i = 9; i < MAX_AXIS; i++) {
+        settings->current_position[i] = end_extra_axis[i];
+    }
   } else if (move == G_33) {
     
 	if (block->dollar_flag){
@@ -6212,6 +6223,11 @@ int Interp::convert_straight_comp1(int move,     //!< either G_0 or G_1
                               cos(alpha), sin(alpha), 0,
                               end_x, end_y, pz,
                               AA_end, BB_end, CC_end, u_end, v_end, w_end, axis_end);
+    } else if (move == G_1_3) {
+        enqueue_STRAIGHT_FEED(settings, block->line_number,3,
+                              cos(alpha), sin(alpha), 0,
+                              end_x, end_y, pz,
+                              AA_end, BB_end, CC_end, u_end, v_end, w_end, axis_end);
     }
     else
         ERS(NCE_BUG_CODE_NOT_G0_OR_G1);
@@ -6532,6 +6548,11 @@ int Interp::convert_straight_comp2(int move,     //!< either G_0 or G_1
                                   axis_end);
         } else if (move == G_1_5) {
             enqueue_STRAIGHT_FEED(settings, block->line_number,5,
+                                  px - opx, py - opy, pz - opz,
+                                  cx, cy, pz, AA_end, BB_end, CC_end, u_end, v_end, w_end,
+                                  axis_end);
+        } else if (move == G_1_3) {
+            enqueue_STRAIGHT_FEED(settings, block->line_number,3,
                                   px - opx, py - opy, pz - opz,
                                   cx, cy, pz, AA_end, BB_end, CC_end, u_end, v_end, w_end,
                                   axis_end);

@@ -120,7 +120,7 @@ STATIC double estimateParabolicBlendPerformance(
 STATIC int tpCheckEndCondition(TP_STRUCT const * const tp, TC_STRUCT * const tc, TC_STRUCT const * const nexttc);
 
 STATIC int tpUpdateCycle(TP_STRUCT * const tp,
-        TC_STRUCT ** const tc, TC_STRUCT const ** const nexttc);
+        TC_STRUCT ** const tc, TC_STRUCT  ** const nexttc);
 
 STATIC int tpRunOptimization(TP_STRUCT * const tp);
 
@@ -291,11 +291,15 @@ STATIC inline double getMaxFeedScale(TC_STRUCT const * tc)
  */
 STATIC inline double tpGetMaxTargetVel(TP_STRUCT const * const tp, TC_STRUCT const * const tc)
 {
+ 
     double max_scale = emcmotConfig->maxFeedScale;
+    printf("tc is null=%d\n", tc == NULL);
+    fflush(stdout);
     if (tc->is_blending) {
         //KLUDGE: Don't allow feed override to keep blending from overruning max velocity
         max_scale = fmin(max_scale, 1.0);
     }
+
     double v_max_target = tcGetMaxTargetVel(tc, max_scale);
 
     /* Check if the cartesian velocity limit applies and clip the maximum
@@ -309,7 +313,8 @@ STATIC inline double tpGetMaxTargetVel(TP_STRUCT const * const tp, TC_STRUCT con
         /*tc_debug_print("Cartesian velocity limit active\n");*/
         v_max_target = fmin(v_max_target, tp->vLimit);
     }
-
+    printf("v_max_target=%f\n", v_max_target);
+    fflush(stdout);
     return v_max_target;
 }
 
@@ -2113,10 +2118,8 @@ int tpAddLine(TP_STRUCT * const tp, EmcPose end,int move_mode, int canon_motion_
         if (tc[i].target >= TP_POS_EPSILON) {
             zerp_length_flag=0;
         }
-        
         tc[i].nominal_length = tc[i].target;
         tcClampVelocityByLength(&tc[i]);
-
         // For linear move, set joint corresponding to a locking indexer axis
         tc[i].indexer_jnum = indexer_jnum;
     }
@@ -2266,7 +2269,6 @@ STATIC int tpComputeBlendVelocity(
 
     double acc_this = tcGetTangentialMaxAccel(tc);
     double acc_next = tcGetTangentialMaxAccel(nexttc);
-
     double v_reachable_this = fmin(tpCalculateTriangleVel(tc), target_vel_this);
     double v_reachable_next = fmin(tpCalculateTriangleVel(nexttc), target_vel_next);
 
@@ -2697,34 +2699,34 @@ STATIC int tpUpdateMovementStatus(TP_STRUCT * const tp, TC_STRUCT const ** const
  * Perform the actual blending process by updating the target velocity for the
  * next segment, then running a cycle update.
  */
-STATIC void tpUpdateBlend(TP_STRUCT * const tp, TC_STRUCT * const tc,
-        TC_STRUCT * const nexttc) {
+STATIC void tpUpdateBlend(TP_STRUCT * const tp, TC_STRUCT ** const tc,
+        TC_STRUCT ** const nexttc) {
 
     if (!nexttc) {
         return;
     }
     double save_vel[EMCMOT_MAX_CHANNELS]={0.0};
     for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
-        save_vel[i] = nexttc[i].target_vel;
-        if (tpGetFeedScale(&tp[i], &nexttc[i]) > TP_VEL_EPSILON) {
-            double dv = tc[i].vel_at_blend_start - tc[i].currentvel;
-            double vel_start = fmax(tc[i].vel_at_blend_start, TP_VEL_EPSILON);
+        save_vel[i] = nexttc[i]->target_vel;
+        if (tpGetFeedScale(&tp[i], nexttc[i]) > TP_VEL_EPSILON) {
+            double dv = tc[i]->vel_at_blend_start - tc[i]->currentvel;
+            double vel_start = fmax(tc[i]->vel_at_blend_start, TP_VEL_EPSILON);
             // Clip the ratio at 1 and 0
             double blend_progress = fmax(fmin(dv / vel_start, 1.0), 0.0);
-            double blend_scale = tc[i].vel_at_blend_start / tc[i].blend_vel;
-            nexttc[i].target_vel = blend_progress * nexttc[i].blend_vel * blend_scale;
+            double blend_scale = tc[i]->vel_at_blend_start / tc[i]->blend_vel;
+            nexttc[i]->target_vel = blend_progress * nexttc[i]->blend_vel * blend_scale;
             // Mark the segment as blending so we handle the new target velocity properly
-            nexttc[i].is_blending = true;
+            nexttc[i]->is_blending = true;
         } else {
             // Drive the target velocity to zero since we're stopping
-            nexttc[i].target_vel = 0.0;
+            nexttc[i]->target_vel = 0.0;
         }
     }
 
     tpUpdateCycle(tp, nexttc, NULL);
     //Restore the original target velocity
     for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
-        nexttc[i].target_vel = save_vel[i];
+        nexttc[i]->target_vel = save_vel[i];
     }
     
 }
@@ -3104,18 +3106,21 @@ STATIC void tpSyncPositionMode(TP_STRUCT * const tp, TC_STRUCT * const tc,
  * This isolates most of the parabolic blend stuff to make the code path
  * between tangent and parabolic blends easier to follow.
  */
-STATIC int tpDoParabolicBlending(TP_STRUCT * const tp, TC_STRUCT * const tc,
-        TC_STRUCT * const nexttc) {
+STATIC int tpDoParabolicBlending(TP_STRUCT * const tp, TC_STRUCT ** const tc,
+        TC_STRUCT ** const nexttc) {
 
     tc_debug_print("in DoParabolicBlend\n");
     tpUpdateBlend(tp,tc,nexttc);
-
+    printf("xyz.x=%f,xyz2.x=%f\n",tp[0].currentPos.tran.x,tp[1].currentPos.tran.x);
+    fflush(stdout);
     /* Status updates */
     //Decide which segment we're in depending on which is moving faster
-    if(tc->currentvel > nexttc->currentvel) {
+    if(tc[0]->currentvel > nexttc[0]->currentvel) {
         tpUpdateMovementStatus(tp, tc);
     } else {
-        tpToggleDIOs(nexttc);
+        for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+            tpToggleDIOs(nexttc[i]);
+        }
         tpUpdateMovementStatus(tp, nexttc);
     }
 #ifdef TP_SHOW_BLENDS
@@ -3124,7 +3129,7 @@ STATIC int tpDoParabolicBlending(TP_STRUCT * const tp, TC_STRUCT * const tc,
 #endif
 
     //Update velocity status based on both tc and nexttc
-    emcmotStatus->current_vel = tc->currentvel + nexttc->currentvel;
+    emcmotStatus->current_vel = tc[0]->currentvel + nexttc[0]->currentvel;
 
     return TP_ERR_OK;
 }
@@ -3136,7 +3141,7 @@ STATIC int tpDoParabolicBlending(TP_STRUCT * const tp, TC_STRUCT * const tc,
  */
  // 将nexttc从TC_STRUCT const * const改成TC_STRUCT const **
 STATIC int tpUpdateCycle(TP_STRUCT * const tp,
-        TC_STRUCT ** const tc, TC_STRUCT const ** nexttc) {
+        TC_STRUCT ** const tc, TC_STRUCT ** const  nexttc) {
 
     //placeholders for position for this update
     EmcPose before;
@@ -3445,39 +3450,55 @@ STATIC int tpHandleSplitCycle(TP_STRUCT * const tp, TC_STRUCT ** const tc,
 }
 
 STATIC int tpHandleRegularCycle(TP_STRUCT * const tp,
-        TC_STRUCT * const tc,
-        TC_STRUCT * const nexttc)
+        TC_STRUCT ** const tc,
+        TC_STRUCT ** const nexttc)
 {
-    if (tc->remove) {
+    if (tc[0]->remove) {
         //Don't need to update since this segment is flagged for removal
         return TP_ERR_NO_ACTION;
     }
     //Run with full cycle time
     tc_debug_print("Normal cycle\n");
-    tc->cycle_time = tp->cycleTime;
+    for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+        tc[i]->cycle_time = tp[i].cycleTime;
+    }
     tpUpdateCycle(tp, tc, nexttc);
-
+    printf("xyz.x=%f,xyz2.x=%f\n",tp[0].currentPos.tran.x,tp[1].currentPos.tran.x);
+    fflush(stdout);
     /* Parabolic blending */
 
-    double v_this = 0.0, v_next = 0.0;
-
+    double v_this[EMCMOT_MAX_CHANNELS] = {0.0}, v_next[EMCMOT_MAX_CHANNELS] = {0.0};
+    double target_vel_this[EMCMOT_MAX_CHANNELS] = {0.0};
+    double target_vel_next[EMCMOT_MAX_CHANNELS] = {0.0};
     // cap the blend velocity at the current requested speed (factoring in feed override)
-    double target_vel_this = tpGetRealTargetVel(tp, tc);
-    double target_vel_next = tpGetRealTargetVel(tp, nexttc);
+    for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
 
-    tpComputeBlendVelocity(tc, nexttc, target_vel_this, target_vel_next, &v_this, &v_next, NULL);
-    tc->blend_vel = v_this;
-    if (nexttc) {
-        nexttc->blend_vel = v_next;
+        target_vel_this[i] = tpGetMaxTargetVel(&tp[i], tc[i]);
+        target_vel_next[i] = tpGetMaxTargetVel(&tp[i], nexttc[i]);
+        tpComputeBlendVelocity(tc[i], nexttc[i], target_vel_this[i], target_vel_next[i], &v_this[i], &v_next[i], NULL);
+        printf("here2\n");
+        fflush(stdout);
+        tc[i]->blend_vel = v_this[i];
+        if (nexttc[i]) {
+            nexttc[i]->blend_vel = v_next[i];
+        }
     }
 
-    if (nexttc && tcIsBlending(tc)) {
+    
+    
+    
+
+    if (nexttc[0] && tcIsBlending(tc[0])) {
         tpDoParabolicBlending(tp, tc, nexttc);
     } else {
         //Update status for a normal step
-        tpToggleDIOs(tc);
+        for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+            tpToggleDIOs(tc[i]);
+        }
         tpUpdateMovementStatus(tp, tc);
     }
+    printf("here2\n");
+    fflush(stdout);
     return TP_ERR_OK;
 }
 
@@ -3496,7 +3517,7 @@ int tpRunCycle(TP_STRUCT * const tp, long period)
     //Pointers to current and next trajectory component
     TC_STRUCT *tc[EMCMOT_MAX_CHANNELS];
     TC_STRUCT *nexttc[EMCMOT_MAX_CHANNELS];
-    int queue_dir_step[EMCMOT_MAX_CHANNELS];
+    int queue_dir_step[EMCMOT_MAX_CHANNELS]={1};
     /* Get pointers to current and relevant future segments. It's ok here if
      * future segments don't exist (NULL pointers) as we check for this later).
      */
@@ -3505,7 +3526,12 @@ int tpRunCycle(TP_STRUCT * const tp, long period)
         tc[i] = tcqItem(&tp[i].queue, 0);
         nexttc[i] = tcqItem(&tp[i].queue, queue_dir_step[i] * 1);
     } 
-    
+    printf(" tp[0].queue. _len=%d\n",tp[0].queue._len);
+    fflush(stdout);
+    printf("queue_dir_step[0]=%d\n",queue_dir_step[0]);
+    fflush(stdout);
+    printf("nexttc[0]isnull=%d\n",nexttc[0]==NULL);
+    fflush(stdout);
     
 
     //Set GUI status to "zero" state
@@ -3519,11 +3545,16 @@ int tpRunCycle(TP_STRUCT * const tp, long period)
 #endif
 
     //If we have a NULL pointer, then the queue must be empty, so we're done.
+    int temp1 = 1;
     for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
-        if(!tc[i]){ {
+        if (tc[i]) {
+            temp1 = 0;
+        }
+    }
+    for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+        if(temp1){ 
             tpHandleEmptyQueue(&tp[i]);
             return TP_ERR_WAITING;
-        }
         }
     }
 
@@ -3536,17 +3567,31 @@ int tpRunCycle(TP_STRUCT * const tp, long period)
 
     /* If we're aborting or pausing and the velocity has reached zero, then we
      * don't need additional planning and can abort here. */
+    int all_stopped = 1;
+
     for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
-        if (tpHandleAbort(&tp[i], tc[i], nexttc[i]) == TP_ERR_STOPPED) {
-            return TP_ERR_STOPPED;
+        if (tpHandleAbort(&tp[i], tc[i], nexttc[i]) != TP_ERR_STOPPED) {
+            all_stopped = 0;
         }
+    }
+
+    if (all_stopped) {
+
+        return TP_ERR_STOPPED;
     }
     
     //Return early if we have a reason to wait (i.e. not ready for motion)
+    int all_check = 1;
+
     for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
-        if (tpCheckAtSpeed(&tp[i], tc[i]) != TP_ERR_OK){
-            return TP_ERR_WAITING;
+        if (tpCheckAtSpeed(&tp[i], tc[i]) == TP_ERR_OK) {
+            all_check = 0;
         }
+    }
+
+    if (all_check) {
+
+        return TP_ERR_WAITING;
     }
     
     int res_activate[EMCMOT_MAX_CHANNELS]={0};

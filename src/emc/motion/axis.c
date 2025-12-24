@@ -616,7 +616,7 @@ void axis_check_constraints(double pos[], int failing_axes[])
     int axis_num;
     double eps = 1e-308;
 
-    for (axis_num = 0; axis_num < EMCMOT_MAX_AXIS; axis_num += 1) {
+    for (axis_num = 0; axis_num < 9; axis_num += 1) {
         double nl = axis_array[axis_num].min_pos_limit;
         double pl = axis_array[axis_num].max_pos_limit;
         failing_axes[axis_num] = 0;

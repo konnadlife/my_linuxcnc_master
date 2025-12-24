@@ -99,6 +99,7 @@ int Interp::check_g_codes(block_pointer block,   //!< pointer to a block to be c
       CHKS(((mode1 != G_5_2) && (mode1 != -1)), _("Between G5.2 and G5.3 codes, only additional G5.2 codes are allowed."));
   } else if (mode1 == G_5_2){
   } else if (mode1 == G_6_2){
+  } else if (mode1 == G_1_3){
   } else if (mode1 == G_1_5){
   } else if (mode0 == G_28_1 || mode0 == G_30_1) {
   } else if (mode0 == G_52) {

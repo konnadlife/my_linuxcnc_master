@@ -561,7 +561,11 @@ int tcGetPosReal(TC_STRUCT const ** const tc, int of_point, EmcPose * const pos)
             //         OO, MM, NN,
             //         pos);
             // }
-
+            if (of_point == TC_GET_PROGRESS) {
+                printf("xyz.x=%f\n", xyz.x);
+                fflush(stdout);
+            }
+            
             pmCartesianToEmcPoseMultyChannel(&xyz, &abc, &uvw, pos, i);
         }
     }

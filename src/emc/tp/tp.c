@@ -120,7 +120,7 @@ STATIC double estimateParabolicBlendPerformance(
 STATIC int tpCheckEndCondition(TP_STRUCT const * const tp, TC_STRUCT * const tc, TC_STRUCT const * const nexttc);
 
 STATIC int tpUpdateCycle(TP_STRUCT * const tp,
-        TC_STRUCT ** const tc, TC_STRUCT  ** const nexttc);
+        TC_STRUCT ** const tc, TC_STRUCT const ** const nexttc);
 
 STATIC int tpRunOptimization(TP_STRUCT * const tp);
 
@@ -293,8 +293,6 @@ STATIC inline double tpGetMaxTargetVel(TP_STRUCT const * const tp, TC_STRUCT con
 {
  
     double max_scale = emcmotConfig->maxFeedScale;
-    printf("tc is null=%d\n", tc == NULL);
-    fflush(stdout);
     if (tc->is_blending) {
         //KLUDGE: Don't allow feed override to keep blending from overruning max velocity
         max_scale = fmin(max_scale, 1.0);
@@ -313,8 +311,6 @@ STATIC inline double tpGetMaxTargetVel(TP_STRUCT const * const tp, TC_STRUCT con
         /*tc_debug_print("Cartesian velocity limit active\n");*/
         v_max_target = fmin(v_max_target, tp->vLimit);
     }
-    printf("v_max_target=%f\n", v_max_target);
-    fflush(stdout);
     return v_max_target;
 }
 
@@ -2380,11 +2376,16 @@ STATIC int tcUpdateDistFromAccel(TC_STRUCT * const tc, double acc, double vel_de
             tc->progress = tcGetTarget(tc,reverse_run);
         }
     } else {
+        printf("tc->currentvel: %fand tc->cycle_time: %f\n", tc->currentvel, tc->cycle_time);
+        fflush(stdout);
         double displacement = (v_next + tc->currentvel) * 0.5 * tc->cycle_time;
         // Account for reverse run (flip sign if need be)
         double disp_sign = reverse_run ? -1 : 1;
         tc->progress += (disp_sign * displacement);
+        // 打印progress到小数点后10位
 
+        printf("progress: %.10f\n", tc->progress);
+        fflush(stdout);
         //Progress has to be within the allowable range
         tc->progress = bisaturate(tc->progress, tcGetTarget(tc, TC_DIR_FORWARD), tcGetTarget(tc, TC_DIR_REVERSE));
     }
@@ -2502,7 +2503,6 @@ STATIC int tpCalculateRampAccel(TP_STRUCT const * const tp,
     tc_debug_print("using ramped acceleration\n");
     // displacement remaining in this segment
     double dx = tcGetDistanceToGo(tc, tp->reverse_run);
-
     if (!tc->blending_next) {
         tc->vel_at_blend_start = tc->currentvel;
     }
@@ -3111,8 +3111,6 @@ STATIC int tpDoParabolicBlending(TP_STRUCT * const tp, TC_STRUCT ** const tc,
 
     tc_debug_print("in DoParabolicBlend\n");
     tpUpdateBlend(tp,tc,nexttc);
-    printf("xyz.x=%f,xyz2.x=%f\n",tp[0].currentPos.tran.x,tp[1].currentPos.tran.x);
-    fflush(stdout);
     /* Status updates */
     //Decide which segment we're in depending on which is moving faster
     if(tc[0]->currentvel > nexttc[0]->currentvel) {
@@ -3141,15 +3139,17 @@ STATIC int tpDoParabolicBlending(TP_STRUCT * const tp, TC_STRUCT ** const tc,
  */
  // 将nexttc从TC_STRUCT const * const改成TC_STRUCT const **
 STATIC int tpUpdateCycle(TP_STRUCT * const tp,
-        TC_STRUCT ** const tc, TC_STRUCT ** const  nexttc) {
+        TC_STRUCT ** const tc, TC_STRUCT  const  ** nexttc) {
 
     //placeholders for position for this update
     EmcPose before;
-    int res_accel[EMCMOT_MAX_CHANNELS]={1};
+    int res_accel[EMCMOT_MAX_CHANNELS];
+    for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+        res_accel[i] = 1;
+    }
     double acc[EMCMOT_MAX_CHANNELS]={0.0}, vel_desired[EMCMOT_MAX_CHANNELS]={0.0};
     //Store the current position due to this TC
     tcGetPos(tc, &before);
-
     // Update the start velocity if we're not blending yet
     for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
         if (!tc[i]->blending_next) {
@@ -3165,6 +3165,7 @@ STATIC int tpUpdateCycle(TP_STRUCT * const tp,
         // Check the return in case the ramp calculation failed, fall back to trapezoidal
         if (res_accel[i] != TP_ERR_OK) {
             tpCalculateTrapezoidalAccel(&tp[i], tc[i], nexttc[i], &acc[i], &vel_desired[i]);
+
         }
         tcUpdateDistFromAccel(tc[i], acc[i], vel_desired[i], tp[i].reverse_run);
         tpDebugCycleInfo(&tp[i], tc[i], nexttc[i], acc[i]);
@@ -3463,8 +3464,6 @@ STATIC int tpHandleRegularCycle(TP_STRUCT * const tp,
         tc[i]->cycle_time = tp[i].cycleTime;
     }
     tpUpdateCycle(tp, tc, nexttc);
-    printf("xyz.x=%f,xyz2.x=%f\n",tp[0].currentPos.tran.x,tp[1].currentPos.tran.x);
-    fflush(stdout);
     /* Parabolic blending */
 
     double v_this[EMCMOT_MAX_CHANNELS] = {0.0}, v_next[EMCMOT_MAX_CHANNELS] = {0.0};
@@ -3473,11 +3472,9 @@ STATIC int tpHandleRegularCycle(TP_STRUCT * const tp,
     // cap the blend velocity at the current requested speed (factoring in feed override)
     for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
 
-        target_vel_this[i] = tpGetMaxTargetVel(&tp[i], tc[i]);
-        target_vel_next[i] = tpGetMaxTargetVel(&tp[i], nexttc[i]);
+        target_vel_this[i] = tpGetRealTargetVel(&tp[i], tc[i]);
+        target_vel_next[i] = tpGetRealTargetVel(&tp[i], nexttc[i]);
         tpComputeBlendVelocity(tc[i], nexttc[i], target_vel_this[i], target_vel_next[i], &v_this[i], &v_next[i], NULL);
-        printf("here2\n");
-        fflush(stdout);
         tc[i]->blend_vel = v_this[i];
         if (nexttc[i]) {
             nexttc[i]->blend_vel = v_next[i];
@@ -3497,8 +3494,6 @@ STATIC int tpHandleRegularCycle(TP_STRUCT * const tp,
         }
         tpUpdateMovementStatus(tp, tc);
     }
-    printf("here2\n");
-    fflush(stdout);
     return TP_ERR_OK;
 }
 
@@ -3526,12 +3521,6 @@ int tpRunCycle(TP_STRUCT * const tp, long period)
         tc[i] = tcqItem(&tp[i].queue, 0);
         nexttc[i] = tcqItem(&tp[i].queue, queue_dir_step[i] * 1);
     } 
-    printf(" tp[0].queue. _len=%d\n",tp[0].queue._len);
-    fflush(stdout);
-    printf("queue_dir_step[0]=%d\n",queue_dir_step[0]);
-    fflush(stdout);
-    printf("nexttc[0]isnull=%d\n",nexttc[0]==NULL);
-    fflush(stdout);
     
 
     //Set GUI status to "zero" state

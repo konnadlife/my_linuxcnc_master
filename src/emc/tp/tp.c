@@ -3515,8 +3515,6 @@ STATIC int tpHandleRegularCycle(TP_STRUCT * const tp,
 int tpRunCycle(TP_STRUCT * const tp, long period)
 {
     (void)period;
-    printf("tpaborting=%d and %d\n", tp[0].aborting, tp[1].aborting);
-    fflush(stdout);
     //Pointers to current and next trajectory component
     TC_STRUCT *tc[EMCMOT_MAX_CHANNELS];
     TC_STRUCT *nexttc[EMCMOT_MAX_CHANNELS];
@@ -3641,8 +3639,7 @@ int tpRunCycle(TP_STRUCT * const tp, long period)
     } else {
         tpHandleRegularCycle(tp, tc, nexttc);
     }
-    printf("tpaborting5=%d\n", tp[1].aborting);
-    fflush(stdout);
+
 #ifdef TC_DEBUG
     double mag;
     EmcPose disp;
@@ -3663,10 +3660,11 @@ int tpRunCycle(TP_STRUCT * const tp, long period)
     for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
         if (tc[i]->remove) {
             tpCompleteSegment(&tp[i], tc[i]);
+            printf("tc%d removed,aborting is %d\n,",i,tp[i].aborting);
+            fflush(stdout);
         }
     }
-    printf("tpaborting6=%d\n", tp[1].aborting);
-    fflush(stdout);
+
 
     return TP_ERR_OK;
 }

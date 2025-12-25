@@ -34,6 +34,11 @@ void emcPoseZero(EmcPose * const pos) {
     pos->u = 0.0;                    
     pos->v = 0.0;                    
     pos->w = 0.0;
+    
+    for (int i = 0; i < MAX_AXIS; i++) {
+        pos->extra_axis[i] = 0.0;
+    }
+
 }
 
 
@@ -52,8 +57,10 @@ int emcPoseAdd(EmcPose const * const p1, EmcPose const * const p2, EmcPose * con
     out->u = p1->u + p2->u;
     out->v = p1->v + p2->v;
     out->w = p1->w + p2->w;
-    for (int i = 0; i < MAX_AXIS; i++) {
-        out->extra_axis[i] = p1->extra_axis[i] + p2->extra_axis[i];
+    if (MAX_AXIS > 9) {
+        for (int i = 9; i < MAX_AXIS; i++) {
+            out->extra_axis[i] = p1->extra_axis[i] + p2->extra_axis[i];
+        }
     }
     return EMCPOSE_ERR_OK;
 }
@@ -73,6 +80,11 @@ int emcPoseSub(EmcPose const * const p1, EmcPose const * const p2, EmcPose * con
     out->u = p1->u - p2->u;
     out->v = p1->v - p2->v;
     out->w = p1->w - p2->w;
+    if (MAX_AXIS > 9) {
+        for (int i = 9; i < MAX_AXIS; i++) {
+            out->extra_axis[i] = p1->extra_axis[i] - p2->extra_axis[i];
+        }
+    }
     return EMCPOSE_ERR_OK;
 
 }

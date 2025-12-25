@@ -1064,8 +1064,6 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
 				issue_atspeed,
 				emcmotCommand->turn,
 				emcmotCommand->tag);
-		printf("res_addline = %d\n",res_addline);
-		fflush(stdout);
 		if (res_addline < 0) {
             reportError(_("can't add linear move at line %d, error code %d"),
                     emcmotCommand->id, res_addline);

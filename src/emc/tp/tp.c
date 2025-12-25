@@ -710,6 +710,8 @@ int tpSetCurrentPos(TP_STRUCT * const tp, EmcPose const * const pos)
 
     if (emcPoseValid(pos)) {
         tp->currentPos = *pos;
+        printf("X1=%f\n", tp->currentPos.tran2.x);
+        fflush(stdout);
         return TP_ERR_OK;
     } else {
         rtapi_print_msg(RTAPI_MSG_ERR, "Tried to set invalid pose in tpSetCurrentPos on id %d!"
@@ -731,6 +733,7 @@ int tpAddCurrentPos(TP_STRUCT * const tp, EmcPose const * const disp)
 
     if (emcPoseValid(disp)) {
         emcPoseSelfAdd(&tp->currentPos, disp);
+        
         return TP_ERR_OK;
     } else {
         rtapi_print_msg(RTAPI_MSG_ERR, "Tried to set invalid pose in tpAddCurrentPos on id %d!"
@@ -2690,6 +2693,8 @@ STATIC int tpUpdateMovementStatus(TP_STRUCT * const tp, TC_STRUCT const ** const
     // emcmotStatus->current_vel = tc->currentvel;
 
     emcPoseSub(&tc_pos, &tp->currentPos, &emcmotStatus->dtg);
+    printf("X3=%f\n",tp->currentPos.tran2.x);
+    fflush(stdout);
     return TP_ERR_OK;
 }
 
@@ -3359,7 +3364,12 @@ STATIC int tpCheckEndCondition(TP_STRUCT const * const tp, TC_STRUCT * const tc,
 STATIC int tpHandleSplitCycle(TP_STRUCT * const tp, TC_STRUCT ** const tc,
         TC_STRUCT ** const nexttc)
 {
-    if (tc[0]->remove) {
+    int remove_temp=1;
+    for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+        if (!tc[i]->remove)
+            remove_temp=0;
+    }
+    if (remove_temp) {
         //Don't need to update since this segment is flagged for removal
         return TP_ERR_NO_ACTION;
     }
@@ -3367,7 +3377,7 @@ STATIC int tpHandleSplitCycle(TP_STRUCT * const tp, TC_STRUCT ** const tc,
     //Pose data to calculate movement due to finishing current TC
     EmcPose before;
     TC_STRUCT *next2tc[EMCMOT_MAX_CHANNELS];
-    int queue_dir_step[EMCMOT_MAX_CHANNELS]={1};
+    int queue_dir_step[EMCMOT_MAX_CHANNELS];
     tcGetPos(tc, &before);
 
     tp_debug_print("tc id %d splitting\n",tc[0].id);
@@ -3393,12 +3403,18 @@ STATIC int tpHandleSplitCycle(TP_STRUCT * const tp, TC_STRUCT ** const tc,
 #endif
     for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
         tc[i]->remove = 1;
-
-        if (!nexttc[i]) {
-            tp_debug_print("no nexttc in split cycle\n");
-            return TP_ERR_OK;
+    }
+    int nexttc_temp=1;
+    for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+        if (nexttc[i]){
+            nexttc_temp = 0;
         }
-
+    }
+    if (nexttc_temp) {
+        tp_debug_print("no nexttc in split cycle\n");
+        return TP_ERR_OK;
+    }
+    for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
         switch (tc[i]->term_cond) {
             case TC_TERM_COND_TANGENT:
                 nexttc[i]->cycle_time = tp[i].cycleTime - tc[i]->cycle_time;
@@ -3433,20 +3449,31 @@ STATIC int tpHandleSplitCycle(TP_STRUCT * const tp, TC_STRUCT ** const tc,
         // FIXME redundant tangent check, refactor to switch
         if (tc[i]->cycle_time > nexttc[i]->cycle_time && tc[i]->term_cond == TC_TERM_COND_TANGENT) {
             //Majority of time spent in current segment
-            tpToggleDIOs(tc[i]);
-            temp=0;
-            
         } else {
-            tpToggleDIOs(nexttc[i]);
-            temp=1;
+            temp+=1;
         }
     }
-    if (!temp){
+    int half_channels = EMCMOT_MAX_CHANNELS / 2;
+    if (temp <= half_channels) {
+        for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+            tpToggleDIOs(tc[i]);
+        }
         tpUpdateMovementStatus(tp, tc);
     } else {
+        for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+            tpToggleDIOs(nexttc[i]);
+        }
         tpUpdateMovementStatus(tp, nexttc);
     }
-    
+    // 原始代码，理论上应该多通道各自单独考虑，但tpUpdateMovementStatus函数设定为了整体输入，不便更改
+    // if (tc->cycle_time > nexttc->cycle_time && tc->term_cond == TC_TERM_COND_TANGENT) {
+    //     //Majority of time spent in current segment
+    //     tpToggleDIOs(tc);
+    //     tpUpdateMovementStatus(tp, tc);
+    // } else {
+    //     tpToggleDIOs(nexttc);
+    //     tpUpdateMovementStatus(tp, nexttc);
+    // }
 
     return TP_ERR_OK;
 }
@@ -3634,6 +3661,8 @@ int tpRunCycle(TP_STRUCT * const tp, long period)
         tcClearFlags(nexttc[i]);
     }
     // Update the current tc
+    printf("tc[0]andtc[1]splitting %d %d\n",tc[0]->splitting,tc[1]->splitting);
+    fflush(stdout);
     if (tc[0]->splitting) {
         tpHandleSplitCycle(tp, tc, nexttc);
     } else {

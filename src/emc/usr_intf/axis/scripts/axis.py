@@ -80,7 +80,7 @@ if hal_present == 1:
     import hal
 
 import configparser
-
+linuxcnc.MAX_AXIS = 9
 cp = configparser.ConfigParser
 class AxisPreferences(cp):
     types = {

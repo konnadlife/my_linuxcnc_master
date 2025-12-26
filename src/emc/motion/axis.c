@@ -4,7 +4,7 @@
 #include "rtapi.h"
 #include "rtapi_math.h"
 #include "simple_tp.h"
-
+#include <stdio.h>
 typedef struct {
     double pos_cmd;                 /* commanded axis position */
     double teleop_vel_cmd;          /* commanded axis velocity */
@@ -615,12 +615,13 @@ void axis_check_constraints(double pos[], int failing_axes[])
 {
     int axis_num;
     double eps = 1e-308;
-
+    for (axis_num = 0; axis_num < EMCMOT_MAX_AXIS; axis_num += 1) {
+        failing_axes[axis_num] = 0;
+    }
     for (axis_num = 0; axis_num < 9; axis_num += 1) {
         double nl = axis_array[axis_num].min_pos_limit;
         double pl = axis_array[axis_num].max_pos_limit;
-        failing_axes[axis_num] = 0;
-
+        
         if (   (fabs(pos[axis_num]) < eps)
             && (fabs(axis_array[axis_num].min_pos_limit) < eps)
             && (fabs(axis_array[axis_num].max_pos_limit) < eps) ) {

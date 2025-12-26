@@ -19,7 +19,7 @@
 #include "rtapi_math.h"
 #include "rtapi_string.h"
 #include "kinematics.h"
-
+#include <stdio.h>
 /* Configuration constants */
 
 /* Kinematics parameters structure with initialization */
@@ -248,7 +248,8 @@ int kinematicsInverse(const EmcPose * pos,
             joints[i] += kin_params.K[i][j] * axes[j];
         }
     }
-    
+    printf("joint0 and pos0 are %f and %f\n", joints[0], pos->tran.x);
+    fflush(stdout);
     return 0; // success
 }
 
@@ -273,9 +274,9 @@ static void init_kinematics_params(void) {
     // K is 64x32, composed of two 32x32 identity matrices stacked vertically
     for (i = 0; i < EMCMOT_MAX_JOINTS; i++) {
         for (j = 0; j < EMCMOT_MAX_AXIS; j++) {
-            if ((i < 32 && i == j) || (i >= 32 && (i - 32) == j)) {
-                // Diagonal elements: first 32 rows and last 32 rows
-                kin_params.K[i][j] = 1.0;
+            if ((i < EMCMOT_MAX_AXIS && i == j) || (i >= EMCMOT_MAX_AXIS && (i - EMCMOT_MAX_AXIS) == j)) {
+                // Diagonal elements: first EMCMOT_MAX_AXIS rows and last EMCMOT_MAX_AXIS rows
+                kin_params.K[i][j] = 2.0;
             } else {
                 kin_params.K[i][j] = 0.0;
             }

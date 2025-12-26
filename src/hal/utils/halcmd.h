@@ -113,9 +113,9 @@ extern int halcmd_ncommands;
 extern FILE *halcmd_inifile;
 
 // #define MAX_TOK 32
-#define MAX_TOK 64
+#define MAX_TOK 72
 // #define MAX_CMD_LEN 1024
-#define MAX_CMD_LEN 2048
+#define MAX_CMD_LEN 3072
 #define MAX_EXPECTED_SIGS 999
 
 RTAPI_END_DECLS

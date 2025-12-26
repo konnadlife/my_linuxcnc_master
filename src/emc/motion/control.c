@@ -1389,6 +1389,9 @@ static void get_pos_cmds(long period)
 	    /* OUTPUT KINEMATICS - convert to joints in local array */
 	    result = kinematicsInverse(&emcmotStatus->carte_pos_cmd, positions,
 		&iflags, &fflags);
+
+        printf("positions[0]=%f\n", positions[0]);
+        fflush(stdout);
 	    if(result == 0)
 	    {
 		/* copy to joint structures and spline them up */
@@ -1427,7 +1430,7 @@ static void get_pos_cmds(long period)
 	    joint = &joints[joint_num];
 	    /* interpolate to get new position and velocity */
 	    joint->pos_cmd = cubicInterpolate(&(joint->cubic), 0, &(joint->vel_cmd), &(joint->acc_cmd), 0);
-	}
+	}   
 	/* report motion status */
 	SET_MOTION_INPOS_FLAG(0);
     int temp1 = 1;

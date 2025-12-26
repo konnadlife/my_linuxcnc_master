@@ -147,8 +147,8 @@ int ini_hal_init(int numjoints)
         hal_exit(comp_id);
         return -1;
     }
-
     for (int idx = 0; idx < numjoints; idx++) {
+
         MAKE_FLOAT_PIN_IDX(joint_backlash,backlash,HAL_IN,idx);
         MAKE_FLOAT_PIN_IDX(joint_ferror,ferror,HAL_IN,idx);
         MAKE_FLOAT_PIN_IDX(joint_min_ferror,min_ferror,HAL_IN,idx);
@@ -169,7 +169,7 @@ int ini_hal_init(int numjoints)
     // }
     // MAX_AXIS有关改动
     for (int idx = 0; idx < EMCMOT_MAX_AXIS; idx++) {
-        char name[32];
+        char name[36];
 
         snprintf(name, sizeof(name), "AXIS%d.min_limit", idx);
         retval = hal_pin_float_newf(HAL_IN, &the_inihal_data->axis_min_limit[idx], comp_id, "%s", name);

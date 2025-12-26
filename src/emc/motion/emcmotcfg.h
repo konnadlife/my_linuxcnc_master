@@ -22,7 +22,7 @@
    since it sets array sizes, etc. */
 
 // total number of joints available (kinematics_joints + extra_joints)
-#define EMCMOT_MAX_JOINTS 64
+#define EMCMOT_MAX_JOINTS 72
 
 // number of extra joints (NOT used in kinematics calculations):
 #define EMCMOT_MAX_EXTRAJOINTS EMCMOT_MAX_JOINTS

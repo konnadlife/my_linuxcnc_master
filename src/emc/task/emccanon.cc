@@ -50,6 +50,7 @@
 
 #include "config.h"
 #include <iterator>
+#include <linux/limits.h>
 #include <stdio.h>
 #include <stdarg.h>
 #include <math.h>
@@ -764,7 +765,8 @@ static void applyMinDisplacement(double &dx,
     if(!axis_valid(7) || dv < tiny_linear) dv = 0.0;
     if(!axis_valid(8) || dw < tiny_linear) dw = 0.0;
     for (int i = 0; i < MAX_AXIS; i++) {
-        if(!axis_valid(i) || dextra_axis[i] < tiny_linear) dextra_axis[i] = 0.0;
+        // if(!axis_valid(i) || dextra_axis[i] < tiny_linear) dextra_axis[i] = 0.0;
+        if(dextra_axis[i] < tiny_linear) dextra_axis[i] = 0.0;
     }
 }
 
@@ -891,8 +893,8 @@ static AccelData getStraightAcceleration(double x, double y, double z,
 {
     double dx, dy, dz, du, dv, dw, da, db, dc;
     double tx, ty, tz, tu, tv, tw, ta, tb, tc;
-    double dextra[MAX_AXIS];
-    double textra[MAX_AXIS];
+    double dextra[MAX_AXIS]={0};
+    double textra[MAX_AXIS]={0};
     AccelData out;
 
     out.acc = 0.0; // if a move to nowhere
@@ -948,7 +950,7 @@ static AccelData getStraightAcceleration(double x, double y, double z,
 	tv = dv? (dv / FROM_EXT_LEN(emcAxisGetMaxAcceleration(7))): 0.0;
 	tw = dw? (dw / FROM_EXT_LEN(emcAxisGetMaxAcceleration(8))): 0.0;
     for (int i = 0; i < MAX_AXIS; i++) {
-        textra[i] = dextra[i]? (dextra[i] / FROM_EXT_LEN(emcAxisGetMaxAcceleration(i))): 0.0;
+        textra[i] = dextra[i]? (dextra[i] / FROM_EXT_LEN(emcAxisGetMaxAcceleration(0))): 0.0;
     }
         out.tmax = std::max({tx, ty ,tz});
         out.tmax = std::max({tu, tv, tw, out.tmax});
@@ -961,8 +963,8 @@ static AccelData getStraightAcceleration(double x, double y, double z,
             out.dtot = sqrt(du * du + dv * dv + dw * dw);
         // 新增
         else{
-            const int axis_linear[3] = {17, 26, 29};
-            for (int i = 0; i <3; i++) {
+            const int axis_linear[6] = {29,26, 17,23, 32,14};
+            for (int i = 0; i <6; i++) {
                 if (dextra[axis_linear[i]] || dextra[axis_linear[i]+1] || dextra[axis_linear[i]+2]) {
                     out.dtot = sqrt(dextra[axis_linear[i]] * dextra[axis_linear[i]] + dextra[axis_linear[i]+1] * dextra[axis_linear[i]+1] + dextra[axis_linear[i]+2] * dextra[axis_linear[i]+2]);
                     break;
@@ -998,7 +1000,7 @@ static AccelData getStraightAcceleration(double x, double y, double z,
 	tv = dv? (dv / FROM_EXT_LEN(emcAxisGetMaxAcceleration(7))): 0.0;
 	tw = dw? (dw / FROM_EXT_LEN(emcAxisGetMaxAcceleration(8))): 0.0;
     for (int i = 0; i < MAX_AXIS; i++) {
-        textra[i] = dextra[i]? (dextra[i] / FROM_EXT_LEN(emcAxisGetMaxAcceleration(i))): 0.0;
+        textra[i] = dextra[i]? (dextra[i] / FROM_EXT_LEN(emcAxisGetMaxAcceleration(0))): 0.0;
     }
         out.tmax = std::max({tx, ty, tz,
                     ta, tb, tc,
@@ -1020,12 +1022,14 @@ static AccelData getStraightAcceleration(double x, double y, double z,
         else if (du || dv || dw)
             out.dtot = sqrt(du * du + dv * dv + dw * dw);
         // 新增
-        else if (dextra[20]) /*OO*/ 
-        {
-            out.dtot = sqrt(dextra[20] * dextra[20]);
-        }
-        else if (dextra[29] || dextra[29+1] || dextra[29+2]) /*xyz1*/{
-            out.dtot = sqrt(dextra[29] * dextra[29] + dextra[29+1] * dextra[29+1] + dextra[29+2] * dextra[29+2]);
+        else{
+            const int axis_linear[6] = {29,26, 17,23, 32,14};
+            for (int i = 0; i <6; i++) {
+                if (dextra[axis_linear[i]] || dextra[axis_linear[i]+1] || dextra[axis_linear[i]+2]) {
+                    out.dtot = sqrt(dextra[axis_linear[i]] * dextra[axis_linear[i]] + dextra[axis_linear[i]+1] * dextra[axis_linear[i]+1] + dextra[axis_linear[i]+2] * dextra[axis_linear[i]+2]);
+                    break;
+                }
+            }
         }
 
 	if (out.tmax > 0.0) {
@@ -1177,9 +1181,9 @@ static VelData getStraightVelocity(double x, double y, double z,
                            double u, double v, double w,double extra_axis[MAX_AXIS])
 {
     double dx, dy, dz, da, db, dc, du, dv, dw;
-    double dextra[MAX_AXIS];
+    double dextra[MAX_AXIS]={0};
     double tx, ty, tz, ta, tb, tc, tu, tv, tw;
-    double textra[MAX_AXIS];
+    double textra[MAX_AXIS]={0};
     VelData out;
 
 /* If we get a move to nowhere (!canon.cartesian_move && !canon.angular_move)
@@ -1203,7 +1207,8 @@ static VelData getStraightVelocity(double x, double y, double z,
         dextra[i] = fabs(extra_axis[i] - canon.endPoint.extra_axis[i]);
     }
     applyMinDisplacement(dx, dy, dz, da, db, dc, du, dv, dw, dextra);
-
+    printf("Dx=%f.DXX=%f\n",dx,dextra[29]);
+    fflush(stdout);
     if(debug_velacc) 
         printf("getStraightVelocity dx %g dy %g dz %g da %g db %g dc %g du %g dv %g dw %g\n",
                dx, dy, dz, da, db, dc, du, dv, dw);
@@ -1238,7 +1243,8 @@ static VelData getStraightVelocity(double x, double y, double z,
 	tv = dv? fabs(dv / FROM_EXT_LEN(emcAxisGetMaxVelocity(7))): 0.0;
 	tw = dw? fabs(dw / FROM_EXT_LEN(emcAxisGetMaxVelocity(8))): 0.0;
     for (int i = 0; i < MAX_AXIS; i++) {
-        textra[i] = dextra[i]? fabs(dextra[i] / FROM_EXT_LEN(emcAxisGetMaxVelocity(i))): 0.0;
+        // textra[i] = dextra[i]? fabs(dextra[i] / FROM_EXT_LEN(emcAxisGetMaxVelocity(i))): 0.0;
+        textra[i] = dextra[i]? fabs(dextra[i] / FROM_EXT_LEN(emcAxisGetMaxVelocity(0))): 0.0;
     }
         out.tmax = std::max({tx, ty ,tz});
         out.tmax = std::max({tu, tv, tw, out.tmax});
@@ -1252,8 +1258,8 @@ static VelData getStraightVelocity(double x, double y, double z,
             out.dtot = sqrt(du * du + dv * dv + dw * dw);
         // 新增
         else{
-            const int axis_linear[3] = {17, 26, 29};
-            for (int i = 0; i <3; i++) {
+            const int axis_linear[6] = {29,26, 17,23, 32,14};
+            for (int i = 0; i <6; i++) {
                 if (dextra[axis_linear[i]] || dextra[axis_linear[i]+1] || dextra[axis_linear[i]+2]) {
                     out.dtot = sqrt(dextra[axis_linear[i]] * dextra[axis_linear[i]] + dextra[axis_linear[i]+1] * dextra[axis_linear[i]+1] + dextra[axis_linear[i]+2] * dextra[axis_linear[i]+2]);
                     break;
@@ -1267,7 +1273,7 @@ static VelData getStraightVelocity(double x, double y, double z,
         }
     }
     // Pure angular move:
-    else if (!canon.cartesian_move && canon.angular_move) {
+    else if (!canon.cartesian_move  && canon.angular_move) {
 	ta = da? fabs(da / FROM_EXT_ANG(emcAxisGetMaxVelocity(3))): 0.0;
 	tb = db? fabs(db / FROM_EXT_ANG(emcAxisGetMaxVelocity(4))): 0.0;
 	tc = dc? fabs(dc / FROM_EXT_ANG(emcAxisGetMaxVelocity(5))): 0.0;
@@ -1281,7 +1287,7 @@ static VelData getStraightVelocity(double x, double y, double z,
 	}
     }
     // Combination angular and linear move:
-    else if (canon.cartesian_move && canon.angular_move) {
+    else if (canon.cartesian_move  && canon.angular_move) {
 	tx = dx? fabs(dx / FROM_EXT_LEN(emcAxisGetMaxVelocity(0))): 0.0;
 	ty = dy? fabs(dy / FROM_EXT_LEN(emcAxisGetMaxVelocity(1))): 0.0;
 	tz = dz? fabs(dz / FROM_EXT_LEN(emcAxisGetMaxVelocity(2))): 0.0;
@@ -1292,7 +1298,7 @@ static VelData getStraightVelocity(double x, double y, double z,
 	tv = dv? fabs(dv / FROM_EXT_LEN(emcAxisGetMaxVelocity(7))): 0.0;
 	tw = dw? fabs(dw / FROM_EXT_LEN(emcAxisGetMaxVelocity(8))): 0.0;
     for (int i = 0; i < MAX_AXIS; i++) {
-        textra[i] = dextra[i]? fabs(dextra[i] / FROM_EXT_LEN(emcAxisGetMaxVelocity(i))): 0.0;
+        textra[i] = dextra[i]? fabs(dextra[i] / FROM_EXT_LEN(emcAxisGetMaxVelocity(0))): 0.0;
     }
         out.tmax = std::max({tx, ty, tz,
                     ta, tb, tc,
@@ -1315,21 +1321,24 @@ static VelData getStraightVelocity(double x, double y, double z,
         else if(du || dv || dw)
             out.dtot = sqrt(du * du + dv * dv + dw * dw);
         // 新增
-        // 新增
-        else if (dextra[20]) /*OO*/ 
-        {
-            out.dtot = sqrt(dextra[20] * dextra[20]);
+        else{
+            const int axis_linear[6] = {29,26, 17,23, 32,14};
+            for (int i = 0; i <6; i++) {
+                if (dextra[axis_linear[i]] || dextra[axis_linear[i]+1] || dextra[axis_linear[i]+2]) {
+                    out.dtot = sqrt(dextra[axis_linear[i]] * dextra[axis_linear[i]] + dextra[axis_linear[i]+1] * dextra[axis_linear[i]+1] + dextra[axis_linear[i]+2] * dextra[axis_linear[i]+2]);
+                    break;
+                }
+            }
         }
-        else if (dextra[29] || dextra[29+1] || dextra[29+2]) /*xyz1*/{
-            out.dtot = sqrt(dextra[29] * dextra[29] + dextra[29+1] * dextra[29+1] + dextra[29+2] * dextra[29+2]);
-        }
-
+        
         if (out.tmax <= 0.0) {
             out.vel = canon.linearFeedRate;
         } else {
             out.vel = out.dtot / out.tmax;
         }
     }
+    printf("out.tmax=%f,out.dtot=%f\n",out.tmax,out.dtot);
+        fflush(stdout);
     if(debug_velacc) 
         printf("cartesian %d ang %d vel %g\n", canon.cartesian_move, canon.angular_move, out.vel);
     return out;
@@ -1365,7 +1374,6 @@ static void drop_segments(void) {
 
 static void flush_segments(void) {
     if(chained_points.empty()) return;
-
     struct pt &pos = chained_points.back();
 
     double x = pos.x, y = pos.y, z = pos.z;
@@ -1382,6 +1390,7 @@ static void flush_segments(void) {
 
     VelData linedata = getStraightVelocity(x, y, z, a, b, c, u, v, w, extra_axis);
     double vel = linedata.vel;
+
 
     if (canon.cartesian_move && !canon.angular_move) {
         if (vel > canon.linearFeedRate) {
@@ -1426,8 +1435,11 @@ static void flush_segments(void) {
 
     linearMoveMsg->type = EMC_MOTION_TYPE_FEED;
     linearMoveMsg->indexer_jnum = -1;
+        printf("vel=%f,acc=%f\n",vel,acc);
+    fflush(stdout);
     if ((vel && acc) || canon.spindle[canon.spindle_num].synched) {
         interp_list.set_line_number(line_no);
+
         tag_and_send(std::move(linearMoveMsg), pos.tag);
     }
     canonUpdateEndPoint(x, y, z, a, b, c, u, v, w, extra_axis);
@@ -1561,7 +1573,6 @@ see_segment(int line_number,int move_mode,
     bool changed_uvw = (u != canon.endPoint.u)
         || (v != canon.endPoint.v)
         || (w != canon.endPoint.w);
-    
     if(!chained_points.empty() && !linkable(x, y, z, a, b, c, u, v, w, extra_axis)) {
         flush_segments();
     }
@@ -1679,7 +1690,6 @@ void STRAIGHT_FEED(int line_number, double x, double y, double z, double a, doub
 {
     //EMC_TRAJ_LINEAR_MOVE linearMoveMsg;
     //linearMoveMsg.feed_mode = canon.feed_mode;
-
     from_prog(x,y,z,a,b,c,u,v,w);
     rotate_and_offset_pos(x,y,z,a,b,c,u,v,w);
     see_segment(line_number, _tag, x, y, z, a, b, c, u, v, w);
@@ -1691,8 +1701,9 @@ void STRAIGHT_FEED(int line_number,int move_mode, double x, double y, double z, 
     //linearMoveMsg.feed_mode = canon.feed_mode;
     // 在函数内部创建 extra_axis 副本
     double extra_axis_copy[MAX_AXIS];
-    for (int i = 0; i < MAX_AXIS; ++i)
+    for (int i = 0; i < MAX_AXIS; ++i){
         extra_axis_copy[i] = extra_axis[i];
+    }
     from_prog(x,y,z,a,b,c,u,v,w,extra_axis_copy);
     rotate_and_offset_pos(x,y,z,a,b,c,u,v,w,extra_axis_copy);
     see_segment(line_number,move_mode, _tag, x, y, z, a, b, c, u, v, w, extra_axis_copy);

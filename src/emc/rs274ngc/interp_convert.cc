@@ -4646,7 +4646,7 @@ int Interp::convert_motion(int motion,   //!< g_code for a line, arc, canned cyc
     else if (bi) {anum = 4; jnum = settings->b_indexer_jnum;}
     else if (ci) {anum = 5; jnum = settings->c_indexer_jnum;}
     CHP(convert_straight_indexer(anum, jnum, block, settings));
-  } else if ((motion == G_0) || (motion == G_1) || (motion == G_33) || (motion == G_33_1) || (motion == G_76) || (motion == G_1_5) || (motion == G_1_3)) {
+  } else if ((motion == G_0) || (motion == G_1) || (motion == G_33) || (motion == G_33_1) || (motion == G_76) || (motion == G_1_5) || (motion == G_1_3) || (motion == G_1_1) || (motion == G_1_2) || (motion == G_1_4)) {
     CHP(convert_straight(motion, block, settings));
   } else if ((motion == G_3) || (motion == G_2)) {
     CHP(convert_arc(motion, block, settings));

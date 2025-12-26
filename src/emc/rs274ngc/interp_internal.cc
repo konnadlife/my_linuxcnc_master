@@ -148,6 +148,7 @@ int Interp::enhance_block(block_pointer block,   //!< pointer to a block to be c
                          setup_pointer settings)        //!< pointer to machine settings
 {
   int axis_flag;
+  int axis_flag_old;
   int ijk_flag;
   int polar_flag;
   int mode_zero_covets_axes;
@@ -161,12 +162,20 @@ int Interp::enhance_block(block_pointer block,   //!< pointer to a block to be c
       CHKS(((block->x_flag)), _("Cannot specify both polar coordinate and X word"));
       CHKS(((block->y_flag)), _("Cannot specify both polar coordinate and Y word"));
   }
-
-  axis_flag = ((block->x_flag) || (block->y_flag) ||
+  //新增
+  axis_flag = 0;
+  for (int i = 0; i < MAX_AXIS; i++) {
+      if (block->axis_flag[i]) {
+          axis_flag = 1;
+          break;
+      }
+  }
+  axis_flag_old = ((block->x_flag) || (block->y_flag) ||
                (block->z_flag) || (block->a_flag) ||
                (block->b_flag) || (block->c_flag) ||
                (block->u_flag) || (block->v_flag) ||
                (block->w_flag));
+  axis_flag = axis_flag || axis_flag_old;
   polar_flag = (block->radius_flag) || (block->theta_flag);
   ijk_flag = ((block->i_flag) || (block->j_flag) ||
               (block->k_flag));
@@ -186,7 +195,8 @@ int Interp::enhance_block(block_pointer block,   //!< pointer to a block to be c
     } else {
       CHKS(mode_zero_covets_axes, NCE_CANNOT_USE_TWO_G_CODES_THAT_BOTH_USE_AXIS_VALUES);
       CHKS(((!axis_flag && !polar_flag) &&
-            mode1 != G_0 && mode1 != G_1 &&
+            mode1 != G_0 && mode1 != G_1 && mode1 != G_1_1 &&
+            mode1 != G_1_2 && mode1 != G_1_3 && mode1 != G_1_4 && mode1 != G_1_5 &&
             mode1 != G_2 && mode1 != G_3 && 
             mode1 != G_5_2 &&
             mode1 != G_6_2 &&

@@ -3116,16 +3116,36 @@ STATIC int tpDoParabolicBlending(TP_STRUCT * const tp, TC_STRUCT ** const tc,
 
     tc_debug_print("in DoParabolicBlend\n");
     tpUpdateBlend(tp,tc,nexttc);
+    TC_STRUCT *temp_tc[EMCMOT_MAX_CHANNELS];
+    for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+
+        if (!tc[i]) {
+            temp_tc[i] = NULL;
+            continue;
+        }
+
+        if (!nexttc[i]) {
+            temp_tc[i] = tc[i];
+        }
+        else if (tc[0]->currentvel > nexttc[0]->currentvel) {
+            temp_tc[i] = tc[i];
+        }
+        else {
+            tpToggleDIOs(nexttc[i]);
+            temp_tc[i] = nexttc[i];
+        }
+    }
+    tpUpdateMovementStatus(tp, temp_tc);
     /* Status updates */
     //Decide which segment we're in depending on which is moving faster
-    if(tc[0]->currentvel > nexttc[0]->currentvel) {
-        tpUpdateMovementStatus(tp, tc);
-    } else {
-        for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
-            tpToggleDIOs(nexttc[i]);
-        }
-        tpUpdateMovementStatus(tp, nexttc);
-    }
+    // if(tc[0]->currentvel > nexttc[0]->currentvel) {
+    //     tpUpdateMovementStatus(tp, tc);
+    // } else {
+    //     for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+    //         tpToggleDIOs(nexttc[i]);
+    //     }
+    //     tpUpdateMovementStatus(tp, nexttc);
+    // }
 #ifdef TP_SHOW_BLENDS
     // hack to show blends in axis
     tp->motionType = 0;
@@ -3443,28 +3463,52 @@ STATIC int tpHandleSplitCycle(TP_STRUCT * const tp, TC_STRUCT ** const tc,
     
 
     tpUpdateCycle(tp, nexttc, next2tc);
-    int temp=0;
+    // int temp=0;
+    // for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+    //     // Update status for the split portion
+    //     // FIXME redundant tangent check, refactor to switch
+    //     if (tc[i]->cycle_time > nexttc[i]->cycle_time && tc[i]->term_cond == TC_TERM_COND_TANGENT) {
+    //         //Majority of time spent in current segment
+    //     } else {
+    //         temp+=1;
+    //     }
+    // }
+    // int half_channels = EMCMOT_MAX_CHANNELS / 2;
+    // if (temp <= half_channels) {
+    //     for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+    //         tpToggleDIOs(tc[i]);
+    //     }
+    //     tpUpdateMovementStatus(tp, tc);
+    // } else {
+    //     for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+    //         tpToggleDIOs(nexttc[i]);
+    //     }
+    //     tpUpdateMovementStatus(tp, nexttc);
+    // }
+    TC_STRUCT *temp_tc[EMCMOT_MAX_CHANNELS];
+
     for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
-        // Update status for the split portion
-        // FIXME redundant tangent check, refactor to switch
-        if (tc[i]->cycle_time > nexttc[i]->cycle_time && tc[i]->term_cond == TC_TERM_COND_TANGENT) {
-            //Majority of time spent in current segment
-        } else {
-            temp+=1;
+
+        if (!tc[i]) {
+            temp_tc[i] = NULL;
+            continue;
         }
-    }
-    int half_channels = EMCMOT_MAX_CHANNELS / 2;
-    if (temp <= half_channels) {
-        for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+
+        if (!nexttc[i]) {
+            temp_tc[i] = tc[i];
+        }
+        else if (tc[i]->term_cond == TC_TERM_COND_TANGENT &&
+                tc[i]->cycle_time > nexttc[i]->cycle_time) {
             tpToggleDIOs(tc[i]);
+            temp_tc[i] = tc[i];
         }
-        tpUpdateMovementStatus(tp, tc);
-    } else {
-        for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+        else {
             tpToggleDIOs(nexttc[i]);
+            temp_tc[i] = nexttc[i];
         }
-        tpUpdateMovementStatus(tp, nexttc);
     }
+    tpUpdateMovementStatus(tp, temp_tc);
+
     // 原始代码，理论上应该多通道各自单独考虑，但tpUpdateMovementStatus函数设定为了整体输入，不便更改
     // if (tc->cycle_time > nexttc->cycle_time && tc->term_cond == TC_TERM_COND_TANGENT) {
     //     //Majority of time spent in current segment
@@ -3663,7 +3707,13 @@ int tpRunCycle(TP_STRUCT * const tp, long period)
     // Update the current tc
     printf("tc[0]andtc[1]splitting %d %d\n",tc[0]->splitting,tc[1]->splitting);
     fflush(stdout);
-    if (tc[0]->splitting) {
+    int split_temp=1;;
+    for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+        if (!tc[i]->splitting) {
+            split_temp = 0;
+        }
+    }
+    if (split_temp) {
         tpHandleSplitCycle(tp, tc, nexttc);
     } else {
         tpHandleRegularCycle(tp, tc, nexttc);

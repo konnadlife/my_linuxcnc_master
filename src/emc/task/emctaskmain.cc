@@ -595,7 +595,8 @@ interpret_again:
 						       emcStatus->motion.traj.actualPosition.c,
 						       emcStatus->motion.traj.actualPosition.u,
 						       emcStatus->motion.traj.actualPosition.v,
-						       emcStatus->motion.traj.actualPosition.w);
+						       emcStatus->motion.traj.actualPosition.w,
+						       emcStatus->motion.traj.actualPosition.extra_axis);
 
 				if ((emcStatus->task.readLine + 1 == programStartLine)  &&
 				    (emcTaskPlanLevel() == 0))  {
@@ -2610,6 +2611,7 @@ static int emcTaskExecute(void)
 		// it
 		if (0 != emcTaskCommand) {
 		    emcTaskEager = 1;
+			rcs_print("emcTaskEager: %d \n", emcTaskEager);
 		    emcStatus->task.currentLine = interp_list.get_line_number();
 		    emcStatus->task.callLevel = emcTaskPlanLevel();
 		    // and set it for all subsystems which use queued ids
@@ -3570,6 +3572,7 @@ int main(int argc, char *argv[])
 	} else {
 	    timer->wait();
 	}
+	
 	task_methods->run();
     }
     // end of while (! done)

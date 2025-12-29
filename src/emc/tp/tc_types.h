@@ -82,16 +82,21 @@ typedef struct {
     PmSingleLine OO; // 单轴表示回转角度，结构体是新增的
     PmSingleLine MM; // 单轴表示小车1位置
     PmSingleLine NN; // 单轴表示小车2位置
-    int is_extra_on; // 是否启用额外轴
     PmSingleLine LL;
     PmSingleLine PP;
     PmSingleLine QQ;
     PmSingleLine RR;
     PmSingleLine SS;
     PmSingleLine TT;
+    int is_extra_on;
     // PmCartLine extra[((32-9)+3-1)/3]; // 支持最多 32轴（9+8*3=33）
     // int extraCount;      // 实际使用的额外组数
 } PmLine32;
+typedef struct {
+    PmCartLine xyz[EMCMOT_MAX_CHANNELS]; // 第一个位置
+    PmCartLine abc[EMCMOT_MAX_CHANNELS];
+    PmCartLine uvw[EMCMOT_MAX_CHANNELS];
+} PmLine36;
 typedef struct {
     PmCartLine xyz; // 第一个落纱点位置
     PmCartLine abc;
@@ -165,9 +170,12 @@ typedef struct {
     union {                 // describes the segment's start and end positions
         PmLine9 line;
         PmLine32 line32;
+        PmLine36 line36;
         PmCircle9 circle;
         PmRigidTap rigidtap;
         Arc9 arc;
+        int is_32_on;
+        int is_36_on;
     } coords;
 
     int motion_type;       // TC_LINEAR (coords.line) or

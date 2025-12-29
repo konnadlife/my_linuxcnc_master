@@ -2098,19 +2098,64 @@ int tpAddLine(TP_STRUCT * const tp, EmcPose end,int move_mode, int canon_motion_
                 vel,
                 ini_maxvel,
                 acc);
+    }
                 // Setup line geometry
-        if (move_mode == 5)
-        {
-            pmLine32Init(&tc[i].coords.line32,
-                    &tp[0].goalPos,
-                    &end,move_mode,i);
-            tc[i].target = pmLine9ExtraTarget(&tc[i].coords.line32);
-        } else {
+    if (move_mode == 5)
+    {   
+        tc[0].coords.is_32_on = 1;
+        pmLine32Init(&tc[0].coords.line32,
+                &tp[0].goalPos,
+                &end);
+        tc[0].target = pmLine9ExtraTarget(&tc[0].coords.line32);
+    } else if (move_mode == 3){
+        for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
             pmLine9Init(&tc[i].coords.line,
-                    &tp[0].goalPos,
-                    &end,move_mode,i); 
-            tc[i].target = pmLine9Target(&tc[i].coords.line);
+                &tp[0].goalPos,
+                &end,i); 
+        tc[i].target = pmLine9Target(&tc[i].coords.line);
         }
+    } else if (move_mode == 0){
+        // tc[0].coords.is_36_on = 1;
+        // pmLine36init(&tc[0].coords.line36,
+        //         &tp[0].goalPos,
+        //         &end);
+        // tc[0].target = pmLine36Target(&tc[0].coords.line36);
+        int temp_for_target = 1;
+        for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+            pmLine9Init(&tc[i].coords.line,
+                &tp[0].goalPos,
+                &end,i); 
+        }
+        for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+            if(!tc[i].coords.line.xyz.tmag_zero){
+                tc[0].target = tc[i].coords.line.xyz.tmag;
+                temp_for_target = 0;
+            }
+        }
+        if (temp_for_target){
+            for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+                if(!tc[i].coords.line.uvw.tmag_zero){
+                    tc[0].target = tc[i].coords.line.uvw.tmag;
+                    temp_for_target = 0;
+                }
+            }
+        }
+        if (temp_for_target){
+            for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+                if(!tc[i].coords.line.abc.tmag_zero){
+                    tc[0].target = tc[i].coords.line.abc.tmag;
+                    temp_for_target = 0;
+                }
+            }
+        }
+        if (temp_for_target){
+            tc[0].target = 0.0;
+        }
+        for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+            tc[i].target = tc[0].target;
+        }
+    } else {
+        return TP_ERR_FAIL;
     }
     int zerp_length_flag = 1;
     for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {

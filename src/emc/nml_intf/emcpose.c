@@ -127,7 +127,7 @@ int emcPoseToPmCartesian(EmcPose const * const pose,
 }
 // 新增
 int emcPoseToPmCartesianMultyChannel(EmcPose const * const pose,
-        PmCartesian * const xyz, PmCartesian * const abc, PmCartesian * const uvw,int move_mode,int channel_id)
+        PmCartesian * const xyz, PmCartesian * const abc, PmCartesian * const uvw,int channel_id)
 {
     #ifdef EMCPOSE_PEDANTIC
     if (!pose) {

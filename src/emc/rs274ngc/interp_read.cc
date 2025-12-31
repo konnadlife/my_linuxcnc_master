@@ -506,11 +506,11 @@ int Interp::read_f(char *line,   //!< string: line of RS274 code being processed
 
   CHKS((line[*counter] != 'f'), NCE_BUG_FUNCTION_SHOULD_NOT_HAVE_BEEN_CALLED);
   *counter = (*counter + 1);
-  CHKS((block->f_flag), NCE_MULTIPLE_F_WORDS_ON_ONE_LINE);
+  CHKS((block->f_flag[0]), NCE_MULTIPLE_F_WORDS_ON_ONE_LINE);
   CHP(read_real_value(line, counter, &value, parameters));
   CHKS((value < 0.0), NCE_NEGATIVE_F_WORD_USED);
-  block->f_number = value;
-  block->f_flag = true;
+  block->f_number[0] = value;
+  block->f_flag[0] = true;
   return INTERP_OK;
 }
 
@@ -1212,47 +1212,85 @@ int Interp::read_one_item(
   letter = line[*counter];      /* check if in array range */
   CHKS(((letter < ' ') || (letter > 'z')),
 	_("Bad character1 '\\%03o' used"), (unsigned char)letter);
-  //新增：处理双字母轴的逻辑
-  {
-        // guard: 确保不会越界访问 line[*counter + 1]
+  /* =========================
+     * 1. 双字母进给 FA/FB/FC/FD
+     * ========================= */
+    {
+        if (line[*counter] != '\0' && line[*counter + 1] != '\0') {
+            char c0 = static_cast<char>(tolower(line[*counter]));
+            char c1 = static_cast<char>(tolower(line[*counter + 1]));
+
+            // 只处理 F*
+            if (c0 == 'f' && isalpha(static_cast<unsigned char>(c1))) {
+                std::string token;
+                token.push_back('f');
+                token.push_back(c1);
+
+                auto it = feed_name_to_index.find(token);
+                if (it != feed_name_to_index.end()) {
+                    int feed_slot = it->second + 1; // [1]~[4]
+                    double value;
+
+                    // 吃掉 "fa"
+                    *counter += 2;
+
+                    // 重复进给检查
+                    CHKS(block->f_flag[feed_slot],
+                         NCE_MULTIPLE_F_WORDS_ON_ONE_LINE);
+
+                    // 解析数值
+                    CHP(read_real_value(line, counter, &value, parameters));
+
+                    // 写入 block
+                    block->f_flag[feed_slot] = true;
+                    block->f_number[feed_slot] = value;
+                    std::cout<<"Debug: Parsed feed " << feed_slot << " with value " << value << std::endl;
+                    block->is_external_feed = true; // 如果你有这个标志
+
+                    return INTERP_OK;
+                }
+            }
+        }
+    }
+
+    /* =========================
+     * 2. 双字母轴 AA / BB / ...
+     * ========================= */
+    {
         if (line[*counter] != '\0' && line[*counter + 1] != '\0') {
             char c1 = static_cast<char>(tolower(line[*counter]));
             char c2 = static_cast<char>(tolower(line[*counter + 1]));
 
-            // 只考虑字母字母的双字母组合（例如 "AA" -> 'a','a'）
-            if (isalpha(static_cast<unsigned char>(c1)) && isalpha(static_cast<unsigned char>(c2))) {
+            if (isalpha(static_cast<unsigned char>(c1)) &&
+                isalpha(static_cast<unsigned char>(c2))) {
+
                 std::string token;
                 token.push_back(c1);
                 token.push_back(c2);
 
-                // 假设 axis_name_to_index 是一个全局或成员映射
                 auto it = axis_name_to_index.find(token);
                 if (it != axis_name_to_index.end()) {
-                    int axis = it->second; // axis index in axis_number[]
+                    int axis = it->second;
                     double value;
 
-                    // advance counter past the two-letter token
+                    // 吃掉双字母轴名
                     *counter += 2;
 
-                    // check duplicate on this block
-                    CHKS((block->axis_flag[axis]), NCE_MULTIPLE_X_WORDS_ON_ONE_LINE);
+                    CHKS(block->axis_flag[axis],
+                         NCE_MULTIPLE_X_WORDS_ON_ONE_LINE);
 
-                    // parse the numeric value that follows the token
                     CHP(read_real_value(line, counter, &value, parameters));
 
-                    // store into new array fields
                     block->axis_flag[axis] = true;
-                    block->is_external_32axis = true; 
+                    block->is_external_32axis = true;
                     block->axis_number[axis] = value;
                     std::cout<<"Debug: Parsed axis " << axis << " with value " << value << std::endl;
                     block->axis_mask |= (1u << axis);
 
-                    return INTERP_OK; // **关键：成功解析后返回**
+                    return INTERP_OK;
                 }
             }
         }
-
-        // 如果没有匹配到双字母轴名，就继续原有逻辑（即下面的使用 _readers 的流程）
     }
 
   //原始的单字母解析逻辑

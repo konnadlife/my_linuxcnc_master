@@ -169,8 +169,11 @@ Interp::Interp()
   axis_name_to_index["ay"] = 33;
   axis_name_to_index["az"] = 34;
   axis_name_to_index["at"] = 35;
-
-
+  feed_name_to_index.clear();
+  feed_name_to_index["fa"] = 0;    // FEED_INDEX_F
+  feed_name_to_index["fb"] = 1;    // FEED_INDEX_S
+  feed_name_to_index["fc"] = 2;    // FEED_INDEX_M
+  feed_name_to_index["fd"] = 3;    // FEED_INDEX_L
   init_named_parameters();  // need this before Python init.
  
   if (!PythonPlugin::instantiate(builtin_modules)) {  // factory

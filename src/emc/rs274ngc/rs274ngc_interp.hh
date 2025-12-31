@@ -789,7 +789,7 @@ int read_inputs(setup_pointer settings);
 
  // 新增：创建双字母轴名映射表，用于read_function_pointer
  std::unordered_map<std::string,int> axis_name_to_index;
- 
+ std::unordered_map<std::string,int> feed_name_to_index;
 
  // 修改：创建32轴的掩码
  // xyzabcuvw通道1；XXYYZAABBCCUUVVWW通道2；LLMMNNOOPPQQRRSSTT通道3；AXAYAZATDDEEFFGGHH通道4

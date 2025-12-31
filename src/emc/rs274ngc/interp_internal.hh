@@ -35,7 +35,7 @@
 
 // 新增:36轴
 #define MAX_AXIS 36
-
+#define MAX_CHANNELS 4
 #define _(s) gettext(s)
 
 /**********************/
@@ -200,7 +200,7 @@ enum GCodes
 {
     G_0 = 0,
     G_1 = 10,
-    G_1_1 = 11,
+    G_1_1 = 11,// 新增
     G_1_2 = 12,
     G_1_3 = 13,
     G_1_4 = 14,
@@ -441,7 +441,7 @@ struct block_struct
   double c_number{};
   double d_number_float{};
   double e_number{};
-  double f_number{};
+  double f_number[MAX_CHANNELS]{};
   int h_number{};
   double i_number{};
   double j_number{};
@@ -474,7 +474,7 @@ struct block_struct
   bool c_flag{};
   bool d_flag{};
   bool e_flag{};
-  bool f_flag{};
+  bool f_flag[MAX_CHANNELS]{};
   bool h_flag{};
   bool i_flag{};
   bool j_flag{};
@@ -497,7 +497,7 @@ struct block_struct
   bool   axis_flag[MAX_AXIS]{};
   uint32_t axis_mask{};
   bool is_external_32axis{};
-
+  bool is_external_feed{};
   bool dollar_flag{};
 
   double radius{};
@@ -721,7 +721,7 @@ struct setup
   DISTANCE_MODE ijk_distance_mode;  // absolute or incremental for IJK in arcs
   FEED_MODE feed_mode;                // G_93 (inverse time) or G_94 units/min
   bool feed_override;         // whether feed override is enabled
-  double feed_rate;             // feed rate in current units/min
+  double feed_rate[MAX_CHANNELS];             // feed rate in current units/min
   char filename[PATH_MAX];      // name of currently open NC code file
   FILE *file_pointer;           // file pointer for open NC code file
   bool flood;                 // whether flood coolant is on

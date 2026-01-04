@@ -716,7 +716,7 @@ int Interp::convert_cycle(int motion,    //!< a G-code between G_81 and G_89, a 
 {
   CANON_PLANE plane;
 
-  CHKS((settings->feed_rate == 0.0), _("Cannot feed with zero feed rate"));
+  CHKS((settings->feed_rate[0] == 0.0), _("Cannot feed with zero feed rate"));
   CHKS((settings->feed_mode == FEED_MODE::INVERSE_TIME), _("Cannot use inverse time feed with canned cycles"));
   CHKS((settings->cutter_comp_side != CUTTER_COMP::OFF), _("Cannot use canned cycles with cutter compensation on"));
 

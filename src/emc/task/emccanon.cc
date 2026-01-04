@@ -527,19 +527,29 @@ void CANON_UPDATE_END_POINT(double x, double y, double z,
             extra_axis);
 }
 static double toExtVel(double vel) {
-    if (canon.cartesian_move && !canon.angular_move) {
+    if (canon.cartesian_move[0] && !canon.angular_move[0]) {
 	return TO_EXT_LEN(vel);
-    } else if (!canon.cartesian_move && canon.angular_move) {
+    } else if (!canon.cartesian_move[0] && canon.angular_move[0]) {
 	return TO_EXT_ANG(vel);
-    } else if (canon.cartesian_move && canon.angular_move) {
+    } else if (canon.cartesian_move[0] && canon.angular_move[0]) {
 	return TO_EXT_LEN(vel);
     } else { //seems this case was forgotten, neither linear, neither angular move (we are only sending vel)
 	return TO_EXT_LEN(vel);
     }	
 }
-
+static double toExtVel(double vel, int channel) {
+    if (canon.cartesian_move[channel+1] && !canon.angular_move[channel+1]) {
+	return TO_EXT_LEN(vel);
+    } else if (!canon.cartesian_move[channel+1] && canon.angular_move[channel+1]) {
+	return TO_EXT_ANG(vel);
+    } else if (canon.cartesian_move[channel+1] && canon.angular_move[channel+1]) {
+	return TO_EXT_LEN(vel);
+    } else { //seems this case was forgotten, neither linear, neither angular move (we are only sending vel)
+	return TO_EXT_LEN(vel);
+    }	
+}
 static double toExtAcc(double acc) { return toExtVel(acc); }
-
+static double toExtAcc(double acc,int channel) { return toExtVel(acc,channel); }
 static void send_g5x_msg(int index) {
     flush_segments();
 
@@ -877,7 +887,7 @@ static AccelData getStraightAcceleration(double x, double y, double z,
 	}
     }
     // Pure angular move:
-    else if (!canon.cartesian_move && canon.angular_move) {
+    else if (!canon.cartesian_move[0] && canon.angular_move[0]) {
 	ta = da? (da / FROM_EXT_ANG(emcAxisGetMaxAcceleration(3))): 0.0;
 	tb = db? (db / FROM_EXT_ANG(emcAxisGetMaxAcceleration(4))): 0.0;
 	tc = dc? (dc / FROM_EXT_ANG(emcAxisGetMaxAcceleration(5))): 0.0;
@@ -950,15 +960,15 @@ static AccelData getStraightAcceleration(double x, double y, double z,
         dv = fabs(v - canon.endPoint.v);
         dw = fabs(w - canon.endPoint.w);
     } else {
-        dx = fabs(x - canon.endPoint.extra_axis[i*9]);
-        dy = fabs(y - canon.endPoint.extra_axis[i*9+1]);
-        dz = fabs(z - canon.endPoint.extra_axis[i*9+2]);
-        da = fabs(a - canon.endPoint.extra_axis[i*9+3]);
-        db = fabs(b - canon.endPoint.extra_axis[i*9+4]);
-        dc = fabs(c - canon.endPoint.extra_axis[i*9+5]);
-        du = fabs(u - canon.endPoint.extra_axis[i*9+6]);
-        dv = fabs(v - canon.endPoint.extra_axis[i*9+7]);
-        dw = fabs(w - canon.endPoint.extra_axis[i*9+8]);
+        dx = fabs(x - canon.endPoint.extra_axis[channel*9]);
+        dy = fabs(y - canon.endPoint.extra_axis[channel*9+1]);
+        dz = fabs(z - canon.endPoint.extra_axis[channel*9+2]);
+        da = fabs(a - canon.endPoint.extra_axis[channel*9+3]);
+        db = fabs(b - canon.endPoint.extra_axis[channel*9+4]);
+        dc = fabs(c - canon.endPoint.extra_axis[channel*9+5]);
+        du = fabs(u - canon.endPoint.extra_axis[channel*9+6]);
+        dv = fabs(v - canon.endPoint.extra_axis[channel*9+7]);
+        dw = fabs(w - canon.endPoint.extra_axis[channel*9+8]);
     }
 
     applyMinDisplacement(dx, dy, dz, da, db, dc, du, dv, dw);
@@ -1252,9 +1262,9 @@ static VelData getStraightVelocity(double x, double y, double z,
     // Figure out what kind of move we're making:
     if (dx <= 0.0 && dy <= 0.0 && dz <= 0.0 &&
         du <= 0.0 && dv <= 0.0 && dw <= 0.0) {
-	canon.cartesian_move = 0;
+	canon.cartesian_move[0] = 0;
     } else {
-	canon.cartesian_move = 1;
+	canon.cartesian_move[0] = 1;
     }
     if (da <= 0.0 && db <= 0.0 && dc <= 0.0) {
 	canon.angular_move[0] = 0;
@@ -1366,15 +1376,15 @@ static VelData getStraightVelocity(double x, double y, double z,
         dv = fabs(v - canon.endPoint.v);
         dw = fabs(w - canon.endPoint.w);
     } else{
-        dx = fabs(x - canon.endPoint.extra_axis[i*9]);
-        dy = fabs(y - canon.endPoint.extra_axis[i*9+1]);
-        dz = fabs(z - canon.endPoint.extra_axis[i*9+2]);
-        da = fabs(a - canon.endPoint.extra_axis[i*9+3]);
-        db = fabs(b - canon.endPoint.extra_axis[i*9+4]);
-        dc = fabs(c - canon.endPoint.extra_axis[i*9+5]);
-        du = fabs(u - canon.endPoint.extra_axis[i*9+6]);
-        dv = fabs(v - canon.endPoint.extra_axis[i*9+7]);
-        dw = fabs(w - canon.endPoint.extra_axis[i*9+8]);
+        dx = fabs(x - canon.endPoint.extra_axis[channel*9]);
+        dy = fabs(y - canon.endPoint.extra_axis[channel*9+1]);
+        dz = fabs(z - canon.endPoint.extra_axis[channel*9+2]);
+        da = fabs(a - canon.endPoint.extra_axis[channel*9+3]);
+        db = fabs(b - canon.endPoint.extra_axis[channel*9+4]);
+        dc = fabs(c - canon.endPoint.extra_axis[channel*9+5]);
+        du = fabs(u - canon.endPoint.extra_axis[channel*9+6]);
+        dv = fabs(v - canon.endPoint.extra_axis[channel*9+7]);
+        dw = fabs(w - canon.endPoint.extra_axis[channel*9+8]);
     }
     
 
@@ -1633,7 +1643,7 @@ static VelData getStraightVelocity(double x, double y, double z,
         }
     }
     if(debug_velacc) 
-        printf("cartesian %d ang %d vel %g\n", canon.cartesian_move, canon.angular_move, out.vel);
+        printf("cartesian %d ang %d vel %g\n", canon.cartesian_move[0], canon.angular_move[0], out.vel);
     return out;
 }
 static VelData getStraightVelocity(const CANON_POSITION& pos)
@@ -1681,7 +1691,7 @@ static void flush_segments(void) {
     printf("\n");
 #endif
     // 四通道的feed是否全为0
-    int rates_is_0 == 1;
+    int rates_is_0 = 1;
     for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
         if ((canon.linearFeedRate[i+1] != 0.0) || (canon.angularFeedRate[i+1] != 0.0)) {
             rates_is_0 = 0;
@@ -1791,8 +1801,8 @@ static void flush_segments(void) {
         linearMoveMsg->end.b = TO_EXT_ANG(b);
         linearMoveMsg->end.c = TO_EXT_ANG(c);
         for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
-            linearMoveMsg->vel[i+1] = toExtVel(vel[i]);
-            linearMoveMsg->ini_maxvel[i+1] = toExtVel(linedata[i].vel);
+            linearMoveMsg->vel[i+1] = toExtVel(vel[i],i);
+            linearMoveMsg->ini_maxvel[i+1] = toExtVel(linedata[i].vel,i);
         }
         AccelData lineaccdata[EMCMOT_MAX_CHANNELS];
         double acc[EMCMOT_MAX_CHANNELS];
@@ -1803,7 +1813,7 @@ static void flush_segments(void) {
                 lineaccdata[i] = getStraightAcceleration(extra_axis[i*9], extra_axis[i*9+1], extra_axis[i*9+2], extra_axis[i*9+3], extra_axis[i*9+4], extra_axis[i*9+5], extra_axis[i*9+6], extra_axis[i*9+7], extra_axis[i*9+8],i);
             }
             acc[i] = lineaccdata[i].acc;
-            linearMoveMsg->acc[i+1] = toExtAcc(acc[i]);
+            linearMoveMsg->acc[i+1] = toExtAcc(acc[i],i);
         }
 
         linearMoveMsg->type = EMC_MOTION_TYPE_FEED;
@@ -1884,8 +1894,8 @@ static void flush_segments_multy_channel(void) {
     linearMoveMsg->end.b = TO_EXT_ANG(b);
     linearMoveMsg->end.c = TO_EXT_ANG(c);
     for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
-        linearMoveMsg->vel[i+1] = toExtVel(vel[i]);
-        linearMoveMsg->ini_maxvel[i+1] = toExtVel(linedata[i].vel);
+        linearMoveMsg->vel[i+1] = toExtVel(vel[i],i);
+        linearMoveMsg->ini_maxvel[i+1] = toExtVel(linedata[i].vel,i);
     }
     AccelData lineaccdata[EMCMOT_MAX_CHANNELS];
     double acc[EMCMOT_MAX_CHANNELS];
@@ -1896,7 +1906,7 @@ static void flush_segments_multy_channel(void) {
             lineaccdata[i] = getStraightAcceleration(extra_axis[i*9], extra_axis[i*9+1], extra_axis[i*9+2], extra_axis[i*9+3], extra_axis[i*9+4], extra_axis[i*9+5], extra_axis[i*9+6], extra_axis[i*9+7], extra_axis[i*9+8],i);
         }
         acc[i] = lineaccdata[i].acc;
-        linearMoveMsg->acc[i+1] = toExtAcc(acc[i]);
+        linearMoveMsg->acc[i+1] = toExtAcc(acc[i],i);
     }
 
     linearMoveMsg->type = EMC_MOTION_TYPE_FEED;
@@ -2089,8 +2099,8 @@ void STRAIGHT_TRAVERSE(int line_number,
     acc = accdata.acc;
 
     linearMoveMsg->end = to_ext_pose(x,y,z,a,b,c,u,v,w);
-    linearMoveMsg->vel = linearMoveMsg->ini_maxvel = toExtVel(vel);
-    linearMoveMsg->acc = toExtAcc(acc);
+    linearMoveMsg->vel[0] = linearMoveMsg->ini_maxvel[0] = toExtVel(vel);
+    linearMoveMsg->acc[0] = toExtAcc(acc);
     linearMoveMsg->indexer_jnum = canon.rotary_unlock_for_traverse;
 
     int old_feed_mode = canon.feed_mode;
@@ -2102,7 +2112,7 @@ void STRAIGHT_TRAVERSE(int line_number,
     }
 
     if(old_feed_mode)
-	START_SPEED_FEED_SYNCH(canon.spindle_num, canon.linearFeedRate, 1);
+	START_SPEED_FEED_SYNCH(canon.spindle_num, canon.linearFeedRate[0], 1);
 
     canonUpdateEndPoint(x, y, z, a, b, c, u, v, w);
 }
@@ -2138,8 +2148,8 @@ void STRAIGHT_TRAVERSE(int line_number,
     acc = accdata.acc;
 
     linearMoveMsg->end = to_ext_pose(x,y,z,a,b,c,u,v,w,extra_axis_copy);
-    linearMoveMsg->vel = linearMoveMsg->ini_maxvel = toExtVel(vel);
-    linearMoveMsg->acc = toExtAcc(acc);
+    linearMoveMsg->vel[0] = linearMoveMsg->ini_maxvel[0] = toExtVel(vel);
+    linearMoveMsg->acc[0] = toExtAcc(acc);
     linearMoveMsg->indexer_jnum = canon.rotary_unlock_for_traverse;
 
     int old_feed_mode = canon.feed_mode;
@@ -2152,7 +2162,7 @@ void STRAIGHT_TRAVERSE(int line_number,
     }
 
     if(old_feed_mode)
-	START_SPEED_FEED_SYNCH(canon.spindle_num, canon.linearFeedRate, 1);
+	START_SPEED_FEED_SYNCH(canon.spindle_num, canon.linearFeedRate[0], 1);
 
     canonUpdateEndPoint(x, y, z, a, b, c, u, v, w, extra_axis_copy);
 }
@@ -2239,17 +2249,17 @@ void STRAIGHT_PROBE(int line_number,
     VelData veldata = getStraightVelocity(x, y, z, a, b, c, u, v, w);
     ini_maxvel = vel = veldata.vel;
 
-    if (canon.cartesian_move && !canon.angular_move) {
-	if (vel > canon.linearFeedRate) {
-	    vel = canon.linearFeedRate;
+    if (canon.cartesian_move[0] && !canon.angular_move[0]) {
+	if (vel > canon.linearFeedRate[0]) {
+	    vel = canon.linearFeedRate[0];
 	}
-    } else if (!canon.cartesian_move && canon.angular_move) {
-	if (vel > canon.angularFeedRate) {
-	    vel = canon.angularFeedRate;
+    } else if (!canon.cartesian_move[0] && canon.angular_move[0]) {
+	if (vel > canon.angularFeedRate[0]) {
+	    vel = canon.angularFeedRate[0];
 	}
-    } else if (canon.cartesian_move && canon.angular_move) {
-	if (vel > canon.linearFeedRate) {
-	    vel = canon.linearFeedRate;
+    } else if (canon.cartesian_move[0] && canon.angular_move[0]) {
+	if (vel > canon.linearFeedRate[0]) {
+	    vel = canon.linearFeedRate[0];
 	}
     }
 
@@ -3716,14 +3726,14 @@ void ARC_FEED(int line_number,
     double a_max = total_xyz_length / tt_max;
 
     // Limit velocity by maximum
-    double vel = std::min(canon.linearFeedRate, v_max);
-    canon_debug("current F = %f\n",canon.linearFeedRate);
+    double vel = std::min(canon.linearFeedRate[0], v_max);
+    canon_debug("current F = %f\n",canon.linearFeedRate[0]);
     canon_debug("vel = %f\n",vel);
 
     canon_debug("v_max = %f\n",v_max);
     canon_debug("a_max = %f\n",a_max);
 
-    canon.cartesian_move = 1;
+    canon.cartesian_move[0] = 1;
 
     if (rotation == 0) {
         // linear move
@@ -3731,9 +3741,9 @@ void ARC_FEED(int line_number,
         // or we wouldn't be calling ARC_FEED
         linearMoveMsg->end = to_ext_pose(endpt);
         linearMoveMsg->type = EMC_MOTION_TYPE_ARC;
-        linearMoveMsg->vel = toExtVel(vel);
-        linearMoveMsg->ini_maxvel = toExtVel(v_max);
-        linearMoveMsg->acc = toExtAcc(a_max);
+        linearMoveMsg->vel[0] = toExtVel(vel);
+        linearMoveMsg->ini_maxvel[0] = toExtVel(v_max);
+        linearMoveMsg->acc[0] = toExtAcc(a_max);
         linearMoveMsg->indexer_jnum = -1;
         if(vel && a_max){
             interp_list.set_line_number(line_number);
@@ -4000,8 +4010,8 @@ void CHANGE_TOOL()
 
         linearMoveMsg->end = to_ext_pose(x, y, z, a, b, c, u, v, w);
 
-        linearMoveMsg->vel = linearMoveMsg->ini_maxvel = toExtVel(vel);
-        linearMoveMsg->acc = toExtAcc(acc);
+        linearMoveMsg->vel[0] = linearMoveMsg->ini_maxvel[0] = toExtVel(vel);
+        linearMoveMsg->acc[0] = toExtAcc(acc);
         linearMoveMsg->type = EMC_MOTION_TYPE_TOOLCHANGE;
 	    linearMoveMsg->feed_mode = 0;
         linearMoveMsg->indexer_jnum = -1;
@@ -4014,7 +4024,7 @@ void CHANGE_TOOL()
             tag_and_send(std::move(linearMoveMsg), _tag);
 
         if(old_feed_mode)
-            START_SPEED_FEED_SYNCH(canon.spindle_num, canon.linearFeedRate, 1);
+            START_SPEED_FEED_SYNCH(canon.spindle_num, canon.linearFeedRate[0], 1);
 
         canonUpdateEndPoint(x, y, z, a, b, c, u, v, w);
     }
@@ -4448,10 +4458,12 @@ void INIT_CANON()
     }
     canon.optional_program_stop = ON; //set enabled by default (previous EMC behaviour)
     canon.block_delete = ON; //set enabled by default (previous EMC behaviour)
-    canon.cartesian_move = 0;
-    canon.angular_move = 0;
-    canon.linearFeedRate = 0.0;
-    canon.angularFeedRate = 0.0;
+    for (int i = 0; i < EMCMOT_MAX_CHANNELS+1; i++) {
+        canon.cartesian_move[i] = 0;
+        canon.angular_move[i] = 0;
+        canon.linearFeedRate[i] = 0.0;
+        canon.angularFeedRate[i] = 0.0;
+    }
     ZERO_EMC_POSE(canon.toolOffset);
 
     /* 
@@ -4627,12 +4639,12 @@ double GET_EXTERNAL_FEED_RATE()
     if (canon.feed_mode) {
         // We're in G95 "Units per Revolution" mode, so linearFeedRate
         // is the FPR and we should just return it, unchanged.
-        feed = canon.linearFeedRate;
+        feed = canon.linearFeedRate[0];
     } else {
         // We're in G94 "Units per Minute" mode so unhork linearFeedRate
         // before returning it, by converting from internal to program
         // units, and from "per second" to "per minute".
-        feed = TO_PROG_LEN(canon.linearFeedRate);
+        feed = TO_PROG_LEN(canon.linearFeedRate[0]);
         feed *= 60.0;
     }
 
@@ -5177,7 +5189,7 @@ int UNLOCK_ROTARY(int line_number, int joint_num)
     m->end = to_ext_pose(canon.endPoint.x, canon.endPoint.y, canon.endPoint.z,
                          canon.endPoint.a, canon.endPoint.b, canon.endPoint.c,
                          canon.endPoint.u, canon.endPoint.v, canon.endPoint.w);
-    m->vel = m->acc = 1; // nonzero but otherwise doesn't matter
+    m->vel[0] = m->acc[0] = 1; // nonzero but otherwise doesn't matter
     m->indexer_jnum = -1;
 
     // issue it
@@ -5189,7 +5201,7 @@ int UNLOCK_ROTARY(int line_number, int joint_num)
     
     // no need to update endpoint
     if(old_feed_mode)
-	START_SPEED_FEED_SYNCH(canon.spindle_num, canon.linearFeedRate, 1);
+	START_SPEED_FEED_SYNCH(canon.spindle_num, canon.linearFeedRate[0], 1);
 
     // now, the next move is the real indexing move, so be ready
     canon.rotary_unlock_for_traverse = joint_num;

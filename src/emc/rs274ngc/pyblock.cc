@@ -54,7 +54,11 @@ void export_Block()
     using namespace boost::python;
     using namespace boost;
     class_ <block, noncopyable>("Block",no_init)
-	.def_readwrite("f_flag",&block::f_flag)
+	.add_property(
+        "f_flag",
+        &block::get_f_flag,
+        &block::set_f_flag
+    )
 	.def_readwrite("p_flag",&block::p_flag)
 	.def_readwrite("p_number",&block::p_number)
 	.def_readwrite("a_flag",&block::a_flag)
@@ -67,8 +71,16 @@ void export_Block()
 	.def_readwrite("d_flag",&block::d_flag)
 	.def_readwrite("e_flag",&block::e_flag)
 	.def_readwrite("e_number",&block::e_number)
-	.def_readwrite("f_flag",&block::f_flag)
-	.def_readwrite("f_number",&block::f_number)
+	.add_property(
+        "f_flag",
+        &block::get_f_flag,
+        &block::set_f_flag
+    )
+	.add_property(
+        "f_number",
+        &block::get_f_number,
+        &block::set_f_number
+    )
 	.def_readwrite("h_flag",&block::h_flag)
 	.def_readwrite("h_number",&block::h_number)
 	.def_readwrite("i_flag",&block::i_flag)

@@ -691,7 +691,7 @@ int Interp::remap_finished(int phase)
 // return number of remaps found
 int Interp::find_remappings(block_pointer block, setup_pointer settings)
 {
-    if (block->f_flag && remapping("F")) {
+    if (block->f_flag[0] && remapping("F")) {
 	if (remap_in_progress("F"))
 	    CONTROLLING_BLOCK(*settings).builtin_used = true;
 	else
@@ -2118,7 +2118,7 @@ int Interp::synch()
   */
   _setup.current_pocket = GET_EXTERNAL_TOOL_SLOT();
   _setup.selected_pocket = GET_EXTERNAL_SELECTED_TOOL_SLOT();
-  _setup.feed_rate = GET_EXTERNAL_FEED_RATE();
+  _setup.feed_rate[0] = GET_EXTERNAL_FEED_RATE();
   _setup.flood = GET_EXTERNAL_FLOOD();
   _setup.length_units = GET_EXTERNAL_LENGTH_UNIT_TYPE();
   _setup.mist = GET_EXTERNAL_MIST();

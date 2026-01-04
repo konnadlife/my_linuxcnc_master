@@ -224,7 +224,7 @@ int Interp::convert_nurbs(int mode,
 		     (_
 		      ("Must specify positive weight P for every Control Point")));
 		if (settings->feed_mode == FEED_MODE::UNITS_PER_MINUTE) {
-			CHKS((settings->feed_rate == 0.0),
+			CHKS((settings->feed_rate[0] == 0.0),
 			     (_("Cannot make a NURBS with 0 feedrate")));
 		}
 		if (settings->motion_mode != mode)
@@ -436,7 +436,7 @@ int Interp::convert_nurbs(int mode,
 		}
 
 		if (settings->feed_mode == FEED_MODE::UNITS_PER_MINUTE) {
-			CHKS((settings->feed_rate == 0.0),
+			CHKS((settings->feed_rate[0] == 0.0),
 			     (_("Cannot make a nurbs with 0 feedrate")));
 		}
 
@@ -529,7 +529,7 @@ int Interp::convert_nurbs(int mode,
 				NURBS_G6_FEED(block->line_number,
 					      nurbs_g6_control_points,
 					      nurbs_order,
-					      settings->feed_rate,
+					      settings->feed_rate[0],
 					      Q_G6_option,
 					      settings->plane);
 				nurbs_g6_control_points.clear();
@@ -578,7 +578,7 @@ int Interp::convert_spline(int mode, block_pointer block,	//!< pointer to a bloc
 	CHKS((settings->cutter_comp_side != CUTTER_COMP::OFF), _("Cannot convert spline with cutter radius compensation"));	// XXX
 
 	if (settings->feed_mode == FEED_MODE::UNITS_PER_MINUTE) {
-		CHKS((settings->feed_rate == 0.0),
+		CHKS((settings->feed_rate[0] == 0.0),
 		     NCE_CANNOT_MAKE_ARC_WITH_ZERO_FEED_RATE);
 	} else if (settings->feed_mode == FEED_MODE::INVERSE_TIME) {
 		CHKS((!block->f_flag),
@@ -955,10 +955,10 @@ int Interp::convert_arc(int move,        //!< either G_2 (cw arc) or G_3 (ccw ar
   CHKS(((block->r_flag) && (ijk_flag)),
       NCE_MIXED_RADIUS_IJK_FORMAT_FOR_ARC);
   if (settings->feed_mode == FEED_MODE::UNITS_PER_MINUTE) {
-    CHKS((settings->feed_rate == 0.0),
+    CHKS((settings->feed_rate[0] == 0.0),
         NCE_CANNOT_MAKE_ARC_WITH_ZERO_FEED_RATE);
   } else if(settings->feed_mode == FEED_MODE::UNITS_PER_REVOLUTION) {
-    CHKS((settings->feed_rate == 0.0),
+    CHKS((settings->feed_rate[0] == 0.0),
         NCE_CANNOT_MAKE_ARC_WITH_ZERO_FEED_RATE);
     CHKS((settings->speed[settings->active_spindle] == 0.0),
 	_("Cannot feed with zero spindle speed in feed per rev mode"));
@@ -3063,7 +3063,7 @@ int Interp::convert_feed_mode(int g_code,        //!< g_code being executed (mus
 #endif
     settings->feed_mode = FEED_MODE::UNITS_PER_MINUTE;
     enqueue_SET_FEED_MODE(0, 0);
-    settings->feed_rate = 0.0;
+    settings->feed_rate[0] = 0.0;
     enqueue_SET_FEED_RATE(0);
   } else if(g_code == G_95) {
 #ifdef DEBUG_EMC
@@ -3071,7 +3071,7 @@ int Interp::convert_feed_mode(int g_code,        //!< g_code being executed (mus
 #endif
     settings->feed_mode = FEED_MODE::UNITS_PER_REVOLUTION;
     enqueue_SET_FEED_MODE(settings->active_spindle , 1);
-    settings->feed_rate = 0.0;
+    settings->feed_rate[0] = 0.0;
     enqueue_SET_FEED_RATE(0);
   } else
     ERS("BUG: Code not G93, G94, or G95");
@@ -3099,17 +3099,17 @@ int Interp::convert_feed_rate(block_pointer block,       //!< pointer to a block
                              setup_pointer settings)    //!< pointer to machine settings
 {
 
-  if ((block->f_flag == 0) && (block->is_external_feed)) {
+  if ((block->f_flag[0] == 0) && (block->is_external_feed)) {
     double feed[MAX_CHANNELS];
-    for (int i = 0; i < MAX_AXIS; i++) {
+    for (int i = 0; i < MAX_CHANNELS; i++) {
       settings->feed_rate[i+1] = block->f_number[i+1];
       feed[i] = block->f_number[i+1];
     }
     enqueue_SET_FEED_RATE_MULTYCHANNEL(feed);
     return INTERP_OK;
   } else{
-    settings->feed_rate = block->f_number;
-    enqueue_SET_FEED_RATE(block->f_number);
+    settings->feed_rate[0] = block->f_number[0];
+    enqueue_SET_FEED_RATE(block->f_number[0]);
     return INTERP_OK;
   }
   
@@ -3616,7 +3616,7 @@ int Interp::convert_length_units(int g_code,     //!< g_code being executed (mus
       for (int i = 9; i < MAX_AXIS; i++) {
         settings->tool_offset32[i] = GET_EXTERNAL_TOOL_LENGTH_EXTRAOFFSET(i);
       }
-      settings->feed_rate = GET_EXTERNAL_FEED_RATE();
+      settings->feed_rate[0] = GET_EXTERNAL_FEED_RATE();
       settings->tolerance = GET_EXTERNAL_MOTION_CONTROL_TOLERANCE();
       settings->naivecam_tolerance =
 	  GET_EXTERNAL_MOTION_CONTROL_NAIVECAM_TOLERANCE();
@@ -3668,7 +3668,7 @@ int Interp::convert_length_units(int g_code,     //!< g_code being executed (mus
       for (int i = 9; i < MAX_AXIS; i++) {
         settings->tool_offset32[i] = GET_EXTERNAL_TOOL_LENGTH_EXTRAOFFSET(i);
       }
-      settings->feed_rate = GET_EXTERNAL_FEED_RATE();
+      settings->feed_rate[0] = GET_EXTERNAL_FEED_RATE();
       settings->tolerance = GET_EXTERNAL_MOTION_CONTROL_TOLERANCE();
       settings->naivecam_tolerance =
 	  GET_EXTERNAL_MOTION_CONTROL_NAIVECAM_TOLERANCE();
@@ -4751,7 +4751,7 @@ int Interp::convert_probe(block_pointer block,   //!< pointer to a block of RS27
 
   CHKS((settings->cutter_comp_side != CUTTER_COMP::OFF),
       NCE_CANNOT_PROBE_WITH_CUTTER_RADIUS_COMP_ON);
-  CHKS((settings->feed_rate == 0.0), NCE_CANNOT_PROBE_WITH_ZERO_FEED_RATE);
+  CHKS((settings->feed_rate[0] == 0.0), NCE_CANNOT_PROBE_WITH_ZERO_FEED_RATE);
   CHKS(settings->feed_mode == FEED_MODE::UNITS_PER_REVOLUTION,
 	  _("Cannot probe with feed per rev mode"));
   CHP(find_ends(block, settings, &end_x, &end_y, &end_z,
@@ -5689,11 +5689,18 @@ int Interp::convert_straight(int move,   //!< either G_0 or G_1
   int status;
 
   settings->arc_not_allowed = false;
+  int feeds_is_0 = 1;
+  for (int i = 0; i < MAX_CHANNELS; ++i){
+    if (settings->feed_rate[i+1] != 0.0) {
+      feeds_is_0 = 0;
+      break;
+    }
+  }
   if (move == G_1 || move == G_1_5 || move == G_1_3) {
     if (settings->feed_mode == FEED_MODE::UNITS_PER_MINUTE) {
-      CHKS((settings->feed_rate == 0.0), NCE_CANNOT_DO_G1_WITH_ZERO_FEED_RATE);
+      CHKS(((settings->feed_rate[0] == 0.0) && feeds_is_0), NCE_CANNOT_DO_G1_WITH_ZERO_FEED_RATE);
     } else if (settings->feed_mode == FEED_MODE::UNITS_PER_REVOLUTION) {
-      CHKS((settings->feed_rate == 0.0), NCE_CANNOT_DO_G1_WITH_ZERO_FEED_RATE);
+      CHKS(((settings->feed_rate[0] == 0.0 && feeds_is_0)), NCE_CANNOT_DO_G1_WITH_ZERO_FEED_RATE);
       CHKS((settings->speed[settings->active_spindle] == 0.0),
     		  (_("Cannot feed with zero spindle speed in feed per rev mode")));
     } else if (settings->feed_mode == FEED_MODE::INVERSE_TIME) {

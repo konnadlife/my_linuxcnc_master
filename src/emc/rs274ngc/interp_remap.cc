@@ -357,8 +357,8 @@ int Interp::add_parameters(setup_pointer settings,
 
     // >...require positive feed
     if (required.find_first_of('>') != std::string::npos) {
-        if (settings->feed_rate > 0.0) {
-            STORE("f", settings->feed_rate);
+        if (settings->feed_rate[0] > 0.0) {
+            STORE("f", settings->feed_rate[0]);
         }
         else {
             tail += "F>0,";

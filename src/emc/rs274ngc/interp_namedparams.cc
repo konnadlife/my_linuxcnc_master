@@ -644,7 +644,7 @@ int Interp::lookup_named_param(const char *nameBuf,
 
 	// from active_settings:
     case NP_FEED: // feed
-	*value = _setup.feed_rate;
+	*value = _setup.feed_rate[0];
 	break;
 
     case NP_RPM: // speed (rpm)

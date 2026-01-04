@@ -628,8 +628,8 @@ int main(int argc, char* argv[]) {
                 break;
 
             case EMCMOT_SPINDLE_ON:
-                log_print("SPINDLE_ON speed=%f, css_factor=%f, xoffset=%f\n", c->vel, c->ini_maxvel, c->acc);
-                emcmotStatus->spindle_status[0].speed = c->vel;
+                log_print("SPINDLE_ON speed=%f, css_factor=%f, xoffset=%f\n", c->vel[0], c->ini_maxvel[0], c->acc[0]);
+                emcmotStatus->spindle_status[0].speed = c->vel[0];
                 break;
 
             case EMCMOT_SPINDLE_OFF:

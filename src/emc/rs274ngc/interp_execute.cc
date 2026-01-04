@@ -264,7 +264,14 @@ int Interp::execute_block(block_pointer block,   //!< pointer to a block of RS27
       CHP(status);
 
   }
-  if (block->f_flag){
+  bool feeds_flag_isnot_0 = false;
+  for (int i = 0; i < MAX_CHANNELS; i++) {
+    if  (block->f_flag[i+1]) {
+      feeds_flag_isnot_0 = true;
+      break;
+    }
+  }
+  if (block->f_flag[0] || feeds_flag_isnot_0) {
       if ((settings->feed_mode != FEED_MODE::INVERSE_TIME) && ONCE(STEP_SET_FEED_RATE))  {
 	  if (STEP_REMAPPED_IN_BLOCK(block, STEP_SET_FEED_RATE)) {
 	      return (convert_remapped_code(block, settings, STEP_SET_FEED_RATE, 'F'));

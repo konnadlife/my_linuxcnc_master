@@ -578,7 +578,7 @@ void dequeue_canons(setup_pointer settings) {
 
     for(unsigned int i = 0; i<qc().size(); i++) {
         queued_canon &q = qc()[i];
-
+        int rates_is_0 = 1;
         switch(q.type) {
         case QARC_FEED:
             if(debug_qc) printf("issuing arc feed lineno %d\n", q.data.arc_feed.line_number);
@@ -614,7 +614,6 @@ void dequeue_canons(setup_pointer settings) {
             break;
         case QSET_FEED_RATE:
             if(debug_qc) printf("issuing set feed rate\n");
-            int rates_is_0 == 1;
             for (int i = 0; i < MAX_CHANNELS; i++) {
                 if (q.data.set_feed_rate.feed[i+1] != 0.0) {
                     rates_is_0 = 0;
@@ -622,7 +621,7 @@ void dequeue_canons(setup_pointer settings) {
                 }
             }
             if (rates_is_0) {
-                SET_FEED_RATE(q.data.set_feed_rate.feed);
+                SET_FEED_RATE(q.data.set_feed_rate.feed[0]);
             } else {
                 double feed[MAX_CHANNELS];
                 for (int i = 0; i < MAX_CHANNELS; i++) {
@@ -630,7 +629,7 @@ void dequeue_canons(setup_pointer settings) {
                 }
                 SET_FEED_RATE_MULTYCHANNEL(feed);
             }
-            
+            rates_is_0 = 1;
             break;
         case QDWELL:
             if(debug_qc) printf("issuing dwell\n");

@@ -544,6 +544,22 @@ struct block_struct
     // reason for recording the fact: this permits an epilog to do the
     // right thing depending on whether the builtin was used or not.
     bool builtin_used{};
+    // 以下新增用于暴露给python
+    bool get_f_flag() const {
+        return f_flag[0];
+    }
+
+    void set_f_flag(bool v) {
+        f_flag[0] = v;
+    }
+
+    double get_f_number() const {
+        return f_number[0];
+    }
+
+    void set_f_number(double v) {
+        f_number[0] = v;
+    }
 };
 
 // indicates which type of Python handler yielded, and needs reexecution

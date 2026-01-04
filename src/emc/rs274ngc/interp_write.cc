@@ -205,7 +205,7 @@ Called by:
 int Interp::write_settings(setup_pointer settings)       //!< pointer to machine settings
 {
   settings->active_settings[0] = settings->sequence_number;    /* 0 sequence number */
-  settings->active_settings[1] = settings->feed_rate;          /* 1 feed rate       */
+  settings->active_settings[1] = settings->feed_rate[0];          /* 1 feed rate       */
   settings->active_settings[2] = settings->speed[0];           /* 2 spindle speed   */
   settings->active_settings[3] = settings->tolerance;          /* 3 blend tolerance */
   settings->active_settings[4] = settings->naivecam_tolerance; /* 4 naive CAM tolerance */
@@ -329,7 +329,7 @@ int Interp::write_state_tag(block_pointer block,
 
     state.flags[GM_FLAG_FEED_HOLD] =  (settings->feed_hold);
 
-    state.fields_float[GM_FIELD_FLOAT_FEED] = settings->feed_rate;
+    state.fields_float[GM_FIELD_FLOAT_FEED] = settings->feed_rate[0];
     state.fields_float[GM_FIELD_FLOAT_SPEED] = settings->speed[0];
 
     return 0;

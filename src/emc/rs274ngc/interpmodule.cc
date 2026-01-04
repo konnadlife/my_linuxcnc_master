@@ -481,10 +481,10 @@ static inline void set_cycle_r(Interp &interp, double value)  {
     interp._setup.cycle_r = value;
 }
 static inline double get_feed_rate (Interp &interp)  {
-    return interp._setup.feed_rate;
+    return interp._setup.feed_rate[0];
 }
 static inline void set_feed_rate(Interp &interp, double value)  {
-    interp._setup.feed_rate = value;
+    interp._setup.feed_rate[0] = value;
 }
 static inline double get_origin_offset_x (Interp &interp)  {
     return interp._setup.origin_offset[0];

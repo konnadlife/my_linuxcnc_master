@@ -379,7 +379,7 @@ int emcJointSetMaxVelocity(int joint, double vel)
 
     emcmotCommand.command = EMCMOT_SET_JOINT_VEL_LIMIT;
     emcmotCommand.joint = joint;
-    emcmotCommand.vel = vel;
+    emcmotCommand.vel[0] = vel;
     
     int retval = usrmotWriteEmcmotCommand(&emcmotCommand);
 
@@ -403,7 +403,7 @@ int emcJointSetMaxAcceleration(int joint, double acc)
     //FIXME-AJ: need functions for setting the AXIS_MAX_ACCEL (either from the INI, or from kins..)
     emcmotCommand.command = EMCMOT_SET_JOINT_ACC_LIMIT;
     emcmotCommand.joint = joint;
-    emcmotCommand.acc = acc;
+    emcmotCommand.acc[0] = acc;
     
     int retval = usrmotWriteEmcmotCommand(&emcmotCommand);
 
@@ -477,7 +477,7 @@ int emcAxisSetMaxVelocity(int axis, double vel,double ext_offset_vel)
 
     emcmotCommand.command = EMCMOT_SET_AXIS_VEL_LIMIT;
     emcmotCommand.axis = axis;
-    emcmotCommand.vel = vel;
+    emcmotCommand.vel[0] = vel;
     emcmotCommand.ext_offset_vel = ext_offset_vel;
     int retval = usrmotWriteEmcmotCommand(&emcmotCommand);
 
@@ -503,7 +503,7 @@ int emcAxisSetMaxAcceleration(int axis, double acc,double ext_offset_acc)
 
     emcmotCommand.command = EMCMOT_SET_AXIS_ACC_LIMIT;
     emcmotCommand.axis = axis;
-    emcmotCommand.acc = acc;
+    emcmotCommand.acc[0] = acc;
     emcmotCommand.ext_offset_acc = ext_offset_acc;
     int retval = usrmotWriteEmcmotCommand(&emcmotCommand);
 
@@ -773,7 +773,7 @@ int emcJogCont(int nr, double vel, int jjogmode)
         emcmotCommand.axis = nr;
     }
     emcmotCommand.command = EMCMOT_JOG_CONT;
-    emcmotCommand.vel = vel;
+    emcmotCommand.vel[0] = vel;
 
     return usrmotWriteEmcmotCommand(&emcmotCommand);
 }
@@ -800,7 +800,7 @@ int emcJogIncr(int nr, double incr, double vel, int jjogmode)
         emcmotCommand.axis = nr;
     }
     emcmotCommand.command = EMCMOT_JOG_INCR;
-    emcmotCommand.vel = vel;
+    emcmotCommand.vel[0] = vel;
     emcmotCommand.offset = incr;
 
     return usrmotWriteEmcmotCommand(&emcmotCommand);
@@ -828,7 +828,7 @@ int emcJogAbs(int nr, double pos, double vel, int jjogmode)
         emcmotCommand.axis = nr;
     }
     emcmotCommand.command = EMCMOT_JOG_ABS;
-    emcmotCommand.vel = vel;
+    emcmotCommand.vel[0] = vel;
     emcmotCommand.offset = pos;
 
     return usrmotWriteEmcmotCommand(&emcmotCommand);
@@ -1061,8 +1061,8 @@ int emcTrajSetVelocity(double vel, double ini_maxvel)
     }
 
     emcmotCommand.command = EMCMOT_SET_VEL;
-    emcmotCommand.vel = vel;
-    emcmotCommand.ini_maxvel = ini_maxvel;
+    emcmotCommand.vel[0] = vel;
+    emcmotCommand.ini_maxvel[0] = ini_maxvel;
 
     int retval = usrmotWriteEmcmotCommand(&emcmotCommand);
 
@@ -1081,7 +1081,7 @@ int emcTrajSetAcceleration(double acc)
     }
 
     emcmotCommand.command = EMCMOT_SET_ACC;
-    emcmotCommand.acc = acc;
+    emcmotCommand.acc[0] = acc;
 
     int retval = usrmotWriteEmcmotCommand(&emcmotCommand);
 
@@ -1104,7 +1104,7 @@ int emcTrajSetMaxVelocity(double vel)
     TrajConfig.MaxVel = vel;
 
     emcmotCommand.command = EMCMOT_SET_VEL_LIMIT;
-    emcmotCommand.vel = vel;
+    emcmotCommand.vel[0] = vel;
 
     int retval = usrmotWriteEmcmotCommand(&emcmotCommand);
 
@@ -1377,7 +1377,7 @@ int emcTrajSetTermCond(int cond, double tolerance)
     return usrmotWriteEmcmotCommand(&emcmotCommand);
 }
 
-int emcTrajLinearMove(const EmcPose& end, int move_mode,int type, double vel, double ini_maxvel, double acc,
+int emcTrajLinearMove(const EmcPose& end, int move_mode,int type, double vel[EMCMOT_MAX_CHANNELS+1], double ini_maxvel[EMCMOT_MAX_CHANNELS+1], double acc[EMCMOT_MAX_CHANNELS+1],
                       int indexer_jnum)
 {
 #ifdef ISNAN_TRAP
@@ -1397,9 +1397,12 @@ int emcTrajLinearMove(const EmcPose& end, int move_mode,int type, double vel, do
     emcmotCommand.id = TrajConfig.MotionId;
     emcmotCommand.tag = localEmcTrajTag;
     emcmotCommand.motion_type = type;
-    emcmotCommand.vel = vel;
-    emcmotCommand.ini_maxvel = ini_maxvel;
-    emcmotCommand.acc = acc;
+    for (int i = 0; i < EMCMOT_MAX_CHANNELS+1; i++) {
+        emcmotCommand.vel[i] = vel[i];
+        emcmotCommand.ini_maxvel[i] = ini_maxvel[i];
+        emcmotCommand.acc[i] = acc[i];
+    }
+    
     emcmotCommand.turn = indexer_jnum;
 
     return usrmotWriteEmcmotCommand(&emcmotCommand);
@@ -1436,9 +1439,9 @@ int emcTrajCircularMove(const EmcPose& end, const PM_CARTESIAN& center,
     emcmotCommand.id = TrajConfig.MotionId;
     emcmotCommand.tag = localEmcTrajTag;
 
-    emcmotCommand.vel = vel;
-    emcmotCommand.ini_maxvel = ini_maxvel;
-    emcmotCommand.acc = acc;
+    emcmotCommand.vel[0] = vel;
+    emcmotCommand.ini_maxvel[0] = ini_maxvel;
+    emcmotCommand.acc[0] = acc;
 
     return usrmotWriteEmcmotCommand(&emcmotCommand);
 }
@@ -1466,9 +1469,9 @@ int emcTrajProbe(const EmcPose& pos, int type, double vel, double ini_maxvel, do
     emcmotCommand.id = TrajConfig.MotionId;
     emcmotCommand.tag = localEmcTrajTag;
     emcmotCommand.motion_type = type;
-    emcmotCommand.vel = vel;
-    emcmotCommand.ini_maxvel = ini_maxvel;
-    emcmotCommand.acc = acc;
+    emcmotCommand.vel[0] = vel;
+    emcmotCommand.ini_maxvel[0] = ini_maxvel;
+    emcmotCommand.acc[0] = acc;
     emcmotCommand.probe_type = probe_type;
 
     return usrmotWriteEmcmotCommand(&emcmotCommand);
@@ -1487,9 +1490,9 @@ int emcTrajRigidTap(const EmcPose& pos, double vel, double ini_maxvel, double ac
     emcmotCommand.pos.tran = pos.tran;
     emcmotCommand.id = TrajConfig.MotionId;
     emcmotCommand.tag = localEmcTrajTag;
-    emcmotCommand.vel = vel;
-    emcmotCommand.ini_maxvel = ini_maxvel;
-    emcmotCommand.acc = acc;
+    emcmotCommand.vel[0] = vel;
+    emcmotCommand.ini_maxvel[0] = ini_maxvel;
+    emcmotCommand.acc[0] = acc;
     emcmotCommand.scale = scale;
 
     return usrmotWriteEmcmotCommand(&emcmotCommand);
@@ -1844,9 +1847,9 @@ int emcSpindleSpeed(int spindle, double speed, double css_factor, double offset)
 {
     emcmotCommand.command = EMCMOT_SPINDLE_ON;
     emcmotCommand.spindle = spindle;
-    emcmotCommand.vel = speed;
-    emcmotCommand.ini_maxvel = css_factor;
-    emcmotCommand.acc = offset;
+    emcmotCommand.vel[0] = speed;
+    emcmotCommand.ini_maxvel[0] = css_factor;
+    emcmotCommand.acc[0] = offset;
     return usrmotWriteEmcmotCommand(&emcmotCommand);
 }
 
@@ -1865,9 +1868,9 @@ int emcSpindleOn(int spindle, double speed, double css_factor, double offset, in
     emcmotCommand.command = EMCMOT_SPINDLE_ON;
     emcmotCommand.spindle = spindle;
     emcmotCommand.state = 1;
-    emcmotCommand.vel = speed;
-    emcmotCommand.ini_maxvel = css_factor;
-    emcmotCommand.acc = offset;
+    emcmotCommand.vel[0] = speed;
+    emcmotCommand.ini_maxvel[0] = css_factor;
+    emcmotCommand.acc[0] = offset;
     emcmotCommand.wait_for_spindle_at_speed = wait_for_at_speed;
     return usrmotWriteEmcmotCommand(&emcmotCommand);
 }

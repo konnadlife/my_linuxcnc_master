@@ -596,7 +596,10 @@ void SET_FEED_RATE(double rate) {
     if(result == NULL) interp_error ++;
     Py_XDECREF(result);
 }
-
+// 新增
+void SET_FEED_RATE_MULTYCHANNEL(double rate[]) {
+    return;
+}
 void DWELL(double time) {
     maybe_new_line();   
     if(interp_error) return;

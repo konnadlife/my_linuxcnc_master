@@ -316,7 +316,7 @@ workpiece.
 
 extern void SET_FEED_RATE(double rate);
 // 新增
-extern void SET_FEED_RATE_MYLTYCHANNEL(double rate[EMCMOT_MAX_CHANNELS]);
+extern void SET_FEED_RATE_MULTYCHANNEL(double rate[EMCMOT_MAX_CHANNELS]);
 /*
 
 SET_FEED_RATE sets the feed rate that will be used when the spindle is

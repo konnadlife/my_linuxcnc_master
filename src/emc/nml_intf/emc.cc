@@ -1064,9 +1064,11 @@ void EMC_TRAJ_LINEAR_MOVE::update(CMS * cms)
     EMC_TRAJ_CMD_MSG::update(cms);
     EmcPose_update(cms, &end);
     cms->update(type);
-    cms->update(vel);
-    cms->update(ini_maxvel);
-    cms->update(acc);
+    for (int i = 0; i < EMCMOT_MAX_CHANNELS+1; i++){
+        cms->update(vel[i]);
+        cms->update(ini_maxvel[i]);
+        cms->update(acc[i]);
+    }
     cms->update(feed_mode);
     cms->update(indexer_jnum);
 }

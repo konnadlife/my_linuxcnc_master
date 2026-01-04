@@ -333,7 +333,11 @@ void SET_FEED_RATE(double rate)
   PRINT("SET_FEED_RATE(%.4f)\n", rate);
   _sai._feed_rate = rate;
 }
-
+// 新增
+void SET_FEED_RATE_MULTYCHANNEL(double rate[])
+{
+  return;
+}
 void SET_FEED_REFERENCE(CANON_FEED_REFERENCE reference)
 {
   PRINT("SET_FEED_REFERENCE(%s)\n",

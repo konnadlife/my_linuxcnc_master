@@ -315,7 +315,7 @@ int Interp::add_parameters(setup_pointer settings,
 	case 'c' : PARAM('c',"c",block->c_flag,block->c_number); break;
 	case 'd' : PARAM('d',"d",block->d_flag,block->d_number_float); break;
 	case 'e' : PARAM('e',"e",block->e_flag,block->e_number); break;
-	case 'f' : PARAM('f',"f",block->f_flag,block->f_number); break;
+	case 'f' : PARAM('f',"f",block->f_flag[0],block->f_number[0]); break;
 	case 'h' : PARAM('h',"h",block->h_flag,(double) block->h_number); break;
 	case 'i' : PARAM('i',"i",block->i_flag,block->i_number); break;
 	case 'j' : PARAM('j',"j",block->j_flag,block->j_number); break;

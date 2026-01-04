@@ -73,11 +73,26 @@ void enqueue_SET_FEED_RATE(double feed) {
     }
     queued_canon q;
     q.type = QSET_FEED_RATE;
-    q.data.set_feed_rate.feed = feed;
+    q.data.set_feed_rate.feed[0] = feed;
+    for (int i = 0; i < MAX_CHANNELS; i++) q.data.set_feed_rate.feed[i+1] = 0.0;
     if(debug_qc) printf("enqueue set feed rate %f\n", feed);
     qc().push_back(q);
 }
-
+// 新增
+void enqueue_SET_FEED_RATE_MULTYCHANNEL(double feed[]) {
+     if(qc().empty()) {
+        if(debug_qc) printf("immediate set feed rate %f\n", feed[0]);
+        SET_FEED_RATE_MULTYCHANNEL(feed);
+        return;
+    }
+    queued_canon q;
+    q.type = QSET_FEED_RATE;
+    for (int i = 0; i < MAX_CHANNELS; i++) {
+        q.data.set_feed_rate.feed[i+1] = feed[i];
+        if(debug_qc) printf("enqueue set feed rate %f\n", feed[i]);
+    }
+    qc().push_back(q);
+}
 void enqueue_DWELL(double time) {
     if(qc().empty()) {
         if(debug_qc) printf("immediate dwell %f\n", time);
@@ -599,7 +614,23 @@ void dequeue_canons(setup_pointer settings) {
             break;
         case QSET_FEED_RATE:
             if(debug_qc) printf("issuing set feed rate\n");
-            SET_FEED_RATE(q.data.set_feed_rate.feed);
+            int rates_is_0 == 1;
+            for (int i = 0; i < MAX_CHANNELS; i++) {
+                if (q.data.set_feed_rate.feed[i+1] != 0.0) {
+                    rates_is_0 = 0;
+                    break;
+                }
+            }
+            if (rates_is_0) {
+                SET_FEED_RATE(q.data.set_feed_rate.feed);
+            } else {
+                double feed[MAX_CHANNELS];
+                for (int i = 0; i < MAX_CHANNELS; i++) {
+                    feed[i] = q.data.set_feed_rate.feed[i+1];
+                }
+                SET_FEED_RATE_MULTYCHANNEL(feed);
+            }
+            
             break;
         case QDWELL:
             if(debug_qc) printf("issuing dwell\n");

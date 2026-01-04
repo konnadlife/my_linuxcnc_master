@@ -65,10 +65,10 @@ int Interp::inverse_time_rate_arc(double x1,     //!< x coord of start point of 
   if (length == 0){
     rate = 0.1; // See https://github.com/LinuxCNC/linuxcnc/issues/2410
   } else {
-    rate = length * block->f_number;
+    rate = length * block->f_number[0];
   }
   enqueue_SET_FEED_RATE(rate);
-  settings->feed_rate = rate;
+  settings->feed_rate[0] = rate;
   return INTERP_OK;
 }
 
@@ -126,11 +126,11 @@ int Interp::inverse_time_rate_straight(double end_x,     //!< x coordinate of en
   if (length == 0){
     rate = 0.1; // See https://github.com/LinuxCNC/linuxcnc/issues/2410
   } else {
-    rate = length * block->f_number;
+    rate = length * block->f_number[0];
   }
   
   enqueue_SET_FEED_RATE(rate);
-  settings->feed_rate = rate;
+  settings->feed_rate[0] = rate;
 
   return INTERP_OK;
 }
@@ -148,7 +148,7 @@ int Interp::inverse_time_rate_straight(double end_x,     //!< x coordinate of en
   double length;
   double rate;
   double cx, cy, cz;
-
+  double rate_multy_channel[MAX_CHANNELS];
   if (settings->feed_mode != FEED_MODE::INVERSE_TIME) return -1;
 
   if (settings->cutter_comp_side != CUTTER_COMP::OFF && settings->cutter_comp_radius > 0.0 &&
@@ -170,14 +170,31 @@ int Interp::inverse_time_rate_straight(double end_x,     //!< x coordinate of en
                                 settings->current_position[3], settings->current_position[4], settings->current_position[5],
                                 settings->current_position[6], settings->current_position[7], settings->current_position[8],
                                 settings->current_position);
-  if (length == 0){
-    rate = 0.1; // See https://github.com/LinuxCNC/linuxcnc/issues/2410
-  } else {
-    rate = length * block->f_number;
-  }
-  
-  enqueue_SET_FEED_RATE(rate);
-  settings->feed_rate = rate;
+    if (length == 0){
+      rate = 0.1; // See https://github.com/LinuxCNC/linuxcnc/issues/2410
+      enqueue_SET_FEED_RATE(rate);
+      settings->feed_rate[0] = rate;
+    } else {
+      if (block->f_flag[0]){
+        rate = length * block->f_number[0];
+        enqueue_SET_FEED_RATE(rate);
+        settings->feed_rate[0] = rate;
+      } else if (block->is_external_feed){
+          for (int i = 0; i < MAX_CHANNELS; i++){
+            if (block->f_flag[i+1]){
+              rate_multy_channel[i] = length * block->f_number[i+1];
+            } else if (!block->f_flag[i+1]){
+                return -1;
+            }
+          }
+          enqueue_SET_FEED_RATE_MULTYCHANNEL(rate_multy_channel);
+          for (int i = 0; i < MAX_CHANNELS; i++){
+            settings->feed_rate[i+1] = rate_multy_channel[i];
+          }
+        } else if (!block->f_flag[0] && !block->is_external_feed){
+            return -1;
+        }
+    }
 
   return INTERP_OK;
 }

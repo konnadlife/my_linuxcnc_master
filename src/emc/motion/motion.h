@@ -215,12 +215,12 @@ extern "C" {
 	PmCartesian center;	/* center for circle */
 	PmCartesian normal;	/* normal vec for circle */
 	int turn;		/* turns for circle or joint number for a locking indexer*/
-	double vel;		/* max velocity */
-        double ini_maxvel;      /* max velocity allowed by machine
+	double vel[EMCMOT_MAX_CHANNELS+1];		/* max velocity */
+        double ini_maxvel[EMCMOT_MAX_CHANNELS+1];      /* max velocity allowed by machine
                                    constraints (the INI file) */
         int motion_type;        /* this move is because of traverse, feed, arc, or toolchange */
         double spindlesync;     /* user units per spindle revolution, 0 = no sync */
-	double acc;		/* max acceleration */
+	double acc[EMCMOT_MAX_CHANNELS+1];		/* max acceleration */
 	double backlash;	/* amount of backlash */
 	int id;			/* id for motion */
 	int termCond;		/* termination condition */

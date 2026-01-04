@@ -732,9 +732,9 @@ class EMC_TRAJ_LINEAR_MOVE:public EMC_TRAJ_CMD_MSG {
       : EMC_TRAJ_CMD_MSG(EMC_TRAJ_LINEAR_MOVE_TYPE, sizeof(EMC_TRAJ_LINEAR_MOVE)),
         type(0),
         end{},
-        vel(0.0),
-        ini_maxvel(0.0),
-        acc(0.0),
+        vel{0.0f},
+        ini_maxvel{0.0f},
+        acc{0.0f},
         feed_mode(0),
         indexer_jnum(0),
         move_mode(0)
@@ -747,7 +747,7 @@ class EMC_TRAJ_LINEAR_MOVE:public EMC_TRAJ_CMD_MSG {
 
     int type;
     EmcPose end;		// end point
-    double vel, ini_maxvel, acc;
+    double vel[EMCMOT_MAX_CHANNELS+1], ini_maxvel[EMCMOT_MAX_CHANNELS+1], acc[EMCMOT_MAX_CHANNELS+1];
     int feed_mode;
     int indexer_jnum;
     int move_mode; // G1族的各个编号

@@ -441,7 +441,7 @@ struct block_struct
   double c_number{};
   double d_number_float{};
   double e_number{};
-  double f_number[MAX_CHANNELS]{};
+  double f_number[MAX_CHANNELS+1]{};
   int h_number{};
   double i_number{};
   double j_number{};
@@ -721,7 +721,7 @@ struct setup
   DISTANCE_MODE ijk_distance_mode;  // absolute or incremental for IJK in arcs
   FEED_MODE feed_mode;                // G_93 (inverse time) or G_94 units/min
   bool feed_override;         // whether feed override is enabled
-  double feed_rate[MAX_CHANNELS];             // feed rate in current units/min
+  double feed_rate[MAX_CHANNELS+1];             // feed rate in current units/min
   char filename[PATH_MAX];      // name of currently open NC code file
   FILE *file_pointer;           // file pointer for open NC code file
   bool flood;                 // whether flood coolant is on

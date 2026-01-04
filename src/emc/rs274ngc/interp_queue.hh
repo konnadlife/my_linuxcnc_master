@@ -47,7 +47,7 @@ struct arc_feed {
 };
 
 struct set_feed_rate {
-    double feed;
+    double feed[MAX_CHANNELS+1];
 };
 
 struct set_feed_mode {
@@ -111,6 +111,8 @@ struct queued_canon {
 std::vector<queued_canon>& qc(void);
 
 void enqueue_SET_FEED_RATE(double feed);
+// 新增
+void enqueue_SET_FEED_RATE_MULTYCHANNEL(double feed[]);
 void enqueue_DWELL(double time);
 void enqueue_SET_FEED_MODE(int spindle, int mode);
 void enqueue_MIST_ON(void);

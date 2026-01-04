@@ -2065,7 +2065,7 @@ STATIC tc_blend_type_t tpHandleBlendArc(TP_STRUCT * const tp, TC_STRUCT * const 
  */
 
 int tpAddLine(TP_STRUCT * const tp, EmcPose end,int move_mode, int canon_motion_type,
-            double vel, double ini_maxvel, double acc, unsigned char enables,
+            double vel[EMCMOT_MAX_CHANNELS+1], double ini_maxvel[EMCMOT_MAX_CHANNELS+1], double acc[EMCMOT_MAX_CHANNELS+1], unsigned char enables,
             char atspeed, int indexer_jnum, struct state_tag_t tag)
 {
     if (tpErrorCheck(tp) < 0) {
@@ -2093,11 +2093,18 @@ int tpAddLine(TP_STRUCT * const tp, EmcPose end,int move_mode, int canon_motion_
         tcSetupState(&tc[i], &tp[i]);
 
         // Copy in motion parameters
-
-        tcSetupMotion(&tc[i],
-                vel,
-                ini_maxvel,
-                acc);
+        if (vel[0] == 0.0 && ini_maxvel[0] == 0.0 && acc[0] == 0.0) {
+            tcSetupMotion(&tc[i],
+                vel[i+1],
+                ini_maxvel[i+1],
+                acc[i+1]);
+        } else{
+            tcSetupMotion(&tc[i],
+                            vel[0],
+                            ini_maxvel[0],
+                            acc[0]);
+        }
+        
     }
                 // Setup line geometry
     if (move_mode == 5)

@@ -814,19 +814,19 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
                     break;
                 }
 	        /* don't jog further onto limits */
-	        if (!joint_jog_ok(joint_num, emcmotCommand->vel)) {
+	        if (!joint_jog_ok(joint_num, emcmotCommand->vel[0])) {
 		    SET_JOINT_ERROR_FLAG(joint, 1);
 		    break;
 	        }
 	        /* set destination of jog */
 	        refresh_jog_limits(joint,joint_num);
-	        if (emcmotCommand->vel > 0.0) {
+	        if (emcmotCommand->vel[0] > 0.0) {
 		    joint->free_tp.pos_cmd = joint->max_jog_limit;
 	        } else {
 		    joint->free_tp.pos_cmd = joint->min_jog_limit;
 	        }
 	        /* set velocity of jog */
-	        joint->free_tp.max_vel = fabs(emcmotCommand->vel);
+	        joint->free_tp.max_vel = fabs(emcmotCommand->vel[0]);
 	        /* use max joint accel */
 	        joint->free_tp.max_acc = joint->acc_limit;
 	        /* lock out other jog sources */
@@ -848,7 +848,7 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
                     joint = &joints[joint_num];
                     if (joint != 0) { joint->free_tp.enable = 0; }
                 }
-                axis_jog_cont(emcmotCommand->axis, emcmotCommand->vel, servo_period);
+                axis_jog_cont(emcmotCommand->axis, emcmotCommand->vel[0], servo_period);
             }
 	    break;
 
@@ -882,12 +882,12 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
                     break;
                 }
 	        /* don't jog further onto limits */
-	        if (!joint_jog_ok(joint_num, emcmotCommand->vel)) {
+	        if (!joint_jog_ok(joint_num, emcmotCommand->vel[0])) {
 		    SET_JOINT_ERROR_FLAG(joint, 1);
 		    break;
 	        }
 	        /* set target position for jog */
-	        if (emcmotCommand->vel > 0.0) {
+	        if (emcmotCommand->vel[0] > 0.0) {
 		    tmp1 = joint->free_tp.pos_cmd + emcmotCommand->offset;
 	        } else {
 		    tmp1 = joint->free_tp.pos_cmd - emcmotCommand->offset;
@@ -903,7 +903,7 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
 	        /* set target position */
 	        joint->free_tp.pos_cmd = tmp1;
 	        /* set velocity of jog */
-	        joint->free_tp.max_vel = fabs(emcmotCommand->vel);
+	        joint->free_tp.max_vel = fabs(emcmotCommand->vel[0]);
 	        /* use max joint accel */
 	        joint->free_tp.max_acc = joint->acc_limit;
 	        /* lock out other jog sources */
@@ -920,7 +920,7 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
             } else {
                 // TELEOP JOG_INCR
                 if (GET_MOTION_ERROR_FLAG()) { break; }
-                axis_jog_incr(emcmotCommand->axis, emcmotCommand->offset, emcmotCommand->vel, servo_period);
+                axis_jog_incr(emcmotCommand->axis, emcmotCommand->offset, emcmotCommand->vel[0], servo_period);
                 for (joint_num = 0; joint_num < ALL_JOINTS; joint_num++) {
                     joint = &joints[joint_num];
                     if (joint != 0) { joint->free_tp.enable = 0; }
@@ -957,7 +957,7 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
                     break;
                 }
                 /* don't jog further onto limits */
-                if (!joint_jog_ok(joint_num, emcmotCommand->vel)) {
+                if (!joint_jog_ok(joint_num, emcmotCommand->vel[0])) {
                     SET_JOINT_ERROR_FLAG(joint, 1);
                     break;
                 }
@@ -972,7 +972,7 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
                     joint->free_tp.pos_cmd = joint->min_jog_limit;
                 }
                 /* set velocity of jog */
-                joint->free_tp.max_vel = fabs(emcmotCommand->vel);
+                joint->free_tp.max_vel = fabs(emcmotCommand->vel[0]);
                 /* use max joint accel */
                 joint->free_tp.max_acc = joint->acc_limit;
                 /* lock out other jog sources */
@@ -987,7 +987,7 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
                 clearHomes(joint_num);
             } else {
                 // TELEOP JOG_ABS
-                axis_jog_abs(emcmotCommand->axis, emcmotCommand->offset, emcmotCommand->vel);
+                axis_jog_abs(emcmotCommand->axis, emcmotCommand->offset, emcmotCommand->vel[0]);
                 for (joint_num = 0; joint_num < ALL_JOINTS; joint_num++) {
                    joint = &joints[joint_num];
                    if (joint != 0) { joint->free_tp.enable = 0; }
@@ -1127,8 +1127,8 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
 		int res_addcircle = tpAddCircle(&emcmotExternal->coord_tp[0], emcmotCommand->pos,
 						emcmotCommand->center, emcmotCommand->normal,
 						emcmotCommand->turn, emcmotCommand->motion_type,
-						emcmotCommand->vel, emcmotCommand->ini_maxvel,
-						emcmotCommand->acc, emcmotStatus->enables_new,
+						emcmotCommand->vel[0], emcmotCommand->ini_maxvel[0],
+						emcmotCommand->acc[0], emcmotStatus->enables_new,
 			issue_atspeed, emcmotCommand->tag);
 		if (res_addcircle < 0) {
 			reportError(_("can't add circular move at line %d, error code %d"),
@@ -1161,9 +1161,9 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
 	    /* set the velocity for subsequent moves */
 	    /* can do it at any time */
 	    rtapi_print_msg(RTAPI_MSG_DBG, "SET_VEL");
-	    emcmotStatus->vel = emcmotCommand->vel;
+	    emcmotStatus->vel = emcmotCommand->vel[0];
 		for (int index8 = 0; index8 < EMCMOT_MAX_CHANNELS; index8++) {
-			tpSetVmax(&emcmotExternal->coord_tp[index8], emcmotStatus->vel, emcmotCommand->ini_maxvel);
+			tpSetVmax(&emcmotExternal->coord_tp[index8], emcmotStatus->vel, emcmotCommand->ini_maxvel[0]);
 		}
 	    break;
 
@@ -1172,7 +1172,7 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
 	    emcmot_config_change();
 	    /* set the absolute max velocity for all subsequent moves */
 	    /* can do it at any time */
-	    emcmotConfig->limitVel = emcmotCommand->vel;
+	    emcmotConfig->limitVel = emcmotCommand->vel[0];
 		for (int index9 = 0; index9 < EMCMOT_MAX_CHANNELS; index9++) {
 			tpSetVlimit(&emcmotExternal->coord_tp[index9], emcmotConfig->limitVel);
 		}
@@ -1188,7 +1188,7 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
 	    if (joint == 0) {
 		break;
 	    }
-	    joint->vel_limit = emcmotCommand->vel;
+	    joint->vel_limit = emcmotCommand->vel[0];
 	    break;
 
 	case EMCMOT_SET_JOINT_ACC_LIMIT:
@@ -1201,14 +1201,14 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
 	    if (joint == 0) {
 		break;
 	    }
-	    joint->acc_limit = emcmotCommand->acc;
+	    joint->acc_limit = emcmotCommand->acc[0];
 	    break;
 
 	case EMCMOT_SET_ACC:
 	    /* set the max acceleration */
 	    /* can do it at any time */
 	    rtapi_print_msg(RTAPI_MSG_DBG, "SET_ACCEL");
-	    emcmotStatus->acc = emcmotCommand->acc;
+	    emcmotStatus->acc = emcmotCommand->acc[0];
 		for (int index10 = 0; index10 < EMCMOT_MAX_CHANNELS; index10++) {
 			tpSetAmax(&emcmotExternal->coord_tp[index10], emcmotStatus->acc);
 		}
@@ -1567,9 +1567,9 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
 		}
 		int res_addtap = tpAddRigidTap(&emcmotExternal->coord_tp[0],
 									emcmotCommand->pos,
-									emcmotCommand->vel,
-									emcmotCommand->ini_maxvel,
-									emcmotCommand->acc,
+									emcmotCommand->vel[0],
+									emcmotCommand->ini_maxvel[0],
+									emcmotCommand->acc[0],
 									emcmotStatus->enables_new,
 									emcmotCommand->scale,
 									emcmotCommand->tag);
@@ -1642,7 +1642,7 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
         break;
 	case EMCMOT_SPINDLE_ON:
 	    rtapi_print_msg(RTAPI_MSG_DBG, "SPINDLE_ON: spindle %d/%d speed %d\n",
-                        emcmotCommand->spindle, emcmotConfig->numSpindles, (int) emcmotCommand->vel);
+                        emcmotCommand->spindle, emcmotConfig->numSpindles, (int) emcmotCommand->vel[0]);
 	    spindle_num = emcmotCommand->spindle;
         if (spindle_num >= emcmotConfig->numSpindles){
             reportError(_("Attempt to start non-existent spindle"));
@@ -1673,11 +1673,11 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
 	        /* } else {...} */
 	        rtapi_print_msg(RTAPI_MSG_DBG, "command state %d\n", emcmotCommand->state);
 	        emcmotStatus->spindle_status[n].state = emcmotCommand->state;
-	        emcmotStatus->spindle_status[n].speed = emcmotCommand->vel;
-	        emcmotStatus->spindle_status[n].css_factor = emcmotCommand->ini_maxvel;
-	        emcmotStatus->spindle_status[n].xoffset = emcmotCommand->acc;
+	        emcmotStatus->spindle_status[n].speed = emcmotCommand->vel[0];
+	        emcmotStatus->spindle_status[n].css_factor = emcmotCommand->ini_maxvel[0];
+	        emcmotStatus->spindle_status[n].xoffset = emcmotCommand->acc[0];
             if (emcmotCommand->state) {
-	            if (emcmotCommand->vel >= 0) {
+	            if (emcmotCommand->vel[0] >= 0) {
 		        emcmotStatus->spindle_status[n].direction = 1;
 	            } else {
 		        emcmotStatus->spindle_status[n].direction = -1;
@@ -1927,7 +1927,7 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
             if ((emcmotCommand->axis < 0) || (emcmotCommand->axis >= EMCMOT_MAX_AXIS)) {
                 break;
             }
-            axis_set_vel_limit(emcmotCommand->axis, emcmotCommand->vel);
+            axis_set_vel_limit(emcmotCommand->axis, emcmotCommand->vel[0]);
             axis_set_ext_offset_vel_limit(emcmotCommand->axis, emcmotCommand->ext_offset_vel);
             break;
 
@@ -1940,7 +1940,7 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
             if ((emcmotCommand->axis < 0) || (emcmotCommand->axis >= EMCMOT_MAX_AXIS)) {
                 break;
             }
-            axis_set_acc_limit(emcmotCommand->axis, emcmotCommand->acc);
+            axis_set_acc_limit(emcmotCommand->axis, emcmotCommand->acc[0]);
             axis_set_ext_offset_acc_limit(emcmotCommand->axis, emcmotCommand->ext_offset_acc);
             break;
 

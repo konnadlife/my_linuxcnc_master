@@ -3098,9 +3098,21 @@ This is called only if the feed mode is UNITS_PER_MINUTE or UNITS_PER_REVOLUTION
 int Interp::convert_feed_rate(block_pointer block,       //!< pointer to a block of RS274 instructions
                              setup_pointer settings)    //!< pointer to machine settings
 {
-  settings->feed_rate = block->f_number;
-  enqueue_SET_FEED_RATE(block->f_number);
-  return INTERP_OK;
+
+  if ((block->f_flag == 0) && (block->is_external_feed)) {
+    double feed[MAX_CHANNELS];
+    for (int i = 0; i < MAX_AXIS; i++) {
+      settings->feed_rate[i+1] = block->f_number[i+1];
+      feed[i] = block->f_number[i+1];
+    }
+    enqueue_SET_FEED_RATE_MULTYCHANNEL(feed);
+    return INTERP_OK;
+  } else{
+    settings->feed_rate = block->f_number;
+    enqueue_SET_FEED_RATE(block->f_number);
+    return INTERP_OK;
+  }
+  
 }
 
 /****************************************************************************/
@@ -5540,7 +5552,9 @@ int Interp::convert_stop(block_pointer block,    //!< pointer to a block of RS27
 
 /*4*/ settings->feed_mode = FEED_MODE::UNITS_PER_MINUTE;
     SET_FEED_MODE(0, 0);
-    settings->feed_rate = block->f_number;
+    for (int i=0; i < MAX_CHANNELS+1; i++) {
+      settings->feed_rate[i] = block->f_number[i];
+    }
     SET_FEED_RATE(0);
 
 /*5*/ if (!settings->feed_override) {

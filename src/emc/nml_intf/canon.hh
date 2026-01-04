@@ -211,8 +211,8 @@ typedef struct CanonConfig_t {
   Feed rate is saved here; values are in mm/sec or deg/sec.
   It will be initially set in INIT_CANON() below.
 */
-    double linearFeedRate;
-    double angularFeedRate;
+    double linearFeedRate[EMCMOT_MAX_CHANNELS+1];
+    double angularFeedRate[EMCMOT_MAX_CHANNELS+1];
 /* optional program stop */
     bool optional_program_stop;
 /* optional block delete */
@@ -221,8 +221,8 @@ typedef struct CanonConfig_t {
    a combination of both. */
    //AJ says: linear means axes XYZ move (lines or even circles)
    //         angular means axes ABC move
-    int cartesian_move;
-    int angular_move;
+    int cartesian_move[EMCMOT_MAX_CHANNELS+1];
+    int angular_move[EMCMOT_MAX_CHANNELS+1];
 } CanonConfig_t;
 
 /* Initialization */
@@ -315,7 +315,8 @@ workpiece.
 /* Machining Attributes */
 
 extern void SET_FEED_RATE(double rate);
-
+// 新增
+extern void SET_FEED_RATE_MYLTYCHANNEL(double rate[EMCMOT_MAX_CHANNELS]);
 /*
 
 SET_FEED_RATE sets the feed rate that will be used when the spindle is

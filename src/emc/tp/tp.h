@@ -54,7 +54,7 @@ int tpAddRigidTap(TP_STRUCT * const tp,
         double scale,
         struct state_tag_t tag);
 int tpAddLine(TP_STRUCT * const tp, EmcPose end, int move_mode,int canon_motion_type,
-	      double vel, double ini_maxvel, double acc, unsigned char enables,
+	      double vel[EMCMOT_MAX_CHANNELS+1], double ini_maxvel[EMCMOT_MAX_CHANNELS+1], double acc[EMCMOT_MAX_CHANNELS+1], unsigned char enables,
 	      char atspeed, int indexrotary, struct state_tag_t tag);
 
 int tpAddCircle(TP_STRUCT * const tp, EmcPose end, PmCartesian center,

@@ -24,48 +24,55 @@
 // } EmcPose;
 // 修改
 typedef struct EmcPose {
-    PmCartesian tran;
+    PmCartesian tran;   // X Y Z
     double a, b, c;
     double u, v, w;
-    
+
     union {
         double extra_axis[MAX_AXIS];
+
         struct {
-            double _reserved[9];  // extra_axis[0-8] 保留,把xyzabcuvw映射过来
-            // &a = extra_axis[3];
-            double aa;  // extra_axis[9]  - AXIS_MASK_AA
-            double bb;  // extra_axis[10] - AXIS_MASK_BB
-            double cc;  // extra_axis[11] - AXIS_MASK_CC
-            double dd;  // extra_axis[12] - AXIS_MASK_DD
-            double ee;  // extra_axis[13] - AXIS_MASK_EE
-            double ff;  // extra_axis[14] - AXIS_MASK_FF
-            double gg;  // extra_axis[15] - AXIS_MASK_GG
-            double hh;  // extra_axis[16] - AXIS_MASK_HH
-            double ll;  // extra_axis[17] - AXIS_MASK_LL
-            double mm;  // extra_axis[18] - AXIS_MASK_MM
-            double nn;  // extra_axis[19] - AXIS_MASK_NN
-            double oo;  // extra_axis[20] - AXIS_MASK_OO
-            double pp;  // extra_axis[21] - AXIS_MASK_PP
-            double qq;  // extra_axis[22] - AXIS_MASK_QQ
-            double rr;  // extra_axis[23] - AXIS_MASK_RR
-            double ss;  // extra_axis[24] - AXIS_MASK_SS
-            double tt;  // extra_axis[25] - AXIS_MASK_TT
-            double uu;  // extra_axis[26] - AXIS_MASK_UU
-            double vv;  // extra_axis[27] - AXIS_MASK_VV
-            double ww;  // extra_axis[28] - AXIS_MASK_WW
-            
+            /* 0~8 : 预留（xyzabcuvw 映射用） */
+            double _reserved[9];
+
+            /* 9~17 : XX YY ZZ AA BB CC UU VV WW */
             union {
                 struct {
-                    double xx;  // extra_axis[29] - AXIS_MASK_XX
-                    double yy;  // extra_axis[30] - AXIS_MASK_YY
-                    double zz;  // extra_axis[31] - AXIS_MASK_ZZ
+                    double xx;  //  9
+                    double yy;  // 10
+                    double zz;  // 11
                 };
-                PmCartesian tran2;  // tran2.x = xx, tran2.y = yy, tran2.z = zz
+                PmCartesian tran2;   // tran2.x=xx, y=yy, z=zz
             };
-            double ax; // extra_axis[32] - AXIS_MASK_AX
-            double ay; // extra_axis[33] - AXIS_MASK_AY
-            double az; // extra_axis[34] - AXIS_MASK_AZ
-            double at; // extra_axis[35] - AXIS_MASK_AT
+
+            double aa;  // 12
+            double bb;  // 13
+            double cc;  // 14
+            double uu;  // 15
+            double vv;  // 16
+            double ww;  // 17
+
+            /* 18~26 : LL MM NN OO PP QQ RR SS TT */
+            double ll;  // 18
+            double mm;  // 19
+            double nn;  // 20
+            double oo;  // 21
+            double pp;  // 22
+            double qq;  // 23
+            double rr;  // 24
+            double ss;  // 25
+            double tt;  // 26
+
+            /* 27~35 : AX AY AZ AT DD EE FF GG HH */
+            double ax;  // 27
+            double ay;  // 28
+            double az;  // 29
+            double at;  // 30
+            double dd;  // 31
+            double ee;  // 32
+            double ff;  // 33
+            double gg;  // 34
+            double hh;  // 35
         };
     };
 } EmcPose;

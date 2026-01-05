@@ -37,35 +37,48 @@ double ext_offset_a_or_v_ratio[EMCMOT_MAX_AXIS]; // all zero
 #define DEFAULT_A_OR_V_RATIO 0
 static void axisNameFromIndex(int axis, char *out, size_t outSize)
 {
-    // 最终生成 "AXIS_X" 这种
-    if (axis < 0 || axis >= 32) {
+    static const char *map1[] = {
+        "X", "Y", "Z", "A", "B", "C", "U", "V", "W"
+    };
+
+    static const char *map2[] = {
+        /*  9~17 : XX YY ZZ AA BB CC UU VV WW */
+        "XX", "YY", "ZZ",
+        "AA", "BB", "CC",
+        "UU", "VV", "WW",
+
+        /* 18~26 : LL MM NN OO PP QQ RR SS TT */
+        "LL", "MM", "NN",
+        "OO", "PP", "QQ",
+        "RR", "SS", "TT",
+
+        /* 27~35 : AX AY AZ AT DD EE FF GG HH */
+        "AX", "AY", "AZ",
+        "AT", "DD", "EE",
+        "FF", "GG", "HH"
+    };
+
+    const int map1_cnt = sizeof(map1) / sizeof(map1[0]);
+    const int map2_cnt = sizeof(map2) / sizeof(map2[0]);
+
+    if (axis < 0) {
         snprintf(out, outSize, "AXIS_%d", axis);
         return;
     }
 
-    char name[8] = {0};
-
-    if (axis < 9) {
-        // 0~8: X Y Z A B C U V W
-        static const char *map1[9] = {
-            "X", "Y", "Z", "A", "B", "C", "U", "V", "W"
-        };
-        snprintf(name, sizeof(name), "%s", map1[axis]);
-    } else {
-        // 9~31: AA BB CC ... ZZ   共 23 个
-        int i = axis - 9;
-        if (i < 26) {
-            // 'A'+i
-            char c = 'A' + i;
-            name[0] = c;
-            name[1] = c;
-            name[2] = '\0';
-        } else {
-            snprintf(name, sizeof(name), "%d", axis);
-        }
+    if (axis < map1_cnt) {
+        snprintf(out, outSize, "AXIS_%s", map1[axis]);
+        return;
     }
 
-    snprintf(out, outSize, "AXIS_%s", name);
+    int i = axis - map1_cnt;
+    if (i < map2_cnt) {
+        snprintf(out, outSize, "AXIS_%s", map2[i]);
+        return;
+    }
+
+    /* 越界兜底 */
+    snprintf(out, outSize, "AXIS_%d", axis);
 }
 /*
   loadAxis(int axis)

@@ -1053,6 +1053,8 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
 		for (int index3 = 0; index3 < EMCMOT_MAX_CHANNELS; index3++) {
 			tpSetId(&emcmotExternal->coord_tp[index3], emcmotCommand->id);
 		}
+		// printf("acc0=%f,acc1=%f,acc2=%f\n",emcmotCommand->acc[0],emcmotCommand->acc[1],emcmotCommand->acc[2]);
+		// fflush(stdout);
 		int res_addline = tpAddLine(emcmotExternal->coord_tp,
 				emcmotCommand->pos,
 				emcmotCommand->move_mode,
@@ -1163,7 +1165,7 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
 	    rtapi_print_msg(RTAPI_MSG_DBG, "SET_VEL");
 	    emcmotStatus->vel = emcmotCommand->vel[0];
 		for (int index8 = 0; index8 < EMCMOT_MAX_CHANNELS; index8++) {
-			tpSetVmax(&emcmotExternal->coord_tp[index8], emcmotStatus->vel, emcmotCommand->ini_maxvel[0]);
+			tpSetVmax(&emcmotExternal->coord_tp[index8], emcmotCommand->vel[index8+1], emcmotCommand->ini_maxvel[index8+1]);
 		}
 	    break;
 
@@ -1210,7 +1212,7 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
 	    rtapi_print_msg(RTAPI_MSG_DBG, "SET_ACCEL");
 	    emcmotStatus->acc = emcmotCommand->acc[0];
 		for (int index10 = 0; index10 < EMCMOT_MAX_CHANNELS; index10++) {
-			tpSetAmax(&emcmotExternal->coord_tp[index10], emcmotStatus->acc);
+			tpSetAmax(&emcmotExternal->coord_tp[index10], emcmotCommand->acc[index10+1]);
 		}
 	    break;
 

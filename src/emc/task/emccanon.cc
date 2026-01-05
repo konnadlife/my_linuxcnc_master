@@ -993,12 +993,18 @@ static AccelData getStraightAcceleration(double x, double y, double z,
 
     // Pure linear move:
     if (canon.cartesian_move[channel+1] && !canon.angular_move[channel+1]) {
-	tx = dx? (dx / FROM_EXT_LEN(emcAxisGetMaxAcceleration(channel*9))): 0.0;
-	ty = dy? (dy / FROM_EXT_LEN(emcAxisGetMaxAcceleration(channel*9+1))): 0.0;
-	tz = dz? (dz / FROM_EXT_LEN(emcAxisGetMaxAcceleration(channel*9+2))): 0.0;
-	tu = du? (du / FROM_EXT_LEN(emcAxisGetMaxAcceleration(channel*9+6))): 0.0;
-	tv = dv? (dv / FROM_EXT_LEN(emcAxisGetMaxAcceleration(channel*9+7))): 0.0;
-	tw = dw? (dw / FROM_EXT_LEN(emcAxisGetMaxAcceleration(channel*9+8))): 0.0;
+        tx = dx? (dx / FROM_EXT_LEN(emcAxisGetMaxAcceleration(channel*9))): 0.0;
+        ty = dy? (dy / FROM_EXT_LEN(emcAxisGetMaxAcceleration(channel*9+1))): 0.0;
+        tz = dz? (dz / FROM_EXT_LEN(emcAxisGetMaxAcceleration(channel*9+2))): 0.0;
+        tu = du? (du / FROM_EXT_LEN(emcAxisGetMaxAcceleration(channel*9+6))): 0.0;
+        tv = dv? (dv / FROM_EXT_LEN(emcAxisGetMaxAcceleration(channel*9+7))): 0.0;
+        tw = dw? (dw / FROM_EXT_LEN(emcAxisGetMaxAcceleration(channel*9+8))): 0.0;
+        // tx = dx? (dx / FROM_EXT_LEN(emcAxisGetMaxAcceleration(0))): 0.0;
+        // ty = dy? (dy / FROM_EXT_LEN(emcAxisGetMaxAcceleration(1))): 0.0;
+        // tz = dz? (dz / FROM_EXT_LEN(emcAxisGetMaxAcceleration(2))): 0.0;
+        // tu = du? (du / FROM_EXT_LEN(emcAxisGetMaxAcceleration(6))): 0.0;
+        // tv = dv? (dv / FROM_EXT_LEN(emcAxisGetMaxAcceleration(7))): 0.0;
+        // tw = dw? (dw / FROM_EXT_LEN(emcAxisGetMaxAcceleration(8))): 0.0;
         out.tmax = std::max({tx, ty ,tz});
         out.tmax = std::max({tu, tv, tw, out.tmax});
 
@@ -1016,6 +1022,9 @@ static AccelData getStraightAcceleration(double x, double y, double z,
 	ta = da? (da / FROM_EXT_ANG(emcAxisGetMaxAcceleration(channel*9+3))): 0.0;
 	tb = db? (db / FROM_EXT_ANG(emcAxisGetMaxAcceleration(channel*9+4))): 0.0;
 	tc = dc? (dc / FROM_EXT_ANG(emcAxisGetMaxAcceleration(channel*9+5))): 0.0;
+    // ta = da? (da / FROM_EXT_ANG(emcAxisGetMaxAcceleration(3))): 0.0;
+    // tb = db? (db / FROM_EXT_ANG(emcAxisGetMaxAcceleration(4))): 0.0;
+    // tc = dc? (dc / FROM_EXT_ANG(emcAxisGetMaxAcceleration(5))): 0.0;
         out.tmax = std::max({ta, tb, tc});
 
 	out.dtot = sqrt(da * da + db * db + dc * dc);
@@ -1034,6 +1043,15 @@ static AccelData getStraightAcceleration(double x, double y, double z,
 	tu = du? (du / FROM_EXT_LEN(emcAxisGetMaxAcceleration(channel*9+6))): 0.0;
 	tv = dv? (dv / FROM_EXT_LEN(emcAxisGetMaxAcceleration(channel*9+7))): 0.0;
 	tw = dw? (dw / FROM_EXT_LEN(emcAxisGetMaxAcceleration(channel*9+8))): 0.0;
+    // tx = dx? (dx / FROM_EXT_LEN(emcAxisGetMaxAcceleration(0))): 0.0;
+    // ty = dy? (dy / FROM_EXT_LEN(emcAxisGetMaxAcceleration(1))): 0.0;
+    // tz = dz? (dz / FROM_EXT_LEN(emcAxisGetMaxAcceleration(2))): 0.0;
+    // ta = da? (da / FROM_EXT_ANG(emcAxisGetMaxAcceleration(3))): 0.0;
+    // tb = db? (db / FROM_EXT_ANG(emcAxisGetMaxAcceleration(4))): 0.0;
+    // tc = dc? (dc / FROM_EXT_ANG(emcAxisGetMaxAcceleration(5))): 0.0;
+    // tu = du? (du / FROM_EXT_LEN(emcAxisGetMaxAcceleration(6))): 0.0;
+    // tv = dv? (dv / FROM_EXT_LEN(emcAxisGetMaxAcceleration(7))): 0.0;
+    // tw = dw? (dw / FROM_EXT_LEN(emcAxisGetMaxAcceleration(8))): 0.0;
         out.tmax = std::max({tx, ty, tz,
                     ta, tb, tc,
                     tu, tv, tw});
@@ -1814,8 +1832,11 @@ static void flush_segments(void) {
             }
             acc[i] = lineaccdata[i].acc;
             linearMoveMsg->acc[i+1] = toExtAcc(acc[i],i);
+            printf("acc[%d]=%f\n",i,acc[i]);
+            fflush(stdout);
         }
-
+        printf("iniacc=%f\n",emcAxisGetMaxAcceleration(32));
+        fflush(stdout);
         linearMoveMsg->type = EMC_MOTION_TYPE_FEED;
         linearMoveMsg->indexer_jnum = -1;
         int temp_vel_acc = 0;

@@ -133,42 +133,50 @@ Interp::Interp()
     _setup.init_once = 1;  
   //新增：双字母轴映射
   axis_name_to_index.clear();
-  axis_name_to_index["x"] = 0;    // AXIS_INDEX_X
-  axis_name_to_index["y"] = 1;    // AXIS_INDEX_Y 
-  axis_name_to_index["z"] = 2;    // AXIS_INDEX_Z
-  axis_name_to_index["a"] = 3;    // AXIS_INDEX_A
-  axis_name_to_index["b"] = 4;    // AXIS_INDEX_B
-  axis_name_to_index["c"] = 5;    // AXIS_INDEX_C
-  axis_name_to_index["u"] = 6;    // AXIS_INDEX_U
-  axis_name_to_index["v"] = 7;    // AXIS_INDEX_V
-  axis_name_to_index["w"] = 8;    // AXIS_INDEX_W
-  axis_name_to_index["aa"] = 9;   // AXIS_INDEX_AA
-  axis_name_to_index["bb"] = 10;  // AXIS_INDEX_BB
-  axis_name_to_index["cc"] = 11;  // AXIS_INDEX_CC
-  axis_name_to_index["dd"] = 12;
-  axis_name_to_index["ee"] = 13;
-  axis_name_to_index["ff"] = 14;
-  axis_name_to_index["gg"] = 15;
-  axis_name_to_index["hh"] = 16;
-  axis_name_to_index["ll"] = 17;
-  axis_name_to_index["mm"] = 18;
-  axis_name_to_index["nn"] = 19;
-  axis_name_to_index["oo"] = 20;
-  axis_name_to_index["pp"] = 21;
-  axis_name_to_index["qq"] = 22;
-  axis_name_to_index["rr"] = 23;
-  axis_name_to_index["ss"] = 24;
-  axis_name_to_index["tt"] = 25;
-  axis_name_to_index["uu"] = 26;
-  axis_name_to_index["vv"] = 27;
-  axis_name_to_index["ww"] = 28;
-  axis_name_to_index["xx"] = 29;
-  axis_name_to_index["yy"] = 30;
-  axis_name_to_index["zz"] = 31;
-  axis_name_to_index["ax"] = 32;
-  axis_name_to_index["ay"] = 33;
-  axis_name_to_index["az"] = 34;
-  axis_name_to_index["at"] = 35;
+  /* 0~8 : xyzabcuvw */
+  axis_name_to_index["x"] = 0;
+  axis_name_to_index["y"] = 1;
+  axis_name_to_index["z"] = 2;
+  axis_name_to_index["a"] = 3;
+  axis_name_to_index["b"] = 4;
+  axis_name_to_index["c"] = 5;
+  axis_name_to_index["u"] = 6;
+  axis_name_to_index["v"] = 7;
+  axis_name_to_index["w"] = 8;
+
+  /* 9~17 : XX YY ZZ AA BB CC UU VV WW */
+  axis_name_to_index["xx"] = 9;
+  axis_name_to_index["yy"] = 10;
+  axis_name_to_index["zz"] = 11;
+  axis_name_to_index["aa"] = 12;
+  axis_name_to_index["bb"] = 13;
+  axis_name_to_index["cc"] = 14;
+  axis_name_to_index["uu"] = 15;
+  axis_name_to_index["vv"] = 16;
+  axis_name_to_index["ww"] = 17;
+
+  /* 18~26 : LL MM NN OO PP QQ RR SS TT */
+  axis_name_to_index["ll"] = 18;
+  axis_name_to_index["mm"] = 19;
+  axis_name_to_index["nn"] = 20;
+  axis_name_to_index["oo"] = 21;
+  axis_name_to_index["pp"] = 22;
+  axis_name_to_index["qq"] = 23;
+  axis_name_to_index["rr"] = 24;
+  axis_name_to_index["ss"] = 25;
+  axis_name_to_index["tt"] = 26;
+
+  /* 27~35 : AX AY AZ AT DD EE FF GG HH */
+  axis_name_to_index["ax"] = 27;
+  axis_name_to_index["ay"] = 28;
+  axis_name_to_index["az"] = 29;
+  axis_name_to_index["at"] = 30;
+  axis_name_to_index["dd"] = 31;
+  axis_name_to_index["ee"] = 32;
+  axis_name_to_index["ff"] = 33;
+  axis_name_to_index["gg"] = 34;
+  axis_name_to_index["hh"] = 35;
+
   feed_name_to_index.clear();
   feed_name_to_index["fa"] = 0;    // FEED_INDEX_F
   feed_name_to_index["fb"] = 1;    // FEED_INDEX_S

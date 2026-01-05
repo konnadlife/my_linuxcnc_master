@@ -474,7 +474,7 @@ struct block_struct
   bool c_flag{};
   bool d_flag{};
   bool e_flag{};
-  bool f_flag[MAX_CHANNELS]{};
+  bool f_flag[MAX_CHANNELS+1]{};
   bool h_flag{};
   bool i_flag{};
   bool j_flag{};

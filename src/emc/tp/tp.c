@@ -2071,6 +2071,7 @@ int tpAddLine(TP_STRUCT * const tp, EmcPose end,int move_mode, int canon_motion_
     if (tpErrorCheck(tp) < 0) {
         return TP_ERR_FAIL;
     }
+    
     tp_info_print("== AddLine ==\n");
     // Initialize new tc struct for the line segment
     TC_STRUCT tc[EMCMOT_MAX_CHANNELS] = {0};
@@ -2091,21 +2092,27 @@ int tpAddLine(TP_STRUCT * const tp, EmcPose end,int move_mode, int canon_motion_
         tpSetupSyncedIO(&tp[i], &tc[i]);
         // Copy over state data from the trajectory planner
         tcSetupState(&tc[i], &tp[i]);
-
+    }
+   
         // Copy in motion parameters
-        if (vel[0] == 0.0 && ini_maxvel[0] == 0.0 && acc[0] == 0.0) {
-            tcSetupMotion(&tc[i],
-                vel[i+1],
-                ini_maxvel[i+1],
-                acc[i+1]);
+        if (vel[0] == 0.0) {
+             for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+                tcSetupMotion(&tc[i],
+                    vel[i+1],
+                    ini_maxvel[i+1],
+                    acc[i+1]);
+            }
         } else{
-            tcSetupMotion(&tc[i],
+            for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+                tcSetupMotion(&tc[i],
                             vel[0],
                             ini_maxvel[0],
                             acc[0]);
+            }
         }
-        
-    }
+    
+    printf("FA=%f FB=%f\n",tc[0].maxaccel,tc[1].maxaccel);
+    fflush(stdout);
                 // Setup line geometry
     if (move_mode == 5)
     {   
@@ -2431,7 +2438,7 @@ STATIC int tcUpdateDistFromAccel(TC_STRUCT * const tc, double acc, double vel_de
             tc->progress = tcGetTarget(tc,reverse_run);
         }
     } else {
-        printf("tc->currentvel: %fand tc->cycle_time: %f\n", tc->currentvel, tc->cycle_time);
+        printf("tc->currentvel: %fand acc: %f\n", tc->currentvel, acc);
         fflush(stdout);
         double displacement = (v_next + tc->currentvel) * 0.5 * tc->cycle_time;
         // Account for reverse run (flip sign if need be)
@@ -2509,7 +2516,6 @@ void tpCalculateTrapezoidalAccel(TP_STRUCT const * const tp, TC_STRUCT * const t
     /* Calculations for desired velocity based on trapezoidal profile */
     double dx = tcGetDistanceToGo(tc, tp->reverse_run);
     double maxaccel = tcGetTangentialMaxAccel(tc);
-
     double discr_term1 = pmSq(tc_finalvel);
     double discr_term2 = maxaccel * (2.0 * dx - tc->currentvel * tc->cycle_time);
     double tmp_adt = maxaccel * tc->cycle_time * 0.5;
@@ -2528,7 +2534,6 @@ void tpCalculateTrapezoidalAccel(TP_STRUCT const * const tp, TC_STRUCT * const t
 #endif
     //Start with -B/2 portion of quadratic formula
     double maxnewvel = -tmp_adt;
-
     //If the discriminant term brings our velocity above zero, add it to the total
     //We can ignore the calculation otherwise because negative velocities are clipped to zero
     if (discr > discr_term3) {
@@ -2542,6 +2547,8 @@ void tpCalculateTrapezoidalAccel(TP_STRUCT const * const tp, TC_STRUCT * const t
     // Calculate acceleration needed to reach newvel, bounded by machine maximum
     double dt = fmax(tc->cycle_time, TP_TIME_EPSILON);
     double maxnewaccel = (newvel - tc->currentvel) / dt;
+    printf("maxnewvel=%f, maxnewaccel=%f\n", maxnewvel, maxnewaccel);
+    fflush(stdout);
     *acc = saturate(maxnewaccel, maxaccel);
     *vel_desired = maxnewvel;
 }
@@ -2586,7 +2593,8 @@ STATIC int tpCalculateRampAccel(TP_STRUCT const * const tp,
 
     // Saturate estimated acceleration against maximum allowed by segment
     double acc_max = tcGetTangentialMaxAccel(tc);
-
+    printf("acc_final=%f, acc_max=%f\n", acc_final, acc_max);
+    fflush(stdout);
     // Output acceleration and velocity for position update
     *acc = saturate(acc_final, acc_max);
     *vel_desired = vel_final;
@@ -3224,7 +3232,11 @@ STATIC int tpUpdateCycle(TP_STRUCT * const tp,
     for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
         res_accel[i] = 1;
     }
-    double acc[EMCMOT_MAX_CHANNELS]={0.0}, vel_desired[EMCMOT_MAX_CHANNELS]={0.0};
+    double acc[EMCMOT_MAX_CHANNELS], vel_desired[EMCMOT_MAX_CHANNELS];
+    for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+        acc[i] = 0.0;
+        vel_desired[i] = 0.0;
+    }
     //Store the current position due to this TC
     tcGetPos(tc, &before);
     // Update the start velocity if we're not blending yet
@@ -3651,7 +3663,6 @@ int tpRunCycle(TP_STRUCT * const tp, long period)
         nexttc[i] = tcqItem(&tp[i].queue, queue_dir_step[i] * 1);
     } 
     
-
     //Set GUI status to "zero" state
     tpUpdateInitialStatus(tp);
 #ifdef TC_DEBUG
@@ -3662,7 +3673,6 @@ int tpRunCycle(TP_STRUCT * const tp, long period)
 #endif
 
     //If we have a NULL pointer, then the queue must be empty, so we're done.
-    
     int temp1 = 1;
     for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
         if (tc[i]) {
@@ -3757,8 +3767,7 @@ int tpRunCycle(TP_STRUCT * const tp, long period)
         tcClearFlags(nexttc[i]);
     }
     // Update the current tc
-    printf("tc[0]andtc[1]splitting %d %d\n",tc[0]->splitting,tc[1]->splitting);
-    fflush(stdout);
+
     int split_temp=1;;
     for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
         if (!tc[i]->splitting) {

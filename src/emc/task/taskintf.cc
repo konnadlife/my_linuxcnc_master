@@ -1402,7 +1402,8 @@ int emcTrajLinearMove(const EmcPose& end, int move_mode,int type, double vel[EMC
         emcmotCommand.ini_maxvel[i] = ini_maxvel[i];
         emcmotCommand.acc[i] = acc[i];
     }
-    
+    printf("acc0=%f, acc1=%f,acc2=%f\n", acc[0], acc[1], acc[2]);
+    fflush(stdout);
     emcmotCommand.turn = indexer_jnum;
 
     return usrmotWriteEmcmotCommand(&emcmotCommand);

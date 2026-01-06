@@ -1057,7 +1057,6 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
 		// fflush(stdout);
 		int res_addline = tpAddLine(emcmotExternal->coord_tp,
 				emcmotCommand->pos,
-				emcmotCommand->move_mode,
 				emcmotCommand->motion_type,
 				emcmotCommand->vel,
 				emcmotCommand->ini_maxvel,
@@ -1507,7 +1506,6 @@ void emcmotCommandHandler_locked(void *arg, long servo_period)
 		}
         if (-1 == tpAddLine(emcmotExternal->coord_tp,
                             emcmotCommand->pos,
-                            0,
                             emcmotCommand->motion_type,
                             emcmotCommand->vel,
                             emcmotCommand->ini_maxvel,

@@ -1682,7 +1682,6 @@ static VelData getStraightVelocity(const CANON_POSITION& pos)
 struct pt {
     double x, y, z, a, b, c, u, v, w;
     int line_no;
-    int move_mode=0;
     StateTag tag;
     double extra_axis[MAX_AXIS];
 };
@@ -1739,7 +1738,6 @@ static void flush_segments(void) {
 
         auto linearMoveMsg = std::make_unique<EMC_TRAJ_LINEAR_MOVE>();
         linearMoveMsg->feed_mode = canon.feed_mode;
-        linearMoveMsg->move_mode = pos.move_mode;
         // now x, y, z, and b are in absolute mm or degree units
         linearMoveMsg->end.tran.x = TO_EXT_LEN(x);
         linearMoveMsg->end.tran.y = TO_EXT_LEN(y);
@@ -1801,7 +1799,6 @@ static void flush_segments(void) {
         linearMoveMsg->ini_maxvel[0] = 0.0;
         linearMoveMsg->acc[0] = 0.0;
         linearMoveMsg->feed_mode = canon.feed_mode;
-        linearMoveMsg->move_mode = pos.move_mode;
         // now x, y, z, and b are in absolute mm or degree units
         linearMoveMsg->end.tran.x = TO_EXT_LEN(x);
         linearMoveMsg->end.tran.y = TO_EXT_LEN(y);
@@ -1897,7 +1894,6 @@ static void flush_segments_multy_channel(void) {
     }
     auto linearMoveMsg = std::make_unique<EMC_TRAJ_LINEAR_MOVE>();
     linearMoveMsg->feed_mode = canon.feed_mode;
-    linearMoveMsg->move_mode = pos.move_mode;
     // now x, y, z, and b are in absolute mm or degree units
     linearMoveMsg->end.tran.x = TO_EXT_LEN(x);
     linearMoveMsg->end.tran.y = TO_EXT_LEN(y);
@@ -2054,14 +2050,14 @@ see_segment(int line_number,
     if(!chained_points.empty() && !linkable(x, y, z, a, b, c, u, v, w)) {
         flush_segments();
     }
-    pt pos = {x, y, z, a, b, c, u, v, w, line_number, 0,tag,{}};
+    pt pos = {x, y, z, a, b, c, u, v, w, line_number,tag,{}};
     chained_points.push_back(pos);
     if(changed_abc || changed_uvw) {
         flush_segments();
     }
 }
 static void
-see_segment(int line_number,int move_mode,
+see_segment(int line_number,
 	    const StateTag& tag,
 	    double x, double y, double z, 
             double a, double b, double c,
@@ -2077,7 +2073,7 @@ see_segment(int line_number,int move_mode,
     if(!chained_points.empty() && !linkable(x, y, z, a, b, c, u, v, w, extra_axis)) {
         flush_segments();
     }
-    pt pos = {x, y, z, a, b, c, u, v, w, line_number,move_mode, tag,{}};
+    pt pos = {x, y, z, a, b, c, u, v, w, line_number, tag,{}};
     std::copy(extra_axis,
           extra_axis + MAX_AXIS,
           pos.extra_axis);
@@ -2196,7 +2192,7 @@ void STRAIGHT_FEED(int line_number, double x, double y, double z, double a, doub
     see_segment(line_number, _tag, x, y, z, a, b, c, u, v, w);
 }
 // 重载
-void STRAIGHT_FEED(int line_number,int move_mode, double x, double y, double z, double a, double b, double c, double u, double v, double w, double extra_axis[MAX_AXIS])
+void STRAIGHT_FEED(int line_number, double x, double y, double z, double a, double b, double c, double u, double v, double w, double extra_axis[MAX_AXIS])
 {
     //EMC_TRAJ_LINEAR_MOVE linearMoveMsg;
     //linearMoveMsg.feed_mode = canon.feed_mode;
@@ -2207,7 +2203,7 @@ void STRAIGHT_FEED(int line_number,int move_mode, double x, double y, double z, 
     }
     from_prog(x,y,z,a,b,c,u,v,w,extra_axis_copy);
     rotate_and_offset_pos(x,y,z,a,b,c,u,v,w,extra_axis_copy);
-    see_segment(line_number,move_mode, _tag, x, y, z, a, b, c, u, v, w, extra_axis_copy);
+    see_segment(line_number, _tag, x, y, z, a, b, c, u, v, w, extra_axis_copy);
 }
 
 void RIGID_TAP(int line_number, double x, double y, double z, double scale)

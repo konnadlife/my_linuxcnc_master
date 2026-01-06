@@ -234,7 +234,7 @@ int Interp::write_state_tag(block_pointer block,
     state.flags[GM_FLAG_RESTORABLE] = !in_remap && !in_sub;
     state.fields[GM_FIELD_G_MODE_0] =
 	((block == NULL) ? -1 : block->g_modes[GM_MODAL_0]);
-    state.fields[GM_FIELD_MOTION_MODE] = settings->motion_mode;
+    state.fields[GM_FIELD_MOTION_MODE] = settings->motion_mode;// G1 or G1.5...
     switch(settings->plane) {
     case CANON_PLANE::XY:
 	state.fields[GM_FIELD_PLANE] = G_17;

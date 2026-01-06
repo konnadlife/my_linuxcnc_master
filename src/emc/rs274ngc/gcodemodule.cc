@@ -442,7 +442,7 @@ void ARC_FEED(int line_number,
     Py_XDECREF(result);
 }
 
-void STRAIGHT_FEED(int line_number,int move_mode,
+void STRAIGHT_FEED(int line_number,
                    double x, double y, double z,
                    double a, double b, double c,
                    double u, double v, double w,double axis32_position[MAX_AXIS]) {

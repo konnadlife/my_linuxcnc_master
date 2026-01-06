@@ -2064,7 +2064,7 @@ STATIC tc_blend_type_t tpHandleBlendArc(TP_STRUCT * const tp, TC_STRUCT * const 
  * currently-active accel and vel settings from the tp struct.
  */
 
-int tpAddLine(TP_STRUCT * const tp, EmcPose end,int move_mode, int canon_motion_type,
+int tpAddLine(TP_STRUCT * const tp, EmcPose end, int canon_motion_type,
             double vel[EMCMOT_MAX_CHANNELS+1], double ini_maxvel[EMCMOT_MAX_CHANNELS+1], double acc[EMCMOT_MAX_CHANNELS+1], unsigned char enables,
             char atspeed, int indexer_jnum, struct state_tag_t tag)
 {
@@ -2084,10 +2084,8 @@ int tpAddLine(TP_STRUCT * const tp, EmcPose end,int move_mode, int canon_motion_
             enables,
             atspeed);
         tc[i].tag = tag;
-        tc[i].move_mode = move_mode;
-        // printf出move_mode
-        // printf("move_mode = %d\n",tc.move_mode);
-        // fflush(stdout);
+        printf("mode=%d\n",tc[i].tag.fields[GM_FIELD_MOTION_MODE]);
+        fflush(stdout);
         // Setup any synced IO for this move
         tpSetupSyncedIO(&tp[i], &tc[i]);
         // Copy over state data from the trajectory planner
@@ -2114,21 +2112,21 @@ int tpAddLine(TP_STRUCT * const tp, EmcPose end,int move_mode, int canon_motion_
     printf("FA=%f FB=%f\n",tc[0].maxaccel,tc[1].maxaccel);
     fflush(stdout);
                 // Setup line geometry
-    if (move_mode == 5)
+    if (tag.fields[GM_FIELD_MOTION_MODE] == 15)
     {   
         tc[0].coords.is_32_on = 1;
         pmLine32Init(&tc[0].coords.line32,
                 &tp[0].goalPos,
                 &end);
         tc[0].target = pmLine9ExtraTarget(&tc[0].coords.line32);
-    } else if (move_mode == 3){
+    } else if (tag.fields[GM_FIELD_MOTION_MODE] == 13){
         for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
             pmLine9Init(&tc[i].coords.line,
                 &tp[0].goalPos,
                 &end,i); 
         tc[i].target = pmLine9Target(&tc[i].coords.line);
         }
-    } else if (move_mode == 0){
+    } else if (tag.fields[GM_FIELD_MOTION_MODE] == 10){
         // tc[0].coords.is_36_on = 1;
         // pmLine36init(&tc[0].coords.line36,
         //         &tp[0].goalPos,

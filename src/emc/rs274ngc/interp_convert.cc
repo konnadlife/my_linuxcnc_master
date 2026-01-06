@@ -5765,7 +5765,7 @@ int Interp::convert_straight(int move,   //!< either G_0 or G_1
     end_extra_axis[7] = v_end;
     end_extra_axis[8] = w_end;
     
-    STRAIGHT_FEED(block->line_number,0, end_x, end_y, end_z,
+    STRAIGHT_FEED(block->line_number, end_x, end_y, end_z,
                   AA_end, BB_end, CC_end,
                   u_end, v_end, w_end,
                   end_extra_axis);
@@ -5774,7 +5774,7 @@ int Interp::convert_straight(int move,   //!< either G_0 or G_1
     settings->current_position[1] = end_y;
     settings->current_position[2] = end_z;
   } else if (move == G_1_5) {
-    STRAIGHT_FEED(block->line_number,5, end_x, end_y, end_z,
+    STRAIGHT_FEED(block->line_number, end_x, end_y, end_z,
                   AA_end, BB_end, CC_end,
                   u_end, v_end, w_end,
                   end_extra_axis);
@@ -5796,7 +5796,7 @@ int Interp::convert_straight(int move,   //!< either G_0 or G_1
     settings->current_position[15] = end_extra_axis[15]; // GG
     settings->current_position[16] = end_extra_axis[16]; // HH 第二个点四元数
   } else if (move == G_1_3) {
-    STRAIGHT_FEED(block->line_number,3, end_x, end_y, end_z,
+    STRAIGHT_FEED(block->line_number, end_x, end_y, end_z,
                   AA_end, BB_end, CC_end,
                   u_end, v_end, w_end,
                   end_extra_axis);
@@ -6235,17 +6235,17 @@ int Interp::convert_straight_comp1(int move,     //!< either G_0 or G_1
                                   AA_end, BB_end, CC_end, u_end, v_end, w_end, axis_end);
     }
     else if (move == G_1) {
-        enqueue_STRAIGHT_FEED(settings, block->line_number,0,
+        enqueue_STRAIGHT_FEED(settings, block->line_number,
                               cos(alpha), sin(alpha), 0,
                               end_x, end_y, pz,
                               AA_end, BB_end, CC_end, u_end, v_end, w_end, axis_end);
     } else if (move == G_1_5) {
-        enqueue_STRAIGHT_FEED(settings, block->line_number,5,
+        enqueue_STRAIGHT_FEED(settings, block->line_number,
                               cos(alpha), sin(alpha), 0,
                               end_x, end_y, pz,
                               AA_end, BB_end, CC_end, u_end, v_end, w_end, axis_end);
     } else if (move == G_1_3) {
-        enqueue_STRAIGHT_FEED(settings, block->line_number,3,
+        enqueue_STRAIGHT_FEED(settings, block->line_number,
                               cos(alpha), sin(alpha), 0,
                               end_x, end_y, pz,
                               AA_end, BB_end, CC_end, u_end, v_end, w_end, axis_end);
@@ -6563,17 +6563,17 @@ int Interp::convert_straight_comp2(int move,     //!< either G_0 or G_1
                                       AA_end, BB_end, CC_end, u_end, v_end, w_end,
                                       axis_end);
         } else if (move == G_1) {
-            enqueue_STRAIGHT_FEED(settings, block->line_number,0,
+            enqueue_STRAIGHT_FEED(settings, block->line_number,
                                   px - opx, py - opy, pz - opz,
                                   cx, cy, pz, AA_end, BB_end, CC_end, u_end, v_end, w_end,
                                   axis_end);
         } else if (move == G_1_5) {
-            enqueue_STRAIGHT_FEED(settings, block->line_number,5,
+            enqueue_STRAIGHT_FEED(settings, block->line_number,
                                   px - opx, py - opy, pz - opz,
                                   cx, cy, pz, AA_end, BB_end, CC_end, u_end, v_end, w_end,
                                   axis_end);
         } else if (move == G_1_3) {
-            enqueue_STRAIGHT_FEED(settings, block->line_number,3,
+            enqueue_STRAIGHT_FEED(settings, block->line_number,
                                   px - opx, py - opy, pz - opz,
                                   cx, cy, pz, AA_end, BB_end, CC_end, u_end, v_end, w_end,
                                   axis_end);
@@ -6728,7 +6728,7 @@ int Interp::convert_straight_comp2(int move,     //!< either G_0 or G_1
                                       u_end, v_end, w_end,
                                       axis_end);
         else
-            enqueue_STRAIGHT_FEED(settings, block->line_number,0,
+            enqueue_STRAIGHT_FEED(settings, block->line_number,
                                   px - opx, py - opy, pz - opz,
                                   end_x, end_y, pz,
                                   AA_end, BB_end, CC_end,

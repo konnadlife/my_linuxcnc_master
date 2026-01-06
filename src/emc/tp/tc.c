@@ -509,8 +509,8 @@ int tcGetPosReal(TC_STRUCT const ** const tc, int of_point, EmcPose * const pos)
                 uvw = tc[i]->coords.rigidtap.uvw;
                 break;
             case TC_LINEAR:
-                switch (tc[0]->move_mode) {
-                    case 0:
+                switch (tc[0]->tag.fields[GM_FIELD_MOTION_MODE]) {
+                    case 10:
                     pmCartLinePoint(&tc[i]->coords.line.xyz,
                         progress * tc[i]->coords.line.xyz.tmag / tc[i]->target,
                         &xyz);
@@ -521,11 +521,11 @@ int tcGetPosReal(TC_STRUCT const ** const tc, int of_point, EmcPose * const pos)
                             progress * tc[i]->coords.line.abc.tmag / tc[i]->target,
                             &abc);
                         break;
-                    case 1:
+                    case 11:
                         break;
-                    case 2:
+                    case 12:
                         break;
-                    case 3:
+                    case 13:
                     pmCartLinePoint(&tc[i]->coords.line.xyz,
                         progress * tc[i]->coords.line.xyz.tmag / tc[i]->target,
                         &xyz);
@@ -536,9 +536,9 @@ int tcGetPosReal(TC_STRUCT const ** const tc, int of_point, EmcPose * const pos)
                             progress * tc[i]->coords.line.abc.tmag / tc[i]->target,
                             &abc);
                         break;
-                    case 4:
+                    case 14:
                         break;
-                    case 5:
+                    case 15:
                         break;
                 }
                 

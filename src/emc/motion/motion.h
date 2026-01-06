@@ -267,7 +267,6 @@ extern "C" {
     double ext_offset_vel;	/* velocity for an external axis offset */
     double ext_offset_acc;	/* acceleration for an external axis offset */
     struct state_tag_t tag;
-	int move_mode;
     } emcmot_command_t;
 
 /*! \todo FIXME - these packed bits might be replaced with chars

@@ -515,7 +515,7 @@ extern void STRAIGHT_FEED(int lineno,
                           double a, double b, double c,
                           double u, double v, double w);
 // 重载
-extern void STRAIGHT_FEED(int lineno,int feed_mode,
+extern void STRAIGHT_FEED(int lineno,
                           double x, double y, double z,
                           double a, double b, double c,
                           double u, double v, double w, double extra_axis[MAX_AXIS]);

@@ -292,7 +292,7 @@ int Interp::init_block(block_pointer block)      //!< pointer to a block to be i
   for (int i = 0; i < MAX_AXIS; ++i)
     block->axis_flag[i] = false;
   block->is_external_32axis = false;
-  for (int i = 0; i < MAX_CHANNELS; ++i)
+  for (int i = 0; i < MAX_CHANNELS+1; ++i)
     block->f_flag[i] = false;
   block->is_external_feed = false;
   

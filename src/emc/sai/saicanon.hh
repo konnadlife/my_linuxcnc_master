@@ -13,7 +13,7 @@ extern StandaloneInterpInternals _sai;
 extern InterpBase *pinterp;
 extern FILE *_outfile;
 extern char _parameter_file_name[PARAMETER_FILE_NAME_LENGTH];
-#define MAX_AXIS 36
+#define MAX_AXIS 48
 struct StandaloneInterpInternals
 {
   StandaloneInterpInternals();

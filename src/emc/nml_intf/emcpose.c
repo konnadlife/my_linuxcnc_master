@@ -159,9 +159,7 @@ int emcPoseToPmCartesianMultyChannel(EmcPose const * const pose,
         uvw->y = pose->vv;
         uvw->z = pose->ww;
     } else if (channel_id == 2) {
-        xyz->x = pose->ll;
-        xyz->y = pose->mm;
-        xyz->z = pose->nn;
+        *xyz = pose->tran3;
         abc->x = pose->oo;
         abc->y = pose->pp;
         abc->z = pose->qq;
@@ -170,16 +168,85 @@ int emcPoseToPmCartesianMultyChannel(EmcPose const * const pose,
         uvw->y = pose->ss;
         uvw->z = pose->tt;
     } else if (channel_id == 3) {
-        xyz->x = pose->ax;
-        xyz->y = pose->ay;
-        xyz->z = pose->az;
-        abc->x = pose->at;
-        abc->y = pose->dd;
-        abc->z = pose->ee;
+        *xyz = pose->tran4;
+        abc->x = pose->da;
+        abc->y = pose->db;
+        abc->z = pose->dc;
 
-        uvw->x = pose->ff;
-        uvw->y = pose->gg;
-        uvw->z = pose->hh;
+        uvw->x = pose->gg;
+        uvw->y = pose->hh;
+        uvw->z = pose->dp;
+    } else{
+        return EMCPOSE_ERR_INPUT_MISSING;
+    }
+    return EMCPOSE_ERR_OK;
+}
+int emcPoseToPmCartesianMultyChannel_48axis(EmcPose const * const pose,
+        PmCartesian * const xyz, PmCartesian * const abc, PmCartesian * const uvw,PmCartesian * const def,int channel_id)
+{
+    #ifdef EMCPOSE_PEDANTIC
+    if (!pose) {
+        return EMCPOSE_ERR_INPUT_MISSING;
+    } 
+    if (!xyz | !abc || !uvw) {
+        return EMCPOSE_ERR_OUTPUT_MISSING;
+    }
+#endif
+    if (channel_id == 0) {
+        //Direct copy of translation struct for xyz
+        *xyz = pose->tran;
+
+        //Convert ABCUVW axes into 2 pairs of 3D lines
+        abc->x = pose->a;
+        abc->y = pose->b;
+        abc->z = pose->c;
+
+        uvw->x = pose->u;
+        uvw->y = pose->v;
+        uvw->z = pose->w;
+
+        def->x = pose->ax;
+        def->y = pose->ay;
+        def->z = pose->az;
+    } else if (channel_id == 1) {
+        *xyz = pose->tran2;
+        abc->x = pose->aa;
+        abc->y = pose->bb;
+        abc->z = pose->cc;
+
+        uvw->x = pose->uu;
+        uvw->y = pose->vv;
+        uvw->z = pose->ww;
+
+        def->x = pose->bx;
+        def->y = pose->by;
+        def->z = pose->bz;
+    } else if (channel_id == 2) {
+        *xyz = pose->tran3;
+        abc->x = pose->oo;
+        abc->y = pose->pp;
+        abc->z = pose->qq;
+
+        uvw->x = pose->rr;
+        uvw->y = pose->ss;
+        uvw->z = pose->tt;
+
+        def->x = pose->cx;
+        def->y = pose->cy;
+        def->z = pose->cz;
+    } else if (channel_id == 3) {
+        *xyz = pose->tran4;
+        abc->x = pose->da;
+        abc->y = pose->db;
+        abc->z = pose->dc;
+
+        uvw->x = pose->gg;
+        uvw->y = pose->hh;
+        uvw->z = pose->dp;
+
+        def->x = pose->dx;
+        def->y = pose->dy;
+        def->z = pose->dz;
     } else{
         return EMCPOSE_ERR_INPUT_MISSING;
     }
@@ -333,9 +400,7 @@ int pmCartesianToEmcPoseMultyChannel(PmCartesian const * const xyz,
         pose->vv = uvw->y;
         pose->ww = uvw->z;
     } else if (channel_id == 2) {
-        pose->ll = xyz->x;
-        pose->mm = xyz->y;
-        pose->nn = xyz->z;
+        pose->tran3 = *xyz;
         pose->oo = abc->x;
         pose->pp = abc->y;
         pose->qq = abc->z;
@@ -344,15 +409,83 @@ int pmCartesianToEmcPoseMultyChannel(PmCartesian const * const xyz,
         pose->ss = uvw->y;
         pose->tt = uvw->z;
     } else if (channel_id == 3) {
-        pose->ax = xyz->x;
-        pose->ay = xyz->y;
-        pose->az = xyz->z;
-        pose->at = abc->x;
-        pose->dd = abc->y;
-        pose->ee = abc->z;
-        pose->ff = uvw->x;
-        pose->gg = uvw->y;
-        pose->hh = uvw->z;
+        pose->tran4 = *xyz;
+        pose->da = abc->x;
+        pose->db = abc->y;
+        pose->dc = abc->z;
+        pose->gg = uvw->x;
+        pose->hh = uvw->y;
+        pose->dp = uvw->z;
+    } else{
+        return EMCPOSE_ERR_INPUT_MISSING;
+    }
+    return EMCPOSE_ERR_OK;
+}
+int pmCartesianToEmcPoseMultyChannel_48axis(PmCartesian const * const xyz,
+        PmCartesian const * const abc, PmCartesian const * const uvw,PmCartesian const * const def, EmcPose * const pose, int channel_id){
+        #ifdef EMCPOSE_PEDANTIC
+    if (!pose) {
+        return EMCPOSE_ERR_OUTPUT_MISSING;
+    }
+    if (!xyz || !abc || !uvw) {
+        return EMCPOSE_ERR_INPUT_MISSING;
+   }
+#endif
+    
+    if (channel_id == 0) {
+        //Direct copy of translation struct for xyz
+        pose->tran = *xyz;
+
+        //Convert ABCUVW axes into 2 pairs of 3D lines
+        pose->a = abc->x;
+        pose->b = abc->y;
+        pose->c = abc->z;
+
+        pose->u = uvw->x;
+        pose->v = uvw->y;
+        pose->w = uvw->z;
+
+        pose->ax = def->x;
+        pose->ay = def->y;
+        pose->az = def->z;
+    } else if (channel_id == 1) {
+        pose->tran2 = *xyz;
+        pose->aa = abc->x;
+        pose->bb = abc->y;
+        pose->cc = abc->z;
+
+        pose->uu = uvw->x;
+        pose->vv = uvw->y;
+        pose->ww = uvw->z;
+
+        pose->bx = def->x;
+        pose->by = def->y;
+        pose->bz = def->z;
+    } else if (channel_id == 2) {
+        pose->tran3 = *xyz;
+        pose->oo = abc->x;
+        pose->pp = abc->y;
+        pose->qq = abc->z;
+
+        pose->rr = uvw->x;
+        pose->ss = uvw->y;
+        pose->tt = uvw->z;
+
+        pose->cx = def->x;
+        pose->cy = def->y;
+        pose->cz = def->z;
+    } else if (channel_id == 3) {
+        pose->tran4 = *xyz;
+        pose->da = abc->x;
+        pose->db = abc->y;
+        pose->dc = abc->z;
+        pose->gg = uvw->x;
+        pose->hh = uvw->y;
+        pose->dp = uvw->z;
+
+        pose->dx = def->x;
+        pose->dy = def->y;
+        pose->dz = def->z;
     } else{
         return EMCPOSE_ERR_INPUT_MISSING;
     }

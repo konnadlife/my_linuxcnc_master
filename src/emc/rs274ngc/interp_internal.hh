@@ -34,7 +34,7 @@
 #include "tooldata.hh"
 
 // 新增:36轴
-#define MAX_AXIS 36
+#define MAX_AXIS 48
 #define MAX_CHANNELS 4
 #define _(s) gettext(s)
 

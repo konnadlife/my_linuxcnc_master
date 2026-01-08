@@ -151,47 +151,67 @@ static int loadTraj(EmcIniFile *trajInifile)
     char *token = strtok(buf, " \t");
 
     while (token) {
-        // 1-letter axes
-        if (!strcasecmp(token, "X"))  axismask |= (1ULL << 0);
-        else if (!strcasecmp(token, "Y")) axismask |= (1ULL << 1);
-        else if (!strcasecmp(token, "Z")) axismask |= (1ULL << 2);
-        else if (!strcasecmp(token, "A")) axismask |= (1ULL << 3);
-        else if (!strcasecmp(token, "B")) axismask |= (1ULL << 4);
-        else if (!strcasecmp(token, "C")) axismask |= (1ULL << 5);
-        else if (!strcasecmp(token, "U")) axismask |= (1ULL << 6);
-        else if (!strcasecmp(token, "V")) axismask |= (1ULL << 7);
-        else if (!strcasecmp(token, "W")) axismask |= (1ULL << 8);
-
-        // 2-letter extended axes
-        else if (!strcasecmp(token, "AA")) axismask |= (1ULL << 9);
-        else if (!strcasecmp(token, "BB")) axismask |= (1ULL << 10);
-        else if (!strcasecmp(token, "CC")) axismask |= (1ULL << 11);
-        else if (!strcasecmp(token, "DD")) axismask |= (1ULL << 12);
-        else if (!strcasecmp(token, "EE")) axismask |= (1ULL << 13);
-        else if (!strcasecmp(token, "FF")) axismask |= (1ULL << 14);
-        else if (!strcasecmp(token, "GG")) axismask |= (1ULL << 15);
-        else if (!strcasecmp(token, "HH")) axismask |= (1ULL << 16);
-        else if (!strcasecmp(token, "LL")) axismask |= (1ULL << 17);
-        else if (!strcasecmp(token, "MM")) axismask |= (1ULL << 18);
-        else if (!strcasecmp(token, "NN")) axismask |= (1ULL << 19);
-        else if (!strcasecmp(token, "OO")) axismask |= (1ULL << 20);
-        else if (!strcasecmp(token, "PP")) axismask |= (1ULL << 21);
-        else if (!strcasecmp(token, "QQ")) axismask |= (1ULL << 22);
-        else if (!strcasecmp(token, "RR")) axismask |= (1ULL << 23);
-        else if (!strcasecmp(token, "SS")) axismask |= (1ULL << 24);
-        else if (!strcasecmp(token, "TT")) axismask |= (1ULL << 25);
-        else if (!strcasecmp(token, "UU")) axismask |= (1ULL << 26);
-        else if (!strcasecmp(token, "VV")) axismask |= (1ULL << 27);
-        else if (!strcasecmp(token, "WW")) axismask |= (1ULL << 28);
-        else if (!strcasecmp(token, "XX")) axismask |= (1ULL << 29);
-        else if (!strcasecmp(token, "YY")) axismask |= (1ULL << 30);
-        else if (!strcasecmp(token, "ZZ")) axismask |= (1ULL << 31);
-        else if (!strcasecmp(token, "AX")) axismask |= (1ULL << 32);
-        else if (!strcasecmp(token, "AY")) axismask |= (1ULL << 33);
-        else if (!strcasecmp(token, "AZ")) axismask |= (1ULL << 34);
-        else if (!strcasecmp(token, "AT")) axismask |= (1ULL << 35);
+        /* 1-letter axes : 0~8 */
+        if (!strcasecmp(token, "X"))       axismask |= (1ULL << 0);
+        else if (!strcasecmp(token, "Y"))  axismask |= (1ULL << 1);
+        else if (!strcasecmp(token, "Z"))  axismask |= (1ULL << 2);
+        else if (!strcasecmp(token, "A"))  axismask |= (1ULL << 3);
+        else if (!strcasecmp(token, "B"))  axismask |= (1ULL << 4);
+        else if (!strcasecmp(token, "C"))  axismask |= (1ULL << 5);
+        else if (!strcasecmp(token, "U"))  axismask |= (1ULL << 6);
+        else if (!strcasecmp(token, "V"))  axismask |= (1ULL << 7);
+        else if (!strcasecmp(token, "W"))  axismask |= (1ULL << 8);
+        /* AX / AY / AZ : 9~11 */
+        else if (!strcasecmp(token, "AX")) axismask |= (1ULL << 9);
+        else if (!strcasecmp(token, "AY")) axismask |= (1ULL << 10);
+        else if (!strcasecmp(token, "AZ")) axismask |= (1ULL << 11);
+        /* doubled axes : 12~20 */
+        else if (!strcasecmp(token, "XX")) axismask |= (1ULL << 12);
+        else if (!strcasecmp(token, "YY")) axismask |= (1ULL << 13);
+        else if (!strcasecmp(token, "ZZ")) axismask |= (1ULL << 14);
+        else if (!strcasecmp(token, "AA")) axismask |= (1ULL << 15);
+        else if (!strcasecmp(token, "BB")) axismask |= (1ULL << 16);
+        else if (!strcasecmp(token, "CC")) axismask |= (1ULL << 17);
+        else if (!strcasecmp(token, "UU")) axismask |= (1ULL << 18);
+        else if (!strcasecmp(token, "VV")) axismask |= (1ULL << 19);
+        else if (!strcasecmp(token, "WW")) axismask |= (1ULL << 20);
+        /* BX / BY / BZ : 21~23 */
+        else if (!strcasecmp(token, "BX")) axismask |= (1ULL << 21);
+        else if (!strcasecmp(token, "BY")) axismask |= (1ULL << 22);
+        else if (!strcasecmp(token, "BZ")) axismask |= (1ULL << 23);
+        /* LL ~ TT : 24~32 */
+        else if (!strcasecmp(token, "LL")) axismask |= (1ULL << 24);
+        else if (!strcasecmp(token, "MM")) axismask |= (1ULL << 25);
+        else if (!strcasecmp(token, "NN")) axismask |= (1ULL << 26);
+        else if (!strcasecmp(token, "OO")) axismask |= (1ULL << 27);
+        else if (!strcasecmp(token, "PP")) axismask |= (1ULL << 28);
+        else if (!strcasecmp(token, "QQ")) axismask |= (1ULL << 29);
+        else if (!strcasecmp(token, "RR")) axismask |= (1ULL << 30);
+        else if (!strcasecmp(token, "SS")) axismask |= (1ULL << 31);
+        else if (!strcasecmp(token, "TT")) axismask |= (1ULL << 32);
+        /* CX / CY / CZ : 33~35 */
+        else if (!strcasecmp(token, "CX")) axismask |= (1ULL << 33);
+        else if (!strcasecmp(token, "CY")) axismask |= (1ULL << 34);
+        else if (!strcasecmp(token, "CZ")) axismask |= (1ULL << 35);
+        /* DD / EE / FF : 36~38 */
+        else if (!strcasecmp(token, "DD")) axismask |= (1ULL << 36);
+        else if (!strcasecmp(token, "EE")) axismask |= (1ULL << 37);
+        else if (!strcasecmp(token, "FF")) axismask |= (1ULL << 38);
+        /* DA / DB / DC : 39~41 */
+        else if (!strcasecmp(token, "DA")) axismask |= (1ULL << 39);
+        else if (!strcasecmp(token, "DB")) axismask |= (1ULL << 40);
+        else if (!strcasecmp(token, "DC")) axismask |= (1ULL << 41);
+        /* GG / HH / DP : 42~44 */
+        else if (!strcasecmp(token, "GG")) axismask |= (1ULL << 42);
+        else if (!strcasecmp(token, "HH")) axismask |= (1ULL << 43);
+        else if (!strcasecmp(token, "DP")) axismask |= (1ULL << 44);
+        /* DX / DY / DZ : 45~47 */
+        else if (!strcasecmp(token, "DX")) axismask |= (1ULL << 45);
+        else if (!strcasecmp(token, "DY")) axismask |= (1ULL << 46);
+        else if (!strcasecmp(token, "DZ")) axismask |= (1ULL << 47);
         token = strtok(NULL, " \t");
     }
+
 
     } else {
         /* default

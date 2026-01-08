@@ -22,7 +22,7 @@
 #include <stdio.h>
 /* Configuration constants */
 #define MAX_JOINTS 72
-#define MAX_AXIS 36
+#define MAX_AXIS 48
 /* Kinematics parameters structure with initialization */
 typedef struct {
     double K[MAX_JOINTS][MAX_AXIS];     // Transformation matrix 64x32
@@ -46,7 +46,7 @@ static void calculate_K_pseudoinverse(kin_params_t *params) {
     double KtK[MAX_AXIS][MAX_AXIS];        // K^T * K
     double KtK_inv[MAX_AXIS][MAX_AXIS];    // (K^T * K)^(-1)
     double Kt[MAX_AXIS][MAX_JOINTS];       // K^T
-    
+
     // Step 1: Calculate K^T (transpose of K)
     for (i = 0; i < MAX_AXIS; i++) {
         for (j = 0; j < MAX_JOINTS; j++) {

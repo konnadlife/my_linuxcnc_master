@@ -133,49 +133,61 @@ Interp::Interp()
     _setup.init_once = 1;  
   //新增：双字母轴映射
   axis_name_to_index.clear();
-  /* 0~8 : xyzabcuvw */
-  axis_name_to_index["x"] = 0;
-  axis_name_to_index["y"] = 1;
-  axis_name_to_index["z"] = 2;
-  axis_name_to_index["a"] = 3;
-  axis_name_to_index["b"] = 4;
-  axis_name_to_index["c"] = 5;
-  axis_name_to_index["u"] = 6;
-  axis_name_to_index["v"] = 7;
-  axis_name_to_index["w"] = 8;
+  /* ---------- channel 0 : 0~11 ---------- */
+  axis_name_to_index["x"]  = 0;
+  axis_name_to_index["y"]  = 1;
+  axis_name_to_index["z"]  = 2;
+  axis_name_to_index["a"]  = 3;
+  axis_name_to_index["b"]  = 4;
+  axis_name_to_index["c"]  = 5;
+  axis_name_to_index["u"]  = 6;
+  axis_name_to_index["v"]  = 7;
+  axis_name_to_index["w"]  = 8;
+  axis_name_to_index["ax"] = 9;
+  axis_name_to_index["ay"] = 10;
+  axis_name_to_index["az"] = 11;
 
-  /* 9~17 : XX YY ZZ AA BB CC UU VV WW */
-  axis_name_to_index["xx"] = 9;
-  axis_name_to_index["yy"] = 10;
-  axis_name_to_index["zz"] = 11;
-  axis_name_to_index["aa"] = 12;
-  axis_name_to_index["bb"] = 13;
-  axis_name_to_index["cc"] = 14;
-  axis_name_to_index["uu"] = 15;
-  axis_name_to_index["vv"] = 16;
-  axis_name_to_index["ww"] = 17;
+  /* ---------- channel 1 : 12~23 ---------- */
+  axis_name_to_index["xx"] = 12;
+  axis_name_to_index["yy"] = 13;
+  axis_name_to_index["zz"] = 14;
+  axis_name_to_index["aa"] = 15;
+  axis_name_to_index["bb"] = 16;
+  axis_name_to_index["cc"] = 17;
+  axis_name_to_index["uu"] = 18;
+  axis_name_to_index["vv"] = 19;
+  axis_name_to_index["ww"] = 20;
+  axis_name_to_index["bx"] = 21;
+  axis_name_to_index["by"] = 22;
+  axis_name_to_index["bz"] = 23;
 
-  /* 18~26 : LL MM NN OO PP QQ RR SS TT */
-  axis_name_to_index["ll"] = 18;
-  axis_name_to_index["mm"] = 19;
-  axis_name_to_index["nn"] = 20;
-  axis_name_to_index["oo"] = 21;
-  axis_name_to_index["pp"] = 22;
-  axis_name_to_index["qq"] = 23;
-  axis_name_to_index["rr"] = 24;
-  axis_name_to_index["ss"] = 25;
-  axis_name_to_index["tt"] = 26;
+  /* ---------- channel 2 : 24~35 ---------- */
+  axis_name_to_index["ll"] = 24;
+  axis_name_to_index["mm"] = 25;
+  axis_name_to_index["nn"] = 26;
+  axis_name_to_index["oo"] = 27;
+  axis_name_to_index["pp"] = 28;
+  axis_name_to_index["qq"] = 29;
+  axis_name_to_index["rr"] = 30;
+  axis_name_to_index["ss"] = 31;
+  axis_name_to_index["tt"] = 32;
+  axis_name_to_index["cx"] = 33;
+  axis_name_to_index["cy"] = 34;
+  axis_name_to_index["cz"] = 35;
 
-  /* 27~35 : AX AY AZ AT DD EE FF GG HH */
-  axis_name_to_index["ax"] = 27;
-  axis_name_to_index["ay"] = 28;
-  axis_name_to_index["az"] = 29;
-  axis_name_to_index["at"] = 30;
-  axis_name_to_index["dd"] = 31;
-  axis_name_to_index["ee"] = 32;
-  axis_name_to_index["ff"] = 33;
-  axis_name_to_index["gg"] = 34;
-  axis_name_to_index["hh"] = 35;
+  /* ---------- channel 3 : 36~47 ---------- */
+  axis_name_to_index["dd"] = 36;
+  axis_name_to_index["ee"] = 37;
+  axis_name_to_index["ff"] = 38;
+  axis_name_to_index["da"] = 39;
+  axis_name_to_index["db"] = 40;
+  axis_name_to_index["dc"] = 41;
+  axis_name_to_index["gg"] = 42;
+  axis_name_to_index["hh"] = 43;
+  axis_name_to_index["dp"] = 44;
+  axis_name_to_index["dx"] = 45;
+  axis_name_to_index["dy"] = 46;
+  axis_name_to_index["dz"] = 47;
 
   feed_name_to_index.clear();
   feed_name_to_index["fa"] = 0;    // FEED_INDEX_F

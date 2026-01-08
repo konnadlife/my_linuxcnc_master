@@ -103,6 +103,12 @@ typedef struct {
     PmCartLine uvw;
 } PmLine9;
 typedef struct {
+    PmCartLine xyz; 
+    PmCartLine abc;
+    PmCartLine uvw;
+    PmCartLine def;
+} PmLine12;
+typedef struct {
     PmCircle xyz;
     PmCartLine abc;
     PmCartLine uvw;
@@ -169,6 +175,7 @@ typedef struct {
 
     union {                 // describes the segment's start and end positions
         PmLine9 line;
+        PmLine12 line12;
         PmLine32 line32;
         PmLine36 line36;
         PmCircle9 circle;

@@ -42,21 +42,30 @@ static void axisNameFromIndex(int axis, char *out, size_t outSize)
     };
 
     static const char *map2[] = {
-        /*  9~17 : XX YY ZZ AA BB CC UU VV WW */
+        /*  9~11 */
+        "AX", "AY", "AZ",
+        /* 12~20 */
         "XX", "YY", "ZZ",
         "AA", "BB", "CC",
         "UU", "VV", "WW",
-
-        /* 18~26 : LL MM NN OO PP QQ RR SS TT */
+        /* 21~23 */
+        "BX", "BY", "BZ",
+        /* 24~32 */
         "LL", "MM", "NN",
         "OO", "PP", "QQ",
         "RR", "SS", "TT",
-
-        /* 27~35 : AX AY AZ AT DD EE FF GG HH */
-        "AX", "AY", "AZ",
-        "AT", "DD", "EE",
-        "FF", "GG", "HH"
+        /* 33~35 */
+        "CX", "CY", "CZ",
+        /* 36~38 */
+        "DD", "EE", "FF",
+        /* 39~41 */
+        "DA", "DB", "DC",
+        /* 42~44 */
+        "GG", "HH", "DP",
+        /* 45~47 */
+        "DX", "DY", "DZ"
     };
+
 
     const int map1_cnt = sizeof(map1) / sizeof(map1[0]);
     const int map2_cnt = sizeof(map2) / sizeof(map2[0]);

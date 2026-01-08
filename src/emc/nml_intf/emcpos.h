@@ -15,7 +15,7 @@
 #define EMCPOS_H
 
 #include "posemath.h"		/* PmCartesian */
-#define MAX_AXIS 36 //新增的最大编程坐标轴数
+#define MAX_AXIS 48 //新增的最大编程坐标轴数
 // typedef struct EmcPose {
 //     PmCartesian tran;
 //     double a, b, c;
@@ -24,55 +24,95 @@
 // } EmcPose;
 // 修改
 typedef struct EmcPose {
+    /* 主轴 */
     PmCartesian tran;   // X Y Z
     double a, b, c;
     double u, v, w;
 
     union {
-        double extra_axis[MAX_AXIS];
+        double extra_axis[MAX_AXIS];   // 48
 
         struct {
             /* 0~8 : 预留（xyzabcuvw 映射用） */
             double _reserved[9];
 
-            /* 9~17 : XX YY ZZ AA BB CC UU VV WW */
+            /* 9~11 : AX AY AZ */
+            double ax;   //  9
+            double ay;   // 10
+            double az;   // 11
+
+            /* 12~14 : XX YY ZZ */
             union {
                 struct {
-                    double xx;  //  9
-                    double yy;  // 10
-                    double zz;  // 11
+                    double xx;  // 12
+                    double yy;  // 13
+                    double zz;  // 14
                 };
-                PmCartesian tran2;   // tran2.x=xx, y=yy, z=zz
+                PmCartesian tran2;
             };
 
-            double aa;  // 12
-            double bb;  // 13
-            double cc;  // 14
-            double uu;  // 15
-            double vv;  // 16
-            double ww;  // 17
+            /* 15~17 : AA BB CC */
+            double aa;   // 15
+            double bb;   // 16
+            double cc;   // 17
 
-            /* 18~26 : LL MM NN OO PP QQ RR SS TT */
-            double ll;  // 18
-            double mm;  // 19
-            double nn;  // 20
-            double oo;  // 21
-            double pp;  // 22
-            double qq;  // 23
-            double rr;  // 24
-            double ss;  // 25
-            double tt;  // 26
+            /* 18~20 : UU VV WW */
+            double uu;   // 18
+            double vv;   // 19
+            double ww;   // 20
 
-            /* 27~35 : AX AY AZ AT DD EE FF GG HH */
-            double ax;  // 27
-            double ay;  // 28
-            double az;  // 29
-            double at;  // 30
-            double dd;  // 31
-            double ee;  // 32
-            double ff;  // 33
-            double gg;  // 34
-            double hh;  // 35
+            /* 21~23 : BX BY BZ */
+            double bx;   // 21
+            double by;   // 22
+            double bz;   // 23
+
+            /* 24~26 : LL MM NN  → tran3 */
+            union {
+                struct {
+                    double ll;  // 24
+                    double mm;  // 25
+                    double nn;  // 26
+                };
+                PmCartesian tran3;
+            };
+
+            /* 27~32 : OO PP QQ RR SS TT */
+            double oo;   // 27
+            double pp;   // 28
+            double qq;   // 29
+            double rr;   // 30
+            double ss;   // 31
+            double tt;   // 32
+
+            /* 33~35 : CX CY CZ */
+            double cx;   // 33
+            double cy;   // 34
+            double cz;   // 35
+
+            /* 36~38 : DD EE FF → tran4 */
+            union {
+                struct {
+                    double dd;  // 36
+                    double ee;  // 37
+                    double ff;  // 38
+                };
+                PmCartesian tran4;
+            };
+
+            /* 39~41 : DA DB DC */
+            double da;   // 39
+            double db;   // 40
+            double dc;   // 41
+
+            /* 42~44 : GG HH DP */
+            double gg;   // 42
+            double hh;   // 43
+            double dp;   // 44
+
+            /* 45~47 : DX DY DZ */
+            double dx;   // 45
+            double dy;   // 46
+            double dz;   // 47
         };
     };
 } EmcPose;

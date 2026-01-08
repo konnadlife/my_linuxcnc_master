@@ -143,7 +143,7 @@ STATIC int tcRotaryMotionCheck(TC_STRUCT const * const tc) {
         case TC_RIGIDTAP:
             return false;
         case TC_LINEAR:
-            if (tc->coords.line.abc.tmag_zero && tc->coords.line.uvw.tmag_zero) {
+            if (tc->coords.line12.abc.tmag_zero && tc->coords.line12.uvw.tmag_zero) {
                 return false;
             } else {
                 return true;
@@ -867,12 +867,12 @@ STATIC int tcSetLineXYZ(TC_STRUCT * const tc, PmCartLine const * const line)
     if (!line || tc->motion_type != TC_LINEAR) {
         return TP_ERR_FAIL;
     }
-    if (!tc->coords.line.abc.tmag_zero || !tc->coords.line.uvw.tmag_zero) {
+    if (!tc->coords.line12.abc.tmag_zero || !tc->coords.line12.uvw.tmag_zero) {
         rtapi_print_msg(RTAPI_MSG_ERR, "SetLineXYZ does not supportABC or UVW motion\n");
         return TP_ERR_FAIL;
     }
 
-    tc->coords.line.xyz = *line;
+    tc->coords.line12.xyz = *line;
     tc->target = line->tmag;
     return TP_ERR_OK;
 }
@@ -2121,10 +2121,10 @@ int tpAddLine(TP_STRUCT * const tp, EmcPose end, int canon_motion_type,
         tc[0].target = pmLine9ExtraTarget(&tc[0].coords.line32);
     } else if (tag.fields[GM_FIELD_MOTION_MODE] == 13){
         for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
-            pmLine9Init(&tc[i].coords.line,
+            pmLine12Init(&tc[i].coords.line12,
                 &tp[0].goalPos,
                 &end,i); 
-        tc[i].target = pmLine9Target(&tc[i].coords.line);
+        tc[i].target = pmLine12Target(&tc[i].coords.line12);
         }
     } else if (tag.fields[GM_FIELD_MOTION_MODE] == 10){
         // tc[0].coords.is_36_on = 1;
@@ -2134,28 +2134,36 @@ int tpAddLine(TP_STRUCT * const tp, EmcPose end, int canon_motion_type,
         // tc[0].target = pmLine36Target(&tc[0].coords.line36);
         int temp_for_target = 1;
         for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
-            pmLine9Init(&tc[i].coords.line,
+            pmLine12Init(&tc[i].coords.line12,
                 &tp[0].goalPos,
                 &end,i); 
         }
         for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
-            if(!tc[i].coords.line.xyz.tmag_zero){
-                tc[0].target = tc[i].coords.line.xyz.tmag;
+            if(!tc[i].coords.line12.xyz.tmag_zero){
+                tc[0].target = tc[i].coords.line12.xyz.tmag;
                 temp_for_target = 0;
             }
         }
         if (temp_for_target){
             for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
-                if(!tc[i].coords.line.uvw.tmag_zero){
-                    tc[0].target = tc[i].coords.line.uvw.tmag;
+                if(!tc[i].coords.line12.uvw.tmag_zero){
+                    tc[0].target = tc[i].coords.line12.uvw.tmag;
                     temp_for_target = 0;
                 }
             }
         }
         if (temp_for_target){
             for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
-                if(!tc[i].coords.line.abc.tmag_zero){
-                    tc[0].target = tc[i].coords.line.abc.tmag;
+                if(!tc[i].coords.line12.def.tmag_zero){
+                    tc[0].target = tc[i].coords.line12.def.tmag;
+                    temp_for_target = 0;
+                }
+            }
+        }
+        if (temp_for_target){
+            for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+                if(!tc[i].coords.line12.abc.tmag_zero){
+                    tc[0].target = tc[i].coords.line12.abc.tmag;
                     temp_for_target = 0;
                 }
             }

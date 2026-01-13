@@ -109,6 +109,13 @@ typedef struct {
     PmCartLine def;
 } PmLine12;
 typedef struct {
+    PmCartLine xyz; 
+    PmCartLine abc;
+    PmQuatLine duvw;
+    PmSingleLine e;
+    PmSingleLine f;
+} PmLine12_quat;
+typedef struct {
     PmCircle xyz;
     PmCartLine abc;
     PmCartLine uvw;
@@ -176,15 +183,16 @@ typedef struct {
     union {                 // describes the segment's start and end positions
         PmLine9 line;
         PmLine12 line12;
+        PmLine12_quat line12q;
         PmLine32 line32;
         PmLine36 line36;
         PmCircle9 circle;
         PmRigidTap rigidtap;
         Arc9 arc;
-        int is_32_on;
-        int is_36_on;
+        
     } coords;
-
+    int is_12_on;
+    int is_q_on;
     int motion_type;       // TC_LINEAR (coords.line) or
                             // TC_CIRCULAR (coords.circle) or
                             // TC_RIGIDTAP (coords.rigidtap)

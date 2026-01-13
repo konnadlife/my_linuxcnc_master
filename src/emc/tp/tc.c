@@ -20,6 +20,7 @@
 #include "blendmath.h"
 #include "emcpose.h"
 #include "tc.h"
+#include "tc_types.h"
 #include "tp_types.h"
 #include "spherical_arc.h"
 #include "motion_types.h"
@@ -183,7 +184,11 @@ int tcGetEndAccelUnitVector(TC_STRUCT const * const tc, PmCartesian * const out)
 
     switch (tc->motion_type) {
         case TC_LINEAR:
-            *out=tc->coords.line12.xyz.uVec;
+            if (tc->is_12_on) {
+                *out=tc->coords.line12.xyz.uVec;
+            } else {
+                *out=tc->coords.line12q.xyz.uVec;
+            }
             break;
         case TC_RIGIDTAP:
             pmCartScalMult(&tc->coords.line.xyz.uVec, -1.0, out);
@@ -205,9 +210,17 @@ int tcGetIntersectionPoint(TC_STRUCT const * const prev_tc,
     // TODO NULL pointer check?
     // Get intersection point from geometry
     if (tc->motion_type == TC_LINEAR) {
-        *point = tc->coords.line12.xyz.start;
+        if (tc->is_12_on) {
+            *point = tc->coords.line12.xyz.start;
+        } else {
+            *point = tc->coords.line12q.xyz.start;
+        }
     } else if (prev_tc->motion_type == TC_LINEAR) {
-        *point = prev_tc->coords.line12.xyz.end;
+        if (tc->is_12_on) {
+            *point =  prev_tc->coords.line12.xyz.end;
+        } else {
+            *point =  prev_tc->coords.line12q.xyz.end;
+        }
     } else if (tc->motion_type == TC_CIRCULAR){
         pmCirclePoint(&tc->coords.circle.xyz, 0.0, point);
     } else {
@@ -285,7 +298,11 @@ int tcGetStartTangentUnitVector(TC_STRUCT const * const tc, PmCartesian * const 
 
     switch (tc->motion_type) {
         case TC_LINEAR:
-            *out=tc->coords.line12.xyz.uVec;
+            if (tc->is_12_on) {
+                *out=tc->coords.line12.xyz.uVec;
+            } else {
+                *out=tc->coords.line12q.xyz.uVec;
+            }
             break;
         case TC_RIGIDTAP:
             *out=tc->coords.rigidtap.xyz.uVec;
@@ -307,7 +324,11 @@ int tcGetEndTangentUnitVector(TC_STRUCT const * const tc, PmCartesian * const ou
 
     switch (tc->motion_type) {
         case TC_LINEAR:
-            *out=tc->coords.line12.xyz.uVec;
+            if (tc->is_12_on) {
+                *out=tc->coords.line12.xyz.uVec;
+            } else {
+                *out=tc->coords.line12q.xyz.uVec;
+            }
             break;
         case TC_RIGIDTAP:
             pmCartScalMult(&tc->coords.rigidtap.xyz.uVec, -1.0, out);
@@ -477,8 +498,9 @@ int tcGetPosReal(TC_STRUCT const ** const tc, int of_point, EmcPose * const pos)
     PmCartesian uvw;
     PmCartesian def;
     PmCartesian xyz1;
-    PmQuaternion quat1, quat2;
-    double OO, MM, NN;
+    PmQuaternion duvw;
+    double e;
+    double f;
     double progress=0.0;
     int res_fit = TP_ERR_OK;
     for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
@@ -546,7 +568,15 @@ int tcGetPosReal(TC_STRUCT const ** const tc, int of_point, EmcPose * const pos)
                     case 14:
                         break;
                     case 15:
-                        break;
+                    pmCartLinePoint(&tc[i]->coords.line12q.xyz,
+                        progress * tc[i]->coords.line12q.xyz.tmag / tc[i]->target,
+                        &xyz);
+                    pmCartLinePoint(&tc[i]->coords.line12q.abc,
+                        progress * tc[i]->coords.line12q.abc.tmag / tc[i]->target,
+                        &abc);
+                    pmQuatLinePoint(&tc[i]->coords.line12q.duvw, progress * tc[i]->coords.line12q.duvw.tmag / tc[i]->target, &duvw);
+                    pmSingleLinePoint(&tc[i]->coords.line12q.e, progress * tc[i]->coords.line12q.e.tmag / tc[i]->target, &e);
+                    pmSingleLinePoint(&tc[i]->coords.line12q.f, progress * tc[i]->coords.line12q.f.tmag / tc[i]->target, &f);
                 }
                 
                 // if (tc->coords.line32.is_extra_on == 1) {
@@ -593,11 +623,25 @@ int tcGetPosReal(TC_STRUCT const ** const tc, int of_point, EmcPose * const pos)
             //         pos);
             // }
             if (of_point == TC_GET_PROGRESS) {
-                printf("xyz.x=%.10f\n", xyz.x);
-                fflush(stdout);
+                if (tc[0]->tag.fields[GM_FIELD_MOTION_MODE] == 13 ||
+                    tc[0]->tag.fields[GM_FIELD_MOTION_MODE] == 10){
+                    printf("xyz.x=%.10f\n", xyz.x);
+                    fflush(stdout);
+                    pmCartesianToEmcPoseMultyChannel_48axis(&xyz, &abc, &uvw,&def, pos, i);
+                }
+                if (i == 1 && tc[0]->tag.fields[GM_FIELD_MOTION_MODE] == 15){
+                    printf("duvw.s=%.10f,duvw.x=%.10f,duvw.y=%.10f,duvw.z=%.10f\n", duvw.s,duvw.x,duvw.y,duvw.z);
+                    fflush(stdout);
+                    pmCartesianToEmcPoseMultyChannel_48axisq(&xyz, &abc, &duvw,e,f, pos, i);
+                }
             }
-            
-            pmCartesianToEmcPoseMultyChannel_48axis(&xyz, &abc, &uvw,&def, pos, i);
+            if (tc[0]->tag.fields[GM_FIELD_MOTION_MODE] == 13 ||
+                    tc[0]->tag.fields[GM_FIELD_MOTION_MODE] == 10){
+                pmCartesianToEmcPoseMultyChannel_48axis(&xyz, &abc, &uvw,&def, pos, i);
+            } else if (tc[0]->tag.fields[GM_FIELD_MOTION_MODE] == 15){
+                pmCartesianToEmcPoseMultyChannel_48axisq(&xyz, &abc, &duvw,e,f, pos, i);
+            }
+
         }
     }
     
@@ -646,8 +690,10 @@ int tcConnectBlendArc(TC_STRUCT * const prev_tc, TC_STRUCT * const tc,
 
     /* Only shift XYZ for now*/
     if (prev_tc) {
-        tp_debug_print("connect: keep prev_tc\n");
+        if (prev_tc->is_12_on) {
+            tp_debug_print("connect: keep prev_tc\n");
         //Have prev line, need to shorten it
+        
         pmCartLineInit(&prev_tc->coords.line12.xyz,
                 &prev_tc->coords.line12.xyz.start, circ_start);
         tp_debug_print("Old target = %f\n", prev_tc->target);
@@ -658,12 +704,29 @@ int tcConnectBlendArc(TC_STRUCT * const prev_tc, TC_STRUCT * const tc,
         tp_debug_print(" L1 end  : %f %f %f\n",prev_tc->coords.line12.xyz.end.x,
                 prev_tc->coords.line12.xyz.end.y,
                 prev_tc->coords.line12.xyz.end.z);
+        } else {
+            tp_debug_print("connect: keep prev_tc\n");
+        //Have prev line, need to shorten it
+        
+        pmCartLineInit(&prev_tc->coords.line12q.xyz,
+                &prev_tc->coords.line12q.xyz.start, circ_start);
+        tp_debug_print("Old target = %f\n", prev_tc->target);
+        prev_tc->target = prev_tc->coords.line12q.xyz.tmag;
+        tp_debug_print("Target = %f\n",prev_tc->target);
+        //Setup tangent blending constraints
+        tcSetTermCond(prev_tc, tc, TC_TERM_COND_TANGENT);
+        tp_debug_print(" L1 end  : %f %f %f\n",prev_tc->coords.line12q.xyz.end.x,
+                prev_tc->coords.line12q.xyz.end.y,
+                prev_tc->coords.line12q.xyz.end.z);
+        }
+        
     } else {
         tp_debug_print("connect: consume prev_tc\n");
     }
 
     //Shorten next line
-    pmCartLineInit(&tc->coords.line12.xyz, circ_end, &tc->coords.line12.xyz.end);
+    if (prev_tc->is_12_on) {
+        pmCartLineInit(&tc->coords.line12.xyz, circ_end, &tc->coords.line12.xyz.end);
 
     tp_info_print(" L2: old target = %f\n", tc->target);
     tc->target = tc->coords.line12.xyz.tmag;
@@ -671,6 +734,17 @@ int tcConnectBlendArc(TC_STRUCT * const prev_tc, TC_STRUCT * const tc,
     tp_debug_print(" L2 start  : %f %f %f\n",tc->coords.line12.xyz.start.x,
             tc->coords.line12.xyz.start.y,
             tc->coords.line12.xyz.start.z);
+    } else {
+        pmCartLineInit(&tc->coords.line12q.xyz, circ_end, &tc->coords.line12q.xyz.end);
+
+    tp_info_print(" L2: old target = %f\n", tc->target);
+    tc->target = tc->coords.line12q.xyz.tmag;
+    tp_info_print(" L2: new target = %f\n", tc->target);
+    tp_debug_print(" L2 start  : %f %f %f\n",tc->coords.line12q.xyz.start.x,
+            tc->coords.line12q.xyz.start.y,
+            tc->coords.line12q.xyz.start.z);
+    }
+    
 
     tcSetTermCond(prev_tc, tc, TC_TERM_COND_TANGENT);
 
@@ -920,7 +994,8 @@ int tcInit(TC_STRUCT * const tc,
     tc->indexer_jnum = -1;
 
     tc->active_depth = 1;
-
+    tc->is_12_on = 1;
+    tc->is_q_on = 0;
     tc->acc_ratio_tan = BLEND_ACC_RATIO_TANGENTIAL;
 
     return TP_ERR_OK;
@@ -1085,6 +1160,33 @@ int pmLine12Init(PmLine12 * const line12,
     }
     return TP_ERR_OK;
 }
+int pmLine12qInit(PmLine12_quat * const line12q,
+        EmcPose const * const start,
+        EmcPose const * const end,int channel_id)
+{
+    PmCartesian start_xyz, end_xyz;
+    PmCartesian start_abc, end_abc;
+    PmQuaternion start_duvw, end_duvw;
+    double start_e,end_e;
+    double start_f,end_f;
+    // Convert endpoint to cartesian representation
+    emcPoseToPmCartesianMultyChannel_48axisq(start, &start_xyz, &start_abc, &start_duvw,&start_e,&start_f,  channel_id);
+    emcPoseToPmCartesianMultyChannel_48axisq(end, &end_xyz, &end_abc, &end_duvw,&end_e,&end_f, channel_id);
+
+    // Initialize cartesian line members
+    int xyz_fail = pmCartLineInit(&line12q->xyz, &start_xyz, &end_xyz);
+    int abc_fail = pmCartLineInit(&line12q->abc, &start_abc, &end_abc);
+    int duvw_fail = pmQuatLineInit(&line12q->duvw, &start_duvw, &end_duvw);
+    int e_fail = pmSingleLineInit(&line12q->e, &start_e, &end_e);
+    int f_fail = pmSingleLineInit(&line12q->f, &start_f, &end_f);
+    if (xyz_fail || abc_fail || duvw_fail || e_fail || f_fail) {
+        rtapi_print_msg(RTAPI_MSG_ERR,"Failed to initialize Line12, err codes %d, %d,%d, %d,\n",
+                xyz_fail,abc_fail,duvw_fail,e_fail,f_fail);
+        return TP_ERR_FAIL;
+    }
+    return TP_ERR_OK;
+}
+
 int pmLine36Init(PmLine36 * const line36,
         EmcPose const * const start,
         EmcPose const * const end)
@@ -1264,11 +1366,17 @@ double pmRigidTapTarget(PmRigidTap * const tap, double uu_per_rev)
 
 /** Returns true if segment has ONLY rotary motion, false otherwise. */
 int tcPureRotaryCheck(TC_STRUCT const * const tc)
-{
-    return (tc->motion_type == TC_LINEAR) &&
+{   
+
+    return ((tc->motion_type == TC_LINEAR) &&
         (tc->coords.line12.xyz.tmag_zero) &&
         (tc->coords.line12.uvw.tmag_zero) &&
-        (tc->coords.line12.def.tmag_zero);
+        (tc->coords.line12.def.tmag_zero)) || (
+            (tc->motion_type == TC_LINEAR) &&
+        (tc->coords.line12q.xyz.tmag_zero) &&
+        (tc->coords.line12q.e.tmag_zero) &&
+        (tc->coords.line12q.f.tmag_zero)
+        );
 }
 
 

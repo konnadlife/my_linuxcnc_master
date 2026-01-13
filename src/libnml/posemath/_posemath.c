@@ -33,7 +33,6 @@
 #include <float.h>
 
 #include "sincos.h"
-
 /* global error number */
 int pmErrno = PM_OK;
 
@@ -1765,19 +1764,16 @@ int pmQuatLineInit(PmQuatLine * const line,
         line->qVec.x = 1.0;
         line->qVec.y = 0.0;
         line->qVec.z = 0.0;
-        return PM_OK;
+    } else{
+        line->tmag = angle;
+        line->tmag_zero = 0;
+        // 5. 轴 = 归一化的（x,y,z）
+        double sin_half = sqrt(1.0 - q_delta_norm.s*q_delta_norm.s);
+
+        line->qVec.x = q_delta_norm.x / sin_half;
+        line->qVec.y = q_delta_norm.y / sin_half;
+        line->qVec.z = q_delta_norm.z / sin_half;
     }
-
-    line->tmag = angle;
-    line->tmag_zero = 0;
-
-    // 5. 轴 = 归一化的（x,y,z）
-    double sin_half = sqrt(1.0 - q_delta_norm.s*q_delta_norm.s);
-
-    line->qVec.x = q_delta_norm.x / sin_half;
-    line->qVec.y = q_delta_norm.y / sin_half;
-    line->qVec.z = q_delta_norm.z / sin_half;
-
     return PM_OK;
 }
 // 新增

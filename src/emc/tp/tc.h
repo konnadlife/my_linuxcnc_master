@@ -79,6 +79,9 @@ int pmLine9Init(PmLine9 * const line9,
 int pmLine12Init(PmLine12 * const line12,
         EmcPose const * const start,
         EmcPose const * const end,int channel_id);
+int pmLine12qInit(PmLine12_quat * const line12q,
+        EmcPose const * const start,
+        EmcPose const * const end,int channel_id);
 int pmLine36Init(PmLine36 * const line36,
         EmcPose const * const start,
         EmcPose const * const end);

@@ -6,6 +6,7 @@ kinematics_srcs = files([
 'scarakins.c',
 'trivkins.c',
 'Fxhtrivkins.c',
+'DoubleRobotkins',
 'cubic.c',
 'genhexkins.c',
 'maxkins.c',
@@ -19,7 +20,7 @@ kinematics_inc = include_directories('.')
 trivkins_srcs = files('trivkins.c')
 
 Fxhtrivkins_srcs = files('Fxhtrivkins.c')
-
+DoubleRobotkins_srcs = files('DoubleRobotkins.c')
 fiveaxiskins_srcs  = files('5axiskins.c')
 
 maxkins_srcs  = files('maxkins.c')

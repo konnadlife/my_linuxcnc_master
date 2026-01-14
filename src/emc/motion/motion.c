@@ -260,10 +260,53 @@ static int tp_init() {
         tpSetVmax(     &emcmotExternal->coord_tp[i],  emcmotStatus->vel, emcmotStatus->vel);
         tpSetAmax(     &emcmotExternal->coord_tp[i],  emcmotStatus->acc);
         tpSetPos(      &emcmotExternal->coord_tp[i], &emcmotStatus->carte_pos_cmd);
+        
     }
-    
+    // 初始值设定
+    if (emcmotCommand->tag.fields[GM_FIELD_MOTION_MODE] == 15) {
+        for (int i=0; i<EMCMOT_MAX_CHANNELS; i++) {
+            emcmotExternal->coord_tp[i].goalPos.ax=0.7071;
+            emcmotExternal->coord_tp[i].goalPos.bx=1;
+            emcmotExternal->coord_tp[i].goalPos.cx=1;
+            emcmotExternal->coord_tp[i].goalPos.dx=1;
+            emcmotExternal->coord_tp[i].goalPos.u=0;
+            emcmotExternal->coord_tp[i].goalPos.v=0.7071;
+            emcmotExternal->coord_tp[i].goalPos.w=0;
+            emcmotExternal->coord_tp[i].goalPos.uu=0;
+            emcmotExternal->coord_tp[i].goalPos.vv=0;
+            emcmotExternal->coord_tp[i].goalPos.ww=0;
+            emcmotExternal->coord_tp[i].goalPos.rr=0;
+            emcmotExternal->coord_tp[i].goalPos.ss=0;
+            emcmotExternal->coord_tp[i].goalPos.tt=0;
+            emcmotExternal->coord_tp[i].goalPos.gg=0;
+            emcmotExternal->coord_tp[i].goalPos.hh=0;
+            emcmotExternal->coord_tp[i].goalPos.dp=0;
+            emcmotExternal->coord_tp[i].goalPos.tran.x=1.7949;
+            emcmotExternal->coord_tp[i].goalPos.tran.y=0.0;
+            emcmotExternal->coord_tp[i].goalPos.tran.z=2.1655;
+
+            emcmotExternal->coord_tp[i].currentPos.ax=0.7071;
+            emcmotExternal->coord_tp[i].currentPos.bx=1;
+            emcmotExternal->coord_tp[i].currentPos.cx=1;
+            emcmotExternal->coord_tp[i].currentPos.dx=1;
+            emcmotExternal->coord_tp[i].currentPos.u=0;
+            emcmotExternal->coord_tp[i].currentPos.v=0.7071;
+            emcmotExternal->coord_tp[i].currentPos.w=0;
+            emcmotExternal->coord_tp[i].currentPos.uu=0;
+            emcmotExternal->coord_tp[i].currentPos.vv=0;
+            emcmotExternal->coord_tp[i].currentPos.ww=0;
+            emcmotExternal->coord_tp[i].currentPos.rr=0;
+            emcmotExternal->coord_tp[i].currentPos.ss=0;
+            emcmotExternal->coord_tp[i].currentPos.tt=0;
+            emcmotExternal->coord_tp[i].currentPos.gg=0;
+            emcmotExternal->coord_tp[i].currentPos.hh=0;
+            emcmotExternal->coord_tp[i].currentPos.dp=0;
+            emcmotExternal->coord_tp[i].currentPos.tran.x=1.7949;
+            emcmotExternal->coord_tp[i].currentPos.tran.y=0.0;
+            emcmotExternal->coord_tp[i].currentPos.tran.z=2.1655;
+        }
+    }
     // tpInit is called from tpCreate
-    
     return 0;
 }
 

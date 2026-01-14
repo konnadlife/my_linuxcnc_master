@@ -629,7 +629,7 @@ int tcGetPosReal(TC_STRUCT const ** const tc, int of_point, EmcPose * const pos)
                     fflush(stdout);
                     pmCartesianToEmcPoseMultyChannel_48axis(&xyz, &abc, &uvw,&def, pos, i);
                 }
-                if (i == 1 && tc[0]->tag.fields[GM_FIELD_MOTION_MODE] == 15){
+                if (i == 0 && tc[0]->tag.fields[GM_FIELD_MOTION_MODE] == 15){
                     printf("duvw.s=%.10f,duvw.x=%.10f,duvw.y=%.10f,duvw.z=%.10f\n", duvw.s,duvw.x,duvw.y,duvw.z);
                     fflush(stdout);
                     pmCartesianToEmcPoseMultyChannel_48axisq(&xyz, &abc, &duvw,e,f, pos, i);

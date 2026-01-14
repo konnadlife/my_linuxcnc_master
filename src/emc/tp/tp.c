@@ -719,8 +719,6 @@ int tpSetCurrentPos(TP_STRUCT * const tp, EmcPose const * const pos)
 
     if (emcPoseValid(pos)) {
         tp->currentPos = *pos;
-        printf("X1=%f\n", tp->currentPos.tran2.x);
-        fflush(stdout);
         return TP_ERR_OK;
     } else {
         rtapi_print_msg(RTAPI_MSG_ERR, "Tried to set invalid pose in tpSetCurrentPos on id %d!"
@@ -2090,7 +2088,8 @@ int tpAddLine(TP_STRUCT * const tp, EmcPose end, int canon_motion_type,
     if (tpErrorCheck(tp) < 0) {
         return TP_ERR_FAIL;
     }
-    
+    printf("tp[0].goalPos.ax=%f\n",tp[0].goalPos.ax);
+    fflush(stdout);
     tp_info_print("== AddLine ==\n");
     // Initialize new tc struct for the line segment
     TC_STRUCT tc[EMCMOT_MAX_CHANNELS] = {0};
@@ -2138,10 +2137,10 @@ int tpAddLine(TP_STRUCT * const tp, EmcPose end, int canon_motion_type,
         //         &tp[0].goalPos,
         //         &end);
         // tc[0].target = pmLine9ExtraTarget(&tc[0].coords.line32);
-        tp[0].goalPos.ax=1;
-        tp[0].goalPos.bx=1;
-        tp[0].goalPos.cx=1;
-        tp[0].goalPos.dx=1;
+        // tp[0].goalPos.ax=1;
+        // tp[0].goalPos.bx=1;
+        // tp[0].goalPos.cx=1;
+        // tp[0].goalPos.dx=1;
         for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
             pmLine12qInit(&tc[i].coords.line12q,
                 &tp[0].goalPos,
@@ -2180,8 +2179,8 @@ int tpAddLine(TP_STRUCT * const tp, EmcPose end, int canon_motion_type,
             if (!tc[0].coords.line12q.e.tmag_zero){
                 tc[2].target = tc[0].coords.line12q.e.tmag;
                 temp_for_target = 0;
-            } else if (!tc[0].coords.line12q.f.tmag_zero){
-                tc[2].target = tc[0].coords.line12q.f.tmag;
+            } else if (!tc[1].coords.line12q.e.tmag_zero){
+                tc[2].target = tc[1].coords.line12q.e.tmag;
                 temp_for_target = 0;
             }
             

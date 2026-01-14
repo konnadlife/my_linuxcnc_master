@@ -1118,7 +1118,11 @@ trivkins-objs += emc/kinematics/kins_util.o
 
 obj-m += Fxhtrivkins.o
 Fxhtrivkins-objs := emc/kinematics/Fxhtrivkins.o
-
+obj-m += DoubleRobotkins.o
+DoubleRobotkins-objs := emc/kinematics/DoubleRobotkins.o
+DoubleRobotkins-objs += libnml/posemath/_posemath.o
+DoubleRobotkins-objs += libnml/posemath/sincos.o $(MATHSTUB)
+DoubleRobotkins-objs += emc/kinematics/kins_util.o
 obj-m += maxkins.o
 maxkins-objs := emc/kinematics/maxkins.o
 
@@ -1342,6 +1346,7 @@ endif
 ../rtlib/homemod$(MODULE_EXT): $(addprefix objects/rt,$(homemod-objs))
 ../rtlib/trivkins$(MODULE_EXT): $(addprefix objects/rt,$(trivkins-objs))
 ../rtlib/Fxhtrivkins$(MODULE_EXT): $(addprefix objects/rt,$(Fxhtrivkins-objs))
+../rtlib/DoubleRobotkins$(MODULE_EXT): $(addprefix objects/rt,$(DoubleRobotkins-objs))
 ../rtlib/5axiskins$(MODULE_EXT): $(addprefix objects/rt,$(5axiskins-objs))
 ../rtlib/maxkins$(MODULE_EXT): $(addprefix objects/rt,$(maxkins-objs))
 ../rtlib/rotatekins$(MODULE_EXT): $(addprefix objects/rt,$(rotatekins-objs))

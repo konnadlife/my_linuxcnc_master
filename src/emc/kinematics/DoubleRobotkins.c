@@ -282,7 +282,7 @@ static int solveSinglePumaInverse(const PmCartesian *tran,
     double s23, c23;
     double px, py, pz;
 
-    const double EPS = 1e-9;
+    const double EPS = 1e-6;
 
     /* reset flags */
     *fflags = 0;

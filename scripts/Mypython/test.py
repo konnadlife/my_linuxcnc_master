@@ -7,7 +7,12 @@ from asyncua import Server, ua
 # -----------------------------
 # 配置参数
 # -----------------------------
-JOINT_COUNT = 6  # 监控 Joint 0 到 5
+JOINT_COUNT = 12  # 监控 Joint 0 到 11
+JOINT_OO = 12
+JOINT_AY = 36
+JOINT_BY = 37
+EXTRA_JOINTS = [JOINT_OO, JOINT_AY, JOINT_BY]
+indices = list(range(JOINT_COUNT)) + EXTRA_JOINTS
 OPCUA_ENDPOINT = "opc.tcp://0.0.0.0:4840/freeopcua/server/"
 NAMESPACE_URI = "http://linuxcnc.joint.monitor"
 
@@ -30,7 +35,7 @@ async def main():
     # 使用字典存储节点，key 为关节索引，value 为对应的 OPC UA 变量对象
     joint_nodes = {}
     
-    for i in range(JOINT_COUNT):
+    for i in indices:
         # 在 Machine 对象下为每个关节创建一个变量
         # 节点名称如: Joint0_Posfb, Joint1_Posfb ...
         var_name = f"Joint{i}_Posfb"
@@ -48,10 +53,10 @@ async def main():
         try:
             while True:
                 # 批量更新所有关节数据
-                for i in range(JOINT_COUNT):
+                for i in indices:
                     # 构造 Pin 名称
                     active_pin = f"joint.{i}.active"
-                    pos_fb_pin = f"joint.{i}.pos-fb"
+                    pos_fb_pin = f"joint.{i}.pos-cmd"
                     
                     # 只有当该轴处于 active 状态时才尝试读取
                     if hal.get_value(active_pin):

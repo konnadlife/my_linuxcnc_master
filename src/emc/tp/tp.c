@@ -277,7 +277,8 @@ STATIC inline double tpGetRealTargetVel(TP_STRUCT const * const tp,
     }
     // Start with the scaled target velocity based on the current feed scale
     double v_target = tc->synchronized ? tc->target_vel : tc->reqvel;
-
+    printf("tc->target_vel=%f tc->reqvel=%f,tp->vLimit=%f\n", tc->target_vel, tc->reqvel, tp->vLimit);
+    fflush(stdout);
     // Get the maximum allowed target velocity, and make sure we're below it
     return fmin(v_target * tpGetFeedScale(tp,tc), tpGetMaxTargetVel(tp, tc));
 }
@@ -316,10 +317,11 @@ STATIC inline double tpGetMaxTargetVel(TP_STRUCT const * const tp, TC_STRUCT con
      * computed in the TP, so it would disrupt position tracking to apply this
      * limit here.
      */
-    if (!tcPureRotaryCheck(tc) && (tc->synchronized != TC_SYNC_POSITION)){
-        /*tc_debug_print("Cartesian velocity limit active\n");*/
-        v_max_target = fmin(v_max_target, tp->vLimit);
-    }
+    // 暂时去掉
+    // if (!tcPureRotaryCheck(tc) && (tc->synchronized != TC_SYNC_POSITION)){
+    //     /*tc_debug_print("Cartesian velocity limit active\n");*/
+    //     v_max_target = fmin(v_max_target, tp->vLimit);
+    // }
     return v_max_target;
 }
 
@@ -2085,6 +2087,8 @@ int tpAddLine(TP_STRUCT * const tp, EmcPose end, int canon_motion_type,
             double vel[EMCMOT_MAX_CHANNELS+1], double ini_maxvel[EMCMOT_MAX_CHANNELS+1], double acc[EMCMOT_MAX_CHANNELS+1], unsigned char enables,
             char atspeed, int indexer_jnum, struct state_tag_t tag)
 {
+    printf("inivel=%f,acc0=%f\n",vel[0],acc[0]);
+    fflush(stdout);
     if (tpErrorCheck(tp) < 0) {
         return TP_ERR_FAIL;
     }
@@ -2151,25 +2155,25 @@ int tpAddLine(TP_STRUCT * const tp, EmcPose end, int canon_motion_type,
         
         int temp_for_target = 1;
         if (!tc[2].coords.line12q.abc.tmag_zero){
-            tc[2].target = tc[2].coords.line12q.abc.tmag;
+            tc[0].target = tc[2].coords.line12q.abc.tmag;
             temp_for_target = 0;
         }
         if (temp_for_target){
 
             if (!tc[0].coords.line12q.xyz.tmag_zero){
-                tc[2].target = tc[0].coords.line12q.xyz.tmag;
+                tc[0].target = tc[0].coords.line12q.xyz.tmag;
                 temp_for_target = 0;
             } else if (!tc[1].coords.line12q.xyz.tmag_zero){
-                tc[2].target = tc[1].coords.line12q.xyz.tmag;
+                tc[0].target = tc[1].coords.line12q.xyz.tmag;
                 temp_for_target = 0;
             }
         }
         if (temp_for_target){
             if (!tc[0].coords.line12q.duvw.tmag_zero){
-                tc[2].target = tc[0].coords.line12q.duvw.tmag;
+                tc[0].target = tc[0].coords.line12q.duvw.tmag;
                 temp_for_target = 0;
             } else if (!tc[1].coords.line12q.duvw.tmag_zero){
-                tc[2].target = tc[1].coords.line12q.duvw.tmag;
+                tc[0].target = tc[1].coords.line12q.duvw.tmag;
                 temp_for_target = 0;
             }
             
@@ -2177,19 +2181,19 @@ int tpAddLine(TP_STRUCT * const tp, EmcPose end, int canon_motion_type,
         
         if (temp_for_target){
             if (!tc[0].coords.line12q.e.tmag_zero){
-                tc[2].target = tc[0].coords.line12q.e.tmag;
+                tc[0].target = tc[0].coords.line12q.e.tmag;
                 temp_for_target = 0;
             } else if (!tc[1].coords.line12q.e.tmag_zero){
-                tc[2].target = tc[1].coords.line12q.e.tmag;
+                tc[0].target = tc[1].coords.line12q.e.tmag;
                 temp_for_target = 0;
             }
             
         }
         if (temp_for_target){
-            tc[2].target = 0.0;
+            tc[0].target = 0.0;
         }
         for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
-            tc[i].target = tc[2].target;
+            tc[i].target = tc[0].target;
         }
     } else if (tag.fields[GM_FIELD_MOTION_MODE] == 13){
         for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
@@ -2256,6 +2260,8 @@ int tpAddLine(TP_STRUCT * const tp, EmcPose end, int canon_motion_type,
     } else {
         return TP_ERR_FAIL;
     }
+    printf("Target: %f, %f, %f, %f\n", tc[0].target, tc[1].target, tc[2].target, tc[3].target);
+    fflush(stdout);
     int zerp_length_flag = 1;
     for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
         if (tc[i].target >= TP_POS_EPSILON) {
@@ -2588,6 +2594,8 @@ void tpCalculateTrapezoidalAccel(TP_STRUCT const * const tp, TC_STRUCT * const t
 
     // Find maximum allowed velocity from feed and machine limits
     double tc_target_vel = tpGetRealTargetVel(tp, tc);
+    printf("tc_target_vel: %f\n", tc_target_vel);
+    fflush(stdout);
     // Store a copy of final velocity
     double tc_finalvel = tpGetRealFinalVel(tp, tc, nexttc);
 
@@ -2601,6 +2609,8 @@ void tpCalculateTrapezoidalAccel(TP_STRUCT const * const tp, TC_STRUCT * const t
     /* Calculations for desired velocity based on trapezoidal profile */
     double dx = tcGetDistanceToGo(tc, tp->reverse_run);
     double maxaccel = tcGetTangentialMaxAccel(tc);
+    printf("maxaccel: %f\n", maxaccel);
+    fflush(stdout);
     double discr_term1 = pmSq(tc_finalvel);
     double discr_term2 = maxaccel * (2.0 * dx - tc->currentvel * tc->cycle_time);
     double tmp_adt = maxaccel * tc->cycle_time * 0.5;
@@ -2628,9 +2638,11 @@ void tpCalculateTrapezoidalAccel(TP_STRUCT const * const tp, TC_STRUCT * const t
     // Find bounded new velocity based on target velocity
     // Note that we use a separate variable later to check if we're on final decel
     double newvel = saturate(maxnewvel, tc_target_vel);
-
+    
     // Calculate acceleration needed to reach newvel, bounded by machine maximum
     double dt = fmax(tc->cycle_time, TP_TIME_EPSILON);
+    printf("newvel=%f,currentvel=%f,dt=%f\n", newvel, tc->currentvel, dt);
+    fflush(stdout);
     double maxnewaccel = (newvel - tc->currentvel) / dt;
     printf("maxnewvel=%f, maxnewaccel=%f\n", maxnewvel, maxnewaccel);
     fflush(stdout);

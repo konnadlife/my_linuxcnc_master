@@ -532,7 +532,9 @@ static double toExtVel(double vel) {
     } else if (!canon.cartesian_move[0] && canon.angular_move[0]) {
 	return TO_EXT_ANG(vel);
     } else if (canon.cartesian_move[0] && canon.angular_move[0]) {
-	return TO_EXT_LEN(vel);
+	// return TO_EXT_LEN(vel);
+    // 针对G1.5修改
+    return TO_EXT_ANG(vel);
     } else { //seems this case was forgotten, neither linear, neither angular move (we are only sending vel)
 	return TO_EXT_LEN(vel);
     }	
@@ -1288,20 +1290,26 @@ static AccelData getStraightAcceleration(double x, double y, double z,
 
     // Figure out what kind of move we're making.  This is used to determine
     // the units of vel/acc.
-     bool dextra_axis_move = false;
+    bool dextra_linear_move = false;
     for (int i = 0; i < MAX_AXIS; i++) {
-        if (dextra[i] > 0.0) {
-            dextra_axis_move = true;
+        if (dextra[i] > 0.0 && i != 3 && i != 4 && i != 5
+           && i != 15 && i != 16 && i != 17
+           && i != 27 && i != 28 && i != 29
+           && i != 39 && i != 40 && i != 41) {
+            dextra_linear_move = true;
             break;
         }
     }
     if (dx <= 0.0 && dy <= 0.0 && dz <= 0.0 &&
-        du <= 0.0 && dv <= 0.0 && dw <= 0.0 && !dextra_axis_move) {
+        du <= 0.0 && dv <= 0.0 && dw <= 0.0 && !dextra_linear_move) {
 	canon.cartesian_move[0] = 0;
     } else {
 	canon.cartesian_move[0] = 1;
     }
-    if (da <= 0.0 && db <= 0.0 && dc <= 0.0) {
+    if (da <= 0.0 && db <= 0.0 && dc <= 0.0
+        && dextra[15] <= 0.0 && dextra[16] <= 0.0 && dextra[17] <= 0.0
+        && dextra[27] <= 0.0 && dextra[28] <= 0.0 && dextra[29] <= 0.0
+        && dextra[39] <= 0.0 && dextra[40] <= 0.0 && dextra[41] <= 0.0) {
 	canon.angular_move[0] = 0;
     } else {
 	canon.angular_move[0] = 1;
@@ -1316,7 +1324,16 @@ static AccelData getStraightAcceleration(double x, double y, double z,
 	tv = dv? (dv / FROM_EXT_LEN(emcAxisGetMaxAcceleration(7))): 0.0;
 	tw = dw? (dw / FROM_EXT_LEN(emcAxisGetMaxAcceleration(8))): 0.0;
     for (int i = 0; i < MAX_AXIS; i++) {
-        textra[i] = dextra[i]? (dextra[i] / FROM_EXT_LEN(emcAxisGetMaxAcceleration(0))): 0.0;
+        int idx = i % 12;
+        if (idx == 3 || idx == 4 || idx == 5) {
+            textra[i] = dextra[i]
+                ? fabs(dextra[i] / FROM_EXT_ANG(emcAxisGetMaxAcceleration(i)))
+                : 0.0;
+        } else {
+            textra[i] = dextra[i]
+                ? fabs(dextra[i] / FROM_EXT_LEN(emcAxisGetMaxAcceleration(i)))
+                : 0.0;
+        }
     }
         out.tmax = std::max({tx, ty ,tz});
         out.tmax = std::max({tu, tv, tw, out.tmax});
@@ -1366,7 +1383,16 @@ static AccelData getStraightAcceleration(double x, double y, double z,
 	tv = dv? (dv / FROM_EXT_LEN(emcAxisGetMaxAcceleration(7))): 0.0;
 	tw = dw? (dw / FROM_EXT_LEN(emcAxisGetMaxAcceleration(8))): 0.0;
     for (int i = 0; i < MAX_AXIS; i++) {
-        textra[i] = dextra[i]? (dextra[i] / FROM_EXT_LEN(emcAxisGetMaxAcceleration(0))): 0.0;
+        int idx = i % 12;
+        if (idx == 3 || idx == 4 || idx == 5) {
+            textra[i] = dextra[i]
+                ? fabs(dextra[i] / FROM_EXT_ANG(emcAxisGetMaxAcceleration(i)))
+                : 0.0;
+        } else {
+            textra[i] = dextra[i]
+                ? fabs(dextra[i] / FROM_EXT_LEN(emcAxisGetMaxAcceleration(i)))
+                : 0.0;
+        }
     }
         out.tmax = std::max({tx, ty, tz,
                     ta, tb, tc,
@@ -1383,7 +1409,10 @@ static AccelData getStraightAcceleration(double x, double y, double z,
     complete their motion coordinated with the motion of
     the linear axes.
 */
-        if(dx || dy || dz)
+        // 新增OO优先级最高
+        if (dextra[27])
+            out.dtot =  sqrt(dextra[27] * dextra[27]);
+        else if(dx || dy || dz)
             out.dtot = sqrt(dx * dx + dy * dy + dz * dz);
         else if (du || dv || dw)
             out.dtot = sqrt(du * du + dv * dv + dw * dw);
@@ -1863,20 +1892,26 @@ static VelData getStraightVelocity(double x, double y, double z,
 
     // Figure out what kind of move we're making:
     // 新增
-    bool dextra_axis_move = false;
+    bool dextra_linear_move = false;
     for (int i = 0; i < MAX_AXIS; i++) {
-        if (dextra[i] > 0.0) {
-            dextra_axis_move = true;
+        if (dextra[i] > 0.0 && i != 3 && i != 4 && i != 5
+           && i != 15 && i != 16 && i != 17
+           && i != 27 && i != 28 && i != 29
+           && i != 39 && i != 40 && i != 41) {
+            dextra_linear_move = true;
             break;
         }
     }
     if (dx <= 0.0 && dy <= 0.0 && dz <= 0.0 &&
-        du <= 0.0 && dv <= 0.0 && dw <= 0.0 && !dextra_axis_move) {
+        du <= 0.0 && dv <= 0.0 && dw <= 0.0 && !dextra_linear_move) {
 	canon.cartesian_move[0] = 0;
     } else {
 	canon.cartesian_move[0] = 1;
     }
-    if (da <= 0.0 && db <= 0.0 && dc <= 0.0) {
+    if (da <= 0.0 && db <= 0.0 && dc <= 0.0
+        && dextra[15] <= 0.0 && dextra[16] <= 0.0 && dextra[17] <= 0.0
+        && dextra[27] <= 0.0 && dextra[28] <= 0.0 && dextra[29] <= 0.0
+        && dextra[39] <= 0.0 && dextra[40] <= 0.0 && dextra[41] <= 0.0) {
 	canon.angular_move[0] = 0;
     } else {
 	canon.angular_move[0] = 1;
@@ -1891,8 +1926,16 @@ static VelData getStraightVelocity(double x, double y, double z,
 	tv = dv? fabs(dv / FROM_EXT_LEN(emcAxisGetMaxVelocity(7))): 0.0;
 	tw = dw? fabs(dw / FROM_EXT_LEN(emcAxisGetMaxVelocity(8))): 0.0;
     for (int i = 0; i < MAX_AXIS; i++) {
-        // textra[i] = dextra[i]? fabs(dextra[i] / FROM_EXT_LEN(emcAxisGetMaxVelocity(i))): 0.0;
-        textra[i] = dextra[i]? fabs(dextra[i] / FROM_EXT_LEN(emcAxisGetMaxVelocity(0))): 0.0;
+        int idx = i % 12;
+        if (idx == 3 || idx == 4 || idx == 5) {
+            textra[i] = dextra[i]
+                ? fabs(dextra[i] / FROM_EXT_ANG(emcAxisGetMaxVelocity(i)))
+                : 0.0;
+        } else {
+            textra[i] = dextra[i]
+                ? fabs(dextra[i] / FROM_EXT_LEN(emcAxisGetMaxVelocity(i)))
+                : 0.0;
+        }
     }
         out.tmax = std::max({tx, ty ,tz});
         out.tmax = std::max({tu, tv, tw, out.tmax});
@@ -1925,6 +1968,7 @@ static VelData getStraightVelocity(double x, double y, double z,
 	ta = da? fabs(da / FROM_EXT_ANG(emcAxisGetMaxVelocity(3))): 0.0;
 	tb = db? fabs(db / FROM_EXT_ANG(emcAxisGetMaxVelocity(4))): 0.0;
 	tc = dc? fabs(dc / FROM_EXT_ANG(emcAxisGetMaxVelocity(5))): 0.0;
+    
         out.tmax = std::max({ta, tb, tc});
 
 	out.dtot = sqrt(da * da + db * db + dc * dc);
@@ -1946,14 +1990,26 @@ static VelData getStraightVelocity(double x, double y, double z,
 	tv = dv? fabs(dv / FROM_EXT_LEN(emcAxisGetMaxVelocity(7))): 0.0;
 	tw = dw? fabs(dw / FROM_EXT_LEN(emcAxisGetMaxVelocity(8))): 0.0;
     for (int i = 0; i < MAX_AXIS; i++) {
-        textra[i] = dextra[i]? fabs(dextra[i] / FROM_EXT_LEN(emcAxisGetMaxVelocity(0))): 0.0;
+        int idx = i % 12;
+        if (idx == 3 || idx == 4 || idx == 5) {
+            textra[i] = dextra[i]
+                ? fabs(dextra[i] / FROM_EXT_ANG(emcAxisGetMaxVelocity(i)))
+                : 0.0;
+        } else {
+            textra[i] = dextra[i]
+                ? fabs(dextra[i] / FROM_EXT_LEN(emcAxisGetMaxVelocity(i)))
+                : 0.0;
+        }
     }
+
         out.tmax = std::max({tx, ty, tz,
                     ta, tb, tc,
                     tu, tv, tw});
         for (int i = 0; i < MAX_AXIS; i++) {
             out.tmax = std::max(out.tmax, textra[i]);
         }
+        printf("out.tmax=%f,t27=%f\n", out.tmax,textra[27]);
+        fflush(stdout);
         if(debug_velacc)
             printf("getStraightVelocity times tx %g ty %g tz %g ta %g tb %g tc %g tu %g tv %g tw %g\n",
                     tx, ty, tz, ta, tb, tc, tu, tv, tw);
@@ -1963,8 +2019,11 @@ static VelData getStraightVelocity(double x, double y, double z,
     that the angular axes are allowed sufficient time to
     complete their motion coordinated with the motion of
     the linear axes.
-*/
-        if(dx || dy || dz)
+*/      
+        // 新增OO优先级最高
+        if (dextra[27])
+            out.dtot =  sqrt(dextra[27] * dextra[27]);
+        else if(dx || dy || dz)
             out.dtot = sqrt(dx * dx + dy * dy + dz * dz);
         else if(du || dv || dw)
             out.dtot = sqrt(du * du + dv * dv + dw * dw);
@@ -1984,6 +2043,8 @@ static VelData getStraightVelocity(double x, double y, double z,
         } else {
             out.vel = out.dtot / out.tmax;
         }
+        printf("out.vel=%f\n", out.vel);
+        fflush(stdout);
     }
     if(debug_velacc) 
         printf("cartesian %d ang %d vel %g\n", canon.cartesian_move[0], canon.angular_move[0], out.vel);
@@ -2073,6 +2134,12 @@ static void flush_segments(void) {
         linearMoveMsg->end.w = TO_EXT_LEN(w);
         // 新增
         for (int i = 0; i < MAX_AXIS; i++) {
+            // int idx = i % 12;
+            // if (idx == 3 || idx == 4 || idx == 5){
+            //     linearMoveMsg->end.extra_axis[i] = TO_EXT_ANG(extra_axis[i]);
+            // } else {
+            //     linearMoveMsg->end.extra_axis[i] = TO_EXT_LEN(extra_axis[i]);
+            // }
             linearMoveMsg->end.extra_axis[i] = TO_EXT_LEN(extra_axis[i]);
         }
         // fill in the orientation
@@ -2088,7 +2155,7 @@ static void flush_segments(void) {
 
         linearMoveMsg->type = EMC_MOTION_TYPE_FEED;
         linearMoveMsg->indexer_jnum = -1;
-            printf("vel=%f,acc=%f\n",vel,acc);
+        printf("emcvel=%f,acc=%f\n",vel,acc);
         fflush(stdout);
         if ((vel && acc) || canon.spindle[canon.spindle_num].synched) {
             interp_list.set_line_number(line_no);

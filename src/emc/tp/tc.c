@@ -80,7 +80,8 @@ double tcGetTangentialMaxAccel(TC_STRUCT const * const tc)
 {
 
     double a_scale = tcGetOverallMaxAccel(tc);
-
+    printf("a_scale: %f,tc->maxaccel: %f\n", a_scale, tc->maxaccel);
+    fflush(stdout);
     // Reduce allowed tangential acceleration in circular motions to stay
     // within overall limits (accounts for centripetal acceleration while
     // moving along the circular path).
@@ -184,9 +185,13 @@ int tcGetEndAccelUnitVector(TC_STRUCT const * const tc, PmCartesian * const out)
 
     switch (tc->motion_type) {
         case TC_LINEAR:
-            if (tc->is_12_on) {
+            if (tc->is_12_on == 1) {
+                printf("here1!\n");
+                fflush(stdout);
                 *out=tc->coords.line12.xyz.uVec;
             } else {
+                printf("here2!\n");
+                fflush(stdout);
                 *out=tc->coords.line12q.xyz.uVec;
             }
             break;
@@ -210,13 +215,13 @@ int tcGetIntersectionPoint(TC_STRUCT const * const prev_tc,
     // TODO NULL pointer check?
     // Get intersection point from geometry
     if (tc->motion_type == TC_LINEAR) {
-        if (tc->is_12_on) {
+        if (tc->is_12_on == 1) {
             *point = tc->coords.line12.xyz.start;
         } else {
             *point = tc->coords.line12q.xyz.start;
         }
     } else if (prev_tc->motion_type == TC_LINEAR) {
-        if (tc->is_12_on) {
+        if (tc->is_12_on == 1) {
             *point =  prev_tc->coords.line12.xyz.end;
         } else {
             *point =  prev_tc->coords.line12q.xyz.end;
@@ -298,7 +303,7 @@ int tcGetStartTangentUnitVector(TC_STRUCT const * const tc, PmCartesian * const 
 
     switch (tc->motion_type) {
         case TC_LINEAR:
-            if (tc->is_12_on) {
+            if (tc->is_12_on == 1) {
                 *out=tc->coords.line12.xyz.uVec;
             } else {
                 *out=tc->coords.line12q.xyz.uVec;
@@ -324,7 +329,7 @@ int tcGetEndTangentUnitVector(TC_STRUCT const * const tc, PmCartesian * const ou
 
     switch (tc->motion_type) {
         case TC_LINEAR:
-            if (tc->is_12_on) {
+            if (tc->is_12_on == 1) {
                 *out=tc->coords.line12.xyz.uVec;
             } else {
                 *out=tc->coords.line12q.xyz.uVec;
@@ -690,7 +695,7 @@ int tcConnectBlendArc(TC_STRUCT * const prev_tc, TC_STRUCT * const tc,
 
     /* Only shift XYZ for now*/
     if (prev_tc) {
-        if (prev_tc->is_12_on) {
+        if (prev_tc->is_12_on == 1) {
             tp_debug_print("connect: keep prev_tc\n");
         //Have prev line, need to shorten it
         
@@ -725,7 +730,7 @@ int tcConnectBlendArc(TC_STRUCT * const prev_tc, TC_STRUCT * const tc,
     }
 
     //Shorten next line
-    if (prev_tc->is_12_on) {
+    if (prev_tc->is_12_on == 1) {
         pmCartLineInit(&tc->coords.line12.xyz, circ_end, &tc->coords.line12.xyz.end);
 
     tp_info_print(" L2: old target = %f\n", tc->target);

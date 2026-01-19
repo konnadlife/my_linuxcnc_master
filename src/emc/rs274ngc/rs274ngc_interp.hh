@@ -822,6 +822,7 @@ struct AxisInfo {
     unsigned int mask = 0;    // AXIS_MASK_*
     int logical_group = 0;    // e.g. 0=primary_cartesian,1=primary_rotary,2=secondary_cartesian_1...
 };
+
 AxisInfo axis_info[MAX_AXIS];
 // 可选，多轴额外组成3轴
 struct AxisGroup {

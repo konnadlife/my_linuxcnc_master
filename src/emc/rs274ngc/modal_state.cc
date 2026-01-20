@@ -29,6 +29,12 @@ StateTag::StateTag(): flags(0)
     packed_flags = 0;
     memset(fields_float,-1,sizeof(fields_float));
     memset(filename, 0, sizeof(filename));
+    // ===== 初始化 CON 常量 =====
+    constant_count = 0;
+    for (int i = 0; i < MAX_CONSTANTS; ++i) {
+        constant_flag[i] = 0;
+        constant_value[i] = 0.0;
+    }
 }
 
 StateTag::StateTag(struct state_tag_t const & basetag):

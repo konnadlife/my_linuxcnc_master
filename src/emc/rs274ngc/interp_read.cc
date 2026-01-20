@@ -1292,6 +1292,75 @@ int Interp::read_one_item(
             }
         }
     }
+    /* =========================================================
+     * 3. 结构化关键字：CON{v1, v2, ...}
+     * ========================================================= */
+    {
+        if (line[*counter] && line[*counter + 1] && line[*counter + 2]) {
+
+            char c0 = tolower(line[*counter]);
+            char c1 = tolower(line[*counter + 1]);
+            char c2 = tolower(line[*counter + 2]);
+
+            if (c0 == 'c' && c1 == 'o' && c2 == 'n') {
+
+                CHKS(block->has_constant,
+                     _("Multiple CON blocks on one line"));
+
+                *counter += 3;
+
+                while (isspace(line[*counter])) (*counter)++;
+
+                CHKS(line[*counter] != '{',
+                     _("Expected '{' after CON"));
+
+                (*counter)++;  // eat '{'
+
+                int idx = 0;
+
+                while (true) {
+                    double value;
+
+                    while (isspace(line[*counter])) (*counter)++;
+
+                    CHKS(line[*counter] == '}',
+                         _("Empty CON{} is not allowed"));
+
+                    CHP(read_real_value(line, counter, &value, parameters));
+
+                    CHKS(idx >= MAX_CONSTANTS,
+                         _("Too many constants in CON{}"));
+
+                    block->constant_flag[idx]  = true;
+                    block->constant_value[idx] = value;
+                    std::cout << "Debug: Parsed CON[" << idx
+                        << "] = " << value << std::endl;
+                    idx++;
+
+                    while (isspace(line[*counter])) (*counter)++;
+
+                    if (line[*counter] == ',') {
+                        (*counter)++;
+                        continue;
+                    }
+
+                    if (line[*counter] == '}') {
+                        (*counter)++;
+                        break;
+                    }
+
+                    CHKS(true,
+                         _("Expected ',' or '}' in CON{}"));
+                }
+
+                block->constant_count = idx;
+                block->has_constant   = true;
+                std::cout << "Debug: Finished CON{}, count = "
+                  << idx << std::endl;
+                return INTERP_OK;
+            }
+        }
+    }
 
   //原始的单字母解析逻辑
   function_pointer = _readers[(int) letter]; /* Find the function pointer in the array */

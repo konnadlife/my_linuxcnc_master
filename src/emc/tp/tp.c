@@ -2092,8 +2092,8 @@ int tpAddLine(TP_STRUCT * const tp, EmcPose end, int canon_motion_type,
     if (tpErrorCheck(tp) < 0) {
         return TP_ERR_FAIL;
     }
-    printf("tp[0].goalPos.ax=%f\n",tp[0].goalPos.ax);
-    fflush(stdout);
+    // printf("Con=%d,Con1=%f\n",tag.constant_count,tag.constant_value[0]);
+    // fflush(stdout);
     tp_info_print("== AddLine ==\n");
     // Initialize new tc struct for the line segment
     TC_STRUCT tc[EMCMOT_MAX_CHANNELS] = {0};

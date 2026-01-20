@@ -295,8 +295,10 @@ int Interp::init_block(block_pointer block)      //!< pointer to a block to be i
   for (int i = 0; i < MAX_CHANNELS+1; ++i)
     block->f_flag[i] = false;
   block->is_external_feed = false;
-  
-
+  for (int i = 0; i < MAX_CONSTANTS; ++i)
+    block->constant_flag[i] = false;
+  block->has_constant = false;
+  block->constant_count = 0;
   block->h_flag = false;
   block->h_number = -1;
   block->i_flag = false;

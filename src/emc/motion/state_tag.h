@@ -25,7 +25,7 @@
 
 #ifndef STATE_TAG_H
 #define STATE_TAG_H
-
+#define MAX_CONSTANTS 20
 
 /**
  * Enum to define bit names for StateTag's flags register.
@@ -128,6 +128,10 @@ struct state_tag_t {
      */
     unsigned long int packed_flags;
     char filename[256];
+    /* ===== 新增：CON 常量 ===== */
+    int constant_count;
+    int constant_flag[MAX_CONSTANTS];
+    double constant_value[MAX_CONSTANTS];
 };
 
 #endif

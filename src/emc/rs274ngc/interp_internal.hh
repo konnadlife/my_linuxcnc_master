@@ -36,6 +36,7 @@
 // 新增:36轴
 #define MAX_AXIS 48
 #define MAX_CHANNELS 4
+#define MAX_CONSTANTS 20
 #define _(s) gettext(s)
 
 /**********************/
@@ -499,7 +500,11 @@ struct block_struct
   bool is_external_32axis{};
   bool is_external_feed{};
   bool dollar_flag{};
-
+  // 新增：常量数组
+  bool constant_flag[MAX_CONSTANTS]{};
+  double constant_value[MAX_CONSTANTS]{};
+  int constant_count;
+  bool has_constant;
   double radius{};
   double theta{};
   int radius_flag{};

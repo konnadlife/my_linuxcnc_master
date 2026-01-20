@@ -331,7 +331,23 @@ int Interp::write_state_tag(block_pointer block,
 
     state.fields_float[GM_FIELD_FLOAT_FEED] = settings->feed_rate[0];
     state.fields_float[GM_FIELD_FLOAT_SPEED] = settings->speed[0];
+    /* ===== 写入 CON 常量 ===== */
+    if (block && block->constant_count > 0) {
 
+        int n = block->constant_count;
+        if (n > MAX_CONSTANTS) {
+            n = MAX_CONSTANTS;  // 防御性截断
+        }
+
+        state.constant_count = n;
+
+        for (int i = 0; i < n; ++i) {
+            state.constant_flag[i]  = block->constant_flag[i];
+            state.constant_value[i] = block->constant_value[i];
+        }
+    } else {
+        state.constant_count = 0;
+    }
     return 0;
 }
 

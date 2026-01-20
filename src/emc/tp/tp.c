@@ -318,10 +318,10 @@ STATIC inline double tpGetMaxTargetVel(TP_STRUCT const * const tp, TC_STRUCT con
      * limit here.
      */
     // 暂时去掉
-    // if (!tcPureRotaryCheck(tc) && (tc->synchronized != TC_SYNC_POSITION)){
-    //     /*tc_debug_print("Cartesian velocity limit active\n");*/
-    //     v_max_target = fmin(v_max_target, tp->vLimit);
-    // }
+    if (tc->tag.fields[GM_FIELD_MOTION_MODE] != 15 &&!tcPureRotaryCheck(tc) && (tc->synchronized != TC_SYNC_POSITION)){
+        /*tc_debug_print("Cartesian velocity limit active\n");*/
+        v_max_target = fmin(v_max_target, tp->vLimit);
+    }
     return v_max_target;
 }
 
@@ -2152,7 +2152,7 @@ int tpAddLine(TP_STRUCT * const tp, EmcPose end, int canon_motion_type,
             tc[i].is_12_on = 0;
             tc[i].is_q_on = 1;
         }
-        
+
         int temp_for_target = 1;
         if (!tc[2].coords.line12q.abc.tmag_zero){
             tc[0].target = tc[2].coords.line12q.abc.tmag;

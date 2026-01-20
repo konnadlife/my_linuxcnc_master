@@ -1896,10 +1896,10 @@ int pmSingleLinePoint(PmSingleLine const * const line,
     if (t > line->tmag) t = line->tmag;
 
     // 3. 归一化 u ∈ [0, 1]
-    double u = t / line->tmag;
+    // double u = t / line->tmag;
 
     // 4. 线性插值：start + u * (end - start)
-    *point = line->start + u * line->uVal;
+    *point = line->start + t * line->uVal;
 
     return pmErrno = PM_OK;
 }

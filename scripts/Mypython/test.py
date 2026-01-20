@@ -61,7 +61,9 @@ async def main():
                     # 只有当该轴处于 active 状态时才尝试读取
                     if hal.get_value(active_pin):
                         val = float(hal.get_value(pos_fb_pin))
-                        
+                        # 对 36、37 号轴做单位放大
+                        if i in (36, 37):
+                            val *= 1000.0
                         # 更新对应的 OPC UA 节点
                         await joint_nodes[i].write_value(ua.Variant(val, ua.VariantType.Float))
                 

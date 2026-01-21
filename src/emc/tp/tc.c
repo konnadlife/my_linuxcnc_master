@@ -163,8 +163,26 @@ int tcGetStartAccelUnitVector(TC_STRUCT const * const tc, PmCartesian * const ou
 
     switch (tc->motion_type) {
         case TC_LINEAR:
+            if (tc->is_12_on == 1) {
+                printf("here1!\n");
+                fflush(stdout);
+                *out=tc->coords.line12.xyz.uVec;
+            } else {
+                printf("here2!\n");
+                fflush(stdout);
+                *out=tc->coords.line12q.xyz.uVec;
+            }
+            break;
         case TC_RIGIDTAP:
-            *out=tc->coords.line.xyz.uVec;
+            if (tc->is_12_on == 1) {
+                printf("here1!\n");
+                fflush(stdout);
+                *out=tc->coords.line12.xyz.uVec;
+            } else {
+                printf("here2!\n");
+                fflush(stdout);
+                *out=tc->coords.line12q.xyz.uVec;
+            }
             break;
         case TC_CIRCULAR:
             tcCircleStartAccelUnitVector(tc,out);

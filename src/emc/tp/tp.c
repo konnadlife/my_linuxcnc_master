@@ -120,7 +120,7 @@ STATIC double estimateParabolicBlendPerformance(
 STATIC int tpCheckEndCondition(TP_STRUCT const * const tp, TC_STRUCT * const tc, TC_STRUCT const * const nexttc);
 
 STATIC int tpUpdateCycle(TP_STRUCT * const tp,
-        TC_STRUCT ** const tc, TC_STRUCT const ** const nexttc);
+        TC_STRUCT ** const tc, TC_STRUCT  ** const nexttc);
 
 STATIC int tpRunOptimization(TP_STRUCT * const tp);
 
@@ -344,7 +344,9 @@ STATIC inline double tpGetRealFinalVel(TP_STRUCT const * const tp,
     // Get target velocities for this segment and next segment
     double v_target_this = tpGetRealTargetVel(tp, tc);
     double v_target_next = 0.0;
-    if (nexttc) {
+    if (nexttc != NULL) {
+        printf("hereagain!\n");
+        fflush(stdout);
         v_target_next = tpGetRealTargetVel(tp, nexttc);
     }
 
@@ -2041,10 +2043,11 @@ STATIC tc_blend_type_t tpHandleBlendArc(TP_STRUCT * const tp, TC_STRUCT * const 
         tp_debug_print(" prev_tc progress (%f) is too large, aborting blend arc\n", prev_tc->progress);
         return NO_BLEND;
     }
-
     // Check for tangency between segments and handle any errors
     // TODO possibly refactor this into a macro?
     int res_tan = tpSetupTangent(tp, prev_tc, tc);
+    printf("res_tan: %d\n", res_tan);
+    fflush(stdout);
     switch (res_tan) {
         // Abort blend arc creation in these cases
         case TP_ERR_FAIL:
@@ -2587,11 +2590,13 @@ STATIC void tpDebugCycleInfo(TP_STRUCT const * const tp, TC_STRUCT const * const
  * acceleration limits. The formula has been tweaked slightly to allow a
  * non-zero velocity at the instant the target is reached.
  */
-void tpCalculateTrapezoidalAccel(TP_STRUCT const * const tp, TC_STRUCT * const tc, TC_STRUCT const * const nexttc,
+void tpCalculateTrapezoidalAccel(TP_STRUCT const * const tp, TC_STRUCT * const tc, TC_STRUCT  * const nexttc,
         double * const acc, double * const vel_desired)
 {
+    printf("cal2!\n");
+    fflush(stdout);
     tc_debug_print("using trapezoidal acceleration\n");
-
+    
     // Find maximum allowed velocity from feed and machine limits
     double tc_target_vel = tpGetRealTargetVel(tp, tc);
     printf("tc_target_vel: %f\n", tc_target_vel);
@@ -2659,6 +2664,8 @@ STATIC int tpCalculateRampAccel(TP_STRUCT const * const tp,
         double * const acc,
         double * const vel_desired)
 {
+    printf("cal1!\n");
+    fflush(stdout);
     tc_debug_print("using ramped acceleration\n");
     // displacement remaining in this segment
     double dx = tcGetDistanceToGo(tc, tp->reverse_run);
@@ -2667,7 +2674,8 @@ STATIC int tpCalculateRampAccel(TP_STRUCT const * const tp,
     }
 
     double vel_final = tpGetRealFinalVel(tp, tc, nexttc);
-
+    printf("vel_final: %f\n", vel_final);
+    fflush(stdout);
     /* Check if the final velocity is too low to properly ramp up.*/
     if (vel_final < TP_VEL_EPSILON) {
         tp_debug_print(" vel_final %f too low for velocity ramping\n", vel_final);
@@ -2808,10 +2816,12 @@ STATIC int tpUpdateMovementStatus(TP_STRUCT * const tp, TC_STRUCT const ** const
 
 
     if (!tp) {
+
         return TP_ERR_FAIL;
     }
 
     if (!tc) {
+
         // Assume that we have no active segment, so we should clear out the status fields
         emcmotStatus->distance_to_go = 0;
         emcmotStatus->enables_queued = emcmotStatus->enables_new;
@@ -2867,6 +2877,8 @@ STATIC void tpUpdateBlend(TP_STRUCT * const tp, TC_STRUCT ** const tc,
     if (!nexttc) {
         return;
     }
+    printf("blend1\n");
+    fflush(stdout);
     double save_vel[EMCMOT_MAX_CHANNELS]={0.0};
     for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
         save_vel[i] = nexttc[i]->target_vel;
@@ -2884,7 +2896,6 @@ STATIC void tpUpdateBlend(TP_STRUCT * const tp, TC_STRUCT ** const tc,
             nexttc[i]->target_vel = 0.0;
         }
     }
-
     tpUpdateCycle(tp, nexttc, NULL);
     //Restore the original target velocity
     for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
@@ -3271,6 +3282,7 @@ STATIC void tpSyncPositionMode(TP_STRUCT * const tp, TC_STRUCT * const tc,
 STATIC int tpDoParabolicBlending(TP_STRUCT * const tp, TC_STRUCT ** const tc,
         TC_STRUCT ** const nexttc) {
 
+
     tc_debug_print("in DoParabolicBlend\n");
     tpUpdateBlend(tp,tc,nexttc);
     TC_STRUCT *temp_tc[EMCMOT_MAX_CHANNELS];
@@ -3278,7 +3290,6 @@ STATIC int tpDoParabolicBlending(TP_STRUCT * const tp, TC_STRUCT ** const tc,
 
         if (!tc[i]) {
             temp_tc[i] = NULL;
-            continue;
         }
 
         if (!nexttc[i]) {
@@ -3293,6 +3304,12 @@ STATIC int tpDoParabolicBlending(TP_STRUCT * const tp, TC_STRUCT ** const tc,
         }
     }
     tpUpdateMovementStatus(tp, temp_tc);
+    // if(tc[0]->currentvel > nexttc[0]->currentvel) {
+    //     tpUpdateMovementStatus(tp, tc);
+    // } else {
+    //     tpToggleDIOs(nexttc);
+    //     tpUpdateMovementStatus(tp, nexttc);
+    // }
     /* Status updates */
     //Decide which segment we're in depending on which is moving faster
     // if(tc[0]->currentvel > nexttc[0]->currentvel) {
@@ -3321,7 +3338,7 @@ STATIC int tpDoParabolicBlending(TP_STRUCT * const tp, TC_STRUCT ** const tc,
  */
  // 将nexttc从TC_STRUCT const * const改成TC_STRUCT const **
 STATIC int tpUpdateCycle(TP_STRUCT * const tp,
-        TC_STRUCT ** const tc, TC_STRUCT  const  ** nexttc) {
+        TC_STRUCT ** const tc, TC_STRUCT  ** const nexttc) {
 
     //placeholders for position for this update
     EmcPose before;
@@ -3346,22 +3363,45 @@ STATIC int tpUpdateCycle(TP_STRUCT * const tp,
         // If the slowdown is not too great, use velocity ramping instead of trapezoidal velocity
         // Also, don't ramp up for parabolic blends
         if (tc[i]->accel_mode && tc[i]->term_cond == TC_TERM_COND_TANGENT) {
-            res_accel[i] = tpCalculateRampAccel(&tp[i], tc[i], nexttc[i], &acc[i], &vel_desired[i]);
+            if (nexttc != NULL) {
+                
+                res_accel[i] = tpCalculateRampAccel(&tp[i], tc[i], nexttc[i], &acc[i], &vel_desired[i]);
+            }else {
+                
+                res_accel[i] = tpCalculateRampAccel(&tp[i], tc[i], NULL, &acc[i], &vel_desired[i]);
+            }
+        
         }
         // Check the return in case the ramp calculation failed, fall back to trapezoidal
         if (res_accel[i] != TP_ERR_OK) {
-            tpCalculateTrapezoidalAccel(&tp[i], tc[i], nexttc[i], &acc[i], &vel_desired[i]);
 
+            if (nexttc != NULL) {
+
+                tpCalculateTrapezoidalAccel(&tp[i], tc[i], nexttc[i], &acc[i], &vel_desired[i]);
+            } else {
+
+                tpCalculateTrapezoidalAccel(&tp[i], tc[i], NULL, &acc[i], &vel_desired[i]);
+            }
         }
+    }
+    for (int i = 0; i < EMCMOT_MAX_CHANNELS; i++) {
+        // if (tc[0]->tag.fields[GM_FIELD_MOTION_MODE] == 15){
+        //     acc[i] = acc[0];
+        //     vel_desired[i] = vel_desired[0];
+        // }
         tcUpdateDistFromAccel(tc[i], acc[i], vel_desired[i], tp[i].reverse_run);
-        tpDebugCycleInfo(&tp[i], tc[i], nexttc[i], acc[i]);
-
-        //Check if we're near the end of the cycle and set appropriate changes
-        tpCheckEndCondition(&tp[i], tc[i], nexttc[i]);
-
+        if (nexttc != NULL) {
+            tpDebugCycleInfo(&tp[i], tc[i], nexttc[i], acc[i]);
+            //Check if we're near the end of the cycle and set appropriate changes
+            tpCheckEndCondition(&tp[i], tc[i], nexttc[i]);
+        } else{
+            tpDebugCycleInfo(&tp[i], tc[i], NULL, acc[i]);
+            //Check if we're near the end of the cycle and set appropriate changes
+            tpCheckEndCondition(&tp[i], tc[i], NULL);
+        }
+        
     }
     EmcPose displacement;
-
     // Calculate displacement
     tcGetPos(tc, &displacement);
     emcPoseSelfSub(&displacement, &before);
@@ -3525,7 +3565,8 @@ STATIC int tpCheckEndCondition(TP_STRUCT const * const tp, TC_STRUCT * const tc,
         //Update final velocity with actual result
         v_f = tc->currentvel + dt * a;
     }
-
+    printf("dt: %f\n", dt);
+    fflush(stdout);
     if (dt < TP_TIME_EPSILON) {
         //Close enough, call it done
         tc_debug_print("revised dt small, finishing tc\n");
@@ -3723,7 +3764,9 @@ STATIC int tpHandleRegularCycle(TP_STRUCT * const tp,
             temp1 = 0;
         }
     }
-    if (temp1) {
+        printf("regular cycle%d\n,",temp1);
+    fflush(stdout);
+    if (temp1 == 1) {
         tpDoParabolicBlending(tp, tc, nexttc);
     } else {
         //Update status for a normal step
